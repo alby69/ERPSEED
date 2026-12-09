@@ -1,0 +1,191 @@
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+import pytest
+
+from backend.app import ModuleManifest, ModuleRegistry
+from backend.kernel import Money, Result, CommandBus
+
+
+def test_money_uses_decimal_value():
+    assert Money("19.10", "eur").amount.as_tuple().exponent == -2
+
+
+def test_result_error():
+    result = Result.fail("NOT_FOUND", "Missing")
+    assert not result.is_ok
+    assert result.error.code == "NOT_FOUND"
+
+
+def test_command_bus_dispatches_registered_handler():
+    bus = CommandBus()
+
+    class Ping:
+        pass
+
+    bus.register(Ping, lambda command: "pong")
+    assert bus.execute(Ping()) == "pong"
+
+
+def test_registry_rejects_cycle():
+    registry = lambda: ModuleRegistry(
+        (
+            ModuleManifest("a", "1.0.0", requires=("b@^1.0.0",)),
+            ModuleManifest("b", "1.0.0", requires=("a@^1.0.0",)),
+        )
+    )
+    with pytest.raises(ValueError, match="Cyclic"):
+        registry()
+
+
+def test_registry_rejects_incompatible_version():
+    with pytest.raises(ValueError, match="Incompatible"):
+        ModuleRegistry(
+            (
+                ModuleManifest("a", "1.0.0", requires=("b@^2.0.0",)),
+                ModuleManifest("b", "1.5.0"),
+            )
+        )
+
+
+def test_registry_resolves_required_modules_before_dependents():
+    registry = ModuleRegistry(
+        (
+            ModuleManifest("app", "1.0.0", requires=("core@^1.0.0",)),
+            ModuleManifest("core", "1.2.0"),
+        )
+    )
+    assert [manifest.name for manifest in registry.resolve_order()] == [
+        "core",
+        "app",
+    ]
+
+
+def test_registry_enable_enables_required_modules(tmp_path):
+    state_path = tmp_path / "modules-state.yaml"
+    registry = ModuleRegistry(
+        (
+            ModuleManifest("app", "1.0.0", requires=("core@^1.0.0",)),
+            ModuleManifest("core", "1.0.0"),
+        ),
+        state_path=state_path,
+    )
+    registry.disable("app")
+    registry.disable("core")
+
+    registry.enable("app")
+
+    assert registry.is_enabled("core")
+    assert registry.is_enabled("app")
+    reloaded = ModuleRegistry(
+        (
+            ModuleManifest("app", "1.0.0", requires=("core@^1.0.0",)),
+            ModuleManifest("core", "1.0.0"),
+        ),
+        state_path=state_path,
+    )
+    assert reloaded.is_enabled("app")
+    assert reloaded.is_enabled("core")
+
+    reloaded.disable("app")
+    after_disable = ModuleRegistry(
+        (
+            ModuleManifest("app", "1.0.0", requires=("core@^1.0.0",)),
+            ModuleManifest("core", "1.0.0"),
+        ),
+        state_path=state_path,
+    )
+    assert not after_disable.is_enabled("app")
+    assert after_disable.is_enabled("core")
+
+
+def test_registry_rejects_state_with_disabled_required_module(tmp_path):
+    state_path = tmp_path / "modules.yaml"
+    state_path.write_text("enabled: [app]\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="requires disabled module"):
+        ModuleRegistry(
+            (
+                ModuleManifest("app", "1.0.0", requires=("core@^1.0.0",)),
+                ModuleManifest("core", "1.0.0"),
+            ),
+            state_path=state_path,
+        )
+
+
+def test_module_cli_persists_enabled_state(tmp_path):
+    state_path = tmp_path / "modules.yaml"
+    environment = os.environ | {"ERPSEED_MODULES_STATE": str(state_path)}
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "backend.cli",
+            "modules",
+            "disable",
+            "sales",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+    listed_modules = subprocess.run(
+        [sys.executable, "-m", "backend.cli", "modules", "list"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+    )
+
+    assert "sales@1.0.0 [disabled]" in listed_modules.stdout
+
+
+def test_registry_rejects_malformed_dependency_constraint():
+    with pytest.raises(ValueError, match="Invalid module dependency"):
+        ModuleRegistry(
+            (ModuleManifest("app", "1.0.0", requires=("core@^1",)),)
+        )
+
+
+def test_registry_reads_spec_manifest_contract_sections(tmp_path):
+    module_dir = tmp_path / "example"
+    module_dir.mkdir()
+    (module_dir / "manifest.yaml").write_text(
+        """name: example
+version: 1.0.0
+api_version: 1
+requires: []
+provides:
+  ports:
+    - ExampleReadPort@1
+  events:
+    - example.created@1
+consumes:
+  events:
+    - core.ready@1
+permissions:
+  - example.read
+migrations: migrations/
+""",
+        encoding="utf-8",
+    )
+
+    manifest = ModuleRegistry.scan(tmp_path).list()[0]
+
+    assert manifest.api_version == 1
+    assert manifest.provides_ports == ("ExampleReadPort@1",)
+    assert manifest.provides_events == ("example.created@1",)
+    assert manifest.consumes_events == ("core.ready@1",)
+    assert manifest.permissions == ("example.read",)
+    assert manifest.migrations == "migrations/"
+
+
+def test_repository_manifests_resolve():
+    root = Path(__file__).resolve().parents[2]
+    registry = ModuleRegistry.scan(root / "backend" / "modules")
+    assert registry.is_enabled("sales")
+    assert "inventory@1.0.0" in registry.graph()

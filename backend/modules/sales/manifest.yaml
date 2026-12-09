@@ -1,0 +1,20 @@
+name: sales
+version: 1.0.0
+api_version: 1
+requires:
+  - products@^1.0.0
+  - entities@^1.0.0
+optional:
+  - inventory@^1.0.0
+provides:
+  ports:
+    - SalesOrderReadPort@1
+  events:
+    - sales.order.confirmed@1
+consumes:
+  events:
+    - inventory.stock.reserved@1
+permissions:
+  - sales.order.read
+  - sales.order.write
+migrations: migrations/

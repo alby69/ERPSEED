@@ -24,29 +24,18 @@ def init_db():
             print(f"Database already seeded (tenant '{existing_tenant.slug}' found). Skipping.")
             return True
 
-        # Create owner user
-        print("Creating owner user...")
-        owner = User.query.filter_by(email='admin@erpseed.org').first()
+        owner = User.query.filter(User.role.in_(("owner", "admin"))).first()
         if not owner:
-            owner = User(
-                email='admin@erpseed.org',
-                first_name='Admin',
-                last_name='Admin',
-                role='owner',
-                is_active=True
-            )
-            owner.set_password('admin123')
-            db.session.add(owner)
-            db.session.flush()
-        else:
-            print("Owner user already exists, reusing.")
+            print("No administrator found. Run: python -m backend.cli bootstrap")
+            print("Skipping tenant and owner-dependent seed data.")
+            return True
 
         # Create default tenant (ERP del owner)
         print("Creating default tenant...")
         tenant = Tenant(
             name='ERPSeed Main',
             slug='flaskerp-main',
-            email='admin@erpseed.org',
+            email=owner.email,
             plan='starter',
             is_active=True,
             max_users=5,
@@ -127,8 +116,7 @@ def init_db():
         print("Database initialized successfully!")
         print("="*50)
         print(f"\nOwner User:")
-        print(f"  Email: admin@erpseed.org")
-        print(f"  Password: admin123")
+        print(f"  Email: {owner.email}")
         print(f"\nDefault Tenant:")
         print(f"  Name: {tenant.name}")
         print(f"  Slug: {tenant.slug}")

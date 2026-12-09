@@ -7,7 +7,12 @@ from backend.extensions import db
 from backend.core.models.base import BaseModel
 from .user import User
 from .project import Project, project_members
-from .product import Product, ProductCategory, ProductStockModel as ProductStock, StockValuationLayer
+from backend.modules.products.infrastructure.models import (
+    Product,
+    ProductCategory,
+    ProductStockModel as ProductStock,
+    StockValuationLayer,
+)
 from .logistics import Incoterm, Carrier
 from .sales import SalesOrder, SalesOrderLine
 from .purchase import PurchaseOrder, PurchaseOrderLine

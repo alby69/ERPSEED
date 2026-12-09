@@ -1,0 +1,28 @@
+name: Bug report
+description: Segnala un comportamento errato riproducibile
+labels:
+  - bug
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrizione
+      description: Cosa accade e cosa ti aspetti.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Passi per riprodurre
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Ambiente
+      placeholder: Commit, OS, Docker, browser
+    validations:
+      required: true

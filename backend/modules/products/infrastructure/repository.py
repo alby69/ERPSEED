@@ -18,7 +18,7 @@ class ProductRepository:
 
     def _get_model_class(self):
         """Get the Product model class lazily."""
-        from backend.models import Product
+        from backend.modules.products.infrastructure.models import Product
         return Product
 
     def create(self, data: Dict[str, Any]) -> Dict[str, Any]:
@@ -162,7 +162,7 @@ class ProductRepository:
     def check_dependencies(self, product_id: int, tenant_id: int) -> Dict[str, Any]:
         """Check if product has dependencies (orders, stock)."""
         from backend.models import SalesOrderLine, PurchaseOrderLine
-        from backend.models import ProductStock
+        from backend.modules.products.infrastructure.models import ProductStockModel
 
         Product = self._get_model_class()
         product = Product.query.filter_by(id=product_id, tenant_id=tenant_id).first()
@@ -173,7 +173,10 @@ class ProductRepository:
         sales_lines = SalesOrderLine.query.filter_by(product_id=product_id).count()
         purchase_lines = PurchaseOrderLine.query.filter_by(product_id=product_id).count()
 
-        has_stock = ProductStock.query.filter_by(product_id=product_id).first() is not None
+        has_stock = (
+            ProductStockModel.query.filter_by(product_id=product_id).first()
+            is not None
+        )
 
         return {
             "has_dependencies": sales_lines > 0 or purchase_lines > 0 or has_stock,

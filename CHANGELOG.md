@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Registro storico della documentazione unificato da `DOC_LOG.md` in questo changelog.
 - **Global Command Palette**: Modal di comando globale (`frontend/src/components/core/CommandPalette.jsx` e `useCommandPalette.js`) attivabile con `Ctrl+K` / `Cmd+K` per navigazione immediata e azioni rapide su tutte le 50+ pagine della piattaforma.
 - **Global Keyboard Shortcuts**: Scorciatoie produttive `Ctrl+S` / `Cmd+S` (salvataggio form/modal attivo) ed `Esc` (chiusura dialoghi e drawer).
 - **Responsive Mobile Card View**: Conversione automatica delle tabelle in `<GenericCrudPage />` in griglie di `<Card>` espandibili quando `useResponsive().isMobile` è attivo (`<992px`).
@@ -25,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Column customization code examples (`useColumnManagerWithDrawer` and `ColumnSettingsButton`) in `docs/FRONTEND_GUIDE.md`.
 
 ### Changed
+- Avviata la Fase 7.1: aggiunti kernel framework-free, Result/Money/clock/ID, command/event bus, registro manifesti con controllo dipendenze/cicli e CLI `modules`.
+- Avviata la Fase 7.0 della Roadmap Enterprise: bootstrap amministratore senza credenziali predefinite, scansione segreti Gitleaks, audit baseline e fitness check dei confini import.
 - **Completamento Roadmap Q3-Q4 2026**: Raggiungimento del 100% degli obiettivi previsti in `docs/ROADMAP.md` (UX/UI Excellence, Command Palette, Shortcuts, Mobile Card View, Data Models, i18n).
 - Configured responsive breakpoint (`lg`) and auto-collapse (`collapsedWidth="0"`) on `ProjectLayout.jsx` Sider for mobile/tablet navigation (<992px).
 - Fixed template listing sorting in `TemplateService` to ensure deterministic ordering across all file systems.
@@ -35,6 +38,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `docs/DEVELOPER_GUIDE.md` tutorial for creating new modules to enforce the CQRS pattern.
 - Converted core architecture and dependency diagrams in `docs/ARCHITECTURE.md` and `docs/IMPLEMENTATION_PLAN.md` to GitHub-native Mermaid syntax.
 - Standardized documentation metadata footers across `docs/`.
+
+### Documentation history
+
+Le voci seguenti sono consolidate dal precedente `DOC_LOG.md`.
+
+#### 2026-09-10 — Roadmap Q3-Q4 2026 e overhaul documentazione
+- Aggiornamento README, indice e guide sviluppo per Command Palette, scorciatoie, vista mobile, modelli CQRS, i18n e stato roadmap.
+- Verifica di coerenza documentale; i "100% completato" storici restano dichiarazioni da confermare con l'audit Enterprise.
+
+#### 2026-06-11 — Deprecazione Bootstrap e consolidamento
+- Deprecati gli utility Bootstrap residui nelle pagine target e builder.
+- Consolidati changelog, roadmap, implementation plan e indici documentali.
+
+#### 2026-06-11 — Consolidamento documentazione
+- Spostato codice logistics fuori da `docs/`.
+- Creato il setup unico `docs/GETTING_STARTED.md`.
+- Uniti i tutorial Fleet e i documenti AgentMesh.
+- Aggiornati indice e riferimenti root.
+
+#### 2026-06-09 — Refactoring documentazione
+- Creato l'indice master e unificati i duplicati di analisi.
+- Aggiornate le guide README e backend.
 
 ## [1.0.0] - 2026-06-11
 

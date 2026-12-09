@@ -1,7 +1,8 @@
 import requests, json
 
 s = requests.Session()
-r = s.post("http://localhost:5000/api/v1/auth/login", json={"email":"admin@erpseed.it","password":"admin123"})
+import os
+r = s.post("http://localhost:5000/api/v1/auth/login", json={"email": os.environ["ERPSEED_TEST_EMAIL"], "password": os.environ["ERPSEED_TEST_PASSWORD"]})
 tok = r.json().get("access_token")
 s.headers.update({"Authorization": f"Bearer {tok}"})
 

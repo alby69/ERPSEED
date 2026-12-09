@@ -8,6 +8,7 @@ import os
 from backend import create_app
 from backend.extensions import db
 from backend.core.container import get_container
+from sqlalchemy import text
 
 
 def _register_module_services():
@@ -19,24 +20,35 @@ def _register_module_services():
     register_invoicing_service(container)
 
 
+def _reset_postgres_schema():
+    if db.engine.dialect.name != "postgresql":
+        return
+    with db.engine.begin() as connection:
+        connection.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+        connection.execute(text("CREATE SCHEMA public"))
+
+
 @pytest.fixture
 def app():
     os.environ["JWT_SECRET_KEY"] = "test-secret-key-very-long-and-secure-enough"
-    app = create_app("sqlite:///:memory:")
+    database_url = os.getenv("DATABASE_URL", "sqlite:///:memory:")
+    app = create_app(database_url)
     app.config.update({
         "TESTING": True,
         "JWT_SECRET_KEY": "test-secret-key-very-long-and-secure-enough",
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+        "SQLALCHEMY_DATABASE_URI": database_url,
         "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "CACHE_TYPE": "NullCache",
     })
 
     with app.app_context():
+        _reset_postgres_schema()
         db.create_all()
         _register_module_services()
         yield app
         db.session.remove()
-        db.drop_all()
+        if db.engine.dialect.name != "postgresql":
+            db.drop_all()
     from backend.plugins.registry import ModuleRegistry
     ModuleRegistry._plugins = {}
     ModuleRegistry._enabled_plugins = []

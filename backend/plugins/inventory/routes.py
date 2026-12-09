@@ -14,7 +14,13 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 import datetime
 from marshmallow import fields
 
-from .models import InventoryLocation, ProductStock, StockMovement, InventoryCount, InventoryCountLine
+from backend.modules.inventory.infrastructure.models import (
+    InventoryCount,
+    InventoryCountLine,
+    InventoryLocation,
+    ProductStock,
+    StockMovement,
+)
 from backend.core.services.tenant_context import TenantContext
 from backend.extensions import db, ma
 from backend.core.schemas.schemas import BaseSchema

@@ -47,3 +47,4 @@ pytest-cov>=4.0.0
 pytest-flask>=1.2.0
 faker>=18.0.0
 playwright
+import-linter>=2.0

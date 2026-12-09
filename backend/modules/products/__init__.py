@@ -24,28 +24,32 @@ Usage:
     })
 
 Architecture:
-    ├── api.py              # Main entry point (execute function)
     ├── container.py        # Dependency injection
     ├── domain/             # Domain models and events
-    │   ├── models.py       # Product, ProductList
-    │   └── events.py       # Domain events
     ├── application/        # Commands and handlers
-    │   ├── commands/       # Command classes
-    │   ├── queries/        # Query classes
-    │   └── handlers.py     # Handler implementations
-    └── infrastructure/     # External dependencies
-        └── repository.py   # SQLAlchemy repository
+    ├── api/                # Flask endpoints
+    └── infrastructure/     # SQLAlchemy repository and models
 """
 
-from .service_api import ProductService, execute, get_product_service
-from .container import register_products_service, get_products_service
+from importlib import import_module
+
+
+_EXPORT_MODULES = {
+    "ProductService": ".service_api",
+    "execute": ".service_api",
+    "get_product_service": ".service_api",
+    "register_products_service": ".container",
+    "get_products_service": ".container",
+}
 
 __version__ = "1.0.0"
+__all__ = list(_EXPORT_MODULES)
 
-__all__ = [
-    "ProductService",
-    "execute",
-    "get_product_service",
-    "register_products_service",
-    "get_products_service",
-]
+
+def __getattr__(name):
+    module_name = _EXPORT_MODULES.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(module_name, __name__), name)
+    globals()[name] = value
+    return value

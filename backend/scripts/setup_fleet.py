@@ -4,6 +4,7 @@
 import json
 import sys
 import requests
+import os
 
 BASE = "http://localhost:5000/api/v1"
 
@@ -13,8 +14,8 @@ def main():
     # 1. Login
     print("=== Login ===")
     r = s.post(f"{BASE}/auth/login", json={
-        "email": "admin@erpseed.it",
-        "password": "admin123"
+        "email": os.environ["ERPSEED_TEST_EMAIL"],
+        "password": os.environ["ERPSEED_TEST_PASSWORD"]
     })
     if not r.ok:
         print(f"Login failed: {r.status_code} {r.text}")

@@ -158,7 +158,10 @@ class PurchaseReturnComplete(MethodView):
         for line in pr.lines:
             try:
                 from datetime import datetime
-                from backend.plugins.inventory.models import StockMovement, ProductStock
+                from backend.modules.inventory.infrastructure.models import (
+                    ProductStock,
+                    StockMovement,
+                )
                 stamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
                 sm = StockMovement(
                     tenant_id=tenant_id,

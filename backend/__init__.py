@@ -7,6 +7,7 @@ registers blueprints, and sets up middleware and global error handlers.
 
 import os
 from typing import Any
+from pathlib import Path
 from datetime import timedelta
 from flask import Flask, jsonify, request
 from flask_cors import CORS
@@ -26,6 +27,7 @@ from .core.services.query_filter import TenantQueryFilter, SoftDeleteFilter
 from backend.core.container import ServiceContainer
 from .shared.events.event_bus import EventBus
 from .plugins.registry import PluginRegistry, create_plugin_manager
+from .app import CompositionRoot
 
 # Import Models from organized models package
 from .models import (
@@ -293,6 +295,18 @@ def create_app(db_url=None):
     app.container = container  # Attach to app for global access
 
     event_bus = EventBus()
+    modules_dir = Path(__file__).resolve().parent / "modules"
+    default_module_state = Path(app.instance_path) / "modules.yaml"
+    module_state_path = Path(
+        os.getenv("ERPSEED_MODULES_STATE", str(default_module_state))
+    )
+    composition_root = CompositionRoot(
+        modules_dir,
+        state_path=module_state_path,
+        event_bus=event_bus,
+    )
+    app.extensions["erpseed"] = composition_root
+
     from .shared.events.handlers.read_model_handler import register_read_model_handlers
     from .modules.sales.listeners import register_sales_event_listeners
 

@@ -2,6 +2,8 @@
 
 > **Nota:** Questo documento traccia l'architettura e lo stato dei 24 blocchi funzionali ERPSEED.
 > Per lo storico delle Fasi 0-5 completate vedi [docs/ARCHIVE/COMPLETED_PHASES.md](ARCHIVE/COMPLETED_PHASES.md). Per la roadmap attiva vedi [ROADMAP.md](ROADMAP.md).
+>
+> **Nota Enterprise Fase 7.0:** gli stati ✅ qui riportati sono dichiarazioni da verificare contro l'audit di baseline. Lo stato autoritativo delle attività Enterprise è in [ROADMAP.md](ROADMAP.md) e [audit/AUDIT_BASELINE.md](audit/AUDIT_BASELINE.md).
 
 ---
 

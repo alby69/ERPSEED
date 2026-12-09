@@ -1,5 +1,4 @@
 import sys
-from werkzeug.security import generate_password_hash
 from backend import create_app, db
 from sqlalchemy import text
 
@@ -68,30 +67,24 @@ def setup_initial_data():
     Questo script è idempotente e può essere eseguito più volte in sicurezza.
 
     Cosa fa:
-    1. Crea l'utente amministratore di default (se non esiste).
+    1. Verifica che esista un utente amministratore creato tramite bootstrap.
     2. Crea il progetto di default (se non esiste).
     3. Associa l'admin al progetto di default (se non associato).
     4. Popola i dati di sistema (archetipi del builder, categorie del marketplace).
     """
     app = create_app()
     with app.app_context():
-        admin_email = "admin@erpseed.org"
-        admin_pass = "admin123"
         project_name = "Progetto Default"
 
         print("--- Inizio Setup Iniziale Database ---")
 
         # 1. Crea Utente Admin
-        admin_user = User.query.filter_by(email=admin_email).first()
+        admin_user = User.query.filter(User.role.in_(("owner", "admin"))).first()
         if not admin_user:
-            print(f"1. Creazione utente admin: {admin_email}...")
-            admin_user = User(email=admin_email, password=generate_password_hash(admin_pass), role='admin')
-            db.session.add(admin_user)
-            db.session.commit()
-            admin_user = User.query.filter_by(email=admin_email).first() # Ricarica per avere l'ID
-            print("   ✅ Utente admin creato.")
-        else:
-            print("1. Utente admin già esistente.")
+            print("1. Nessun amministratore trovato. Esegui: python -m backend.cli bootstrap")
+            print("--- Setup interrotto: nessuna credenziale predefinita verra creata ---")
+            return
+        print(f"1. Utente amministratore trovato: {admin_user.email}")
 
         # 2. Crea Progetto di Default
         project = Project.query.filter_by(name=project_name).first()
@@ -113,7 +106,7 @@ def setup_initial_data():
         # La relazione User-Project è una many-to-many semplice. L'associazione
         # si crea aggiungendo l'utente alla lista 'members' del progetto.
         if admin_user not in project.members:
-            print(f"3. Associazione utente '{admin_email}' al progetto '{project_name}'...")
+            print(f"3. Associazione utente '{admin_user.email}' al progetto '{project_name}'...")
             project.members.append(admin_user)
             print("   ✅ Associazione completata.")
         else:

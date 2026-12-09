@@ -3,6 +3,13 @@
 Verifica CRUD ubicazioni, giacenze, movimenti, e conteggi inventario.
 """
 
+from backend.modules.inventory.infrastructure.models import ProductStock
+from backend.plugins.inventory.models import ProductStock as LegacyProductStock
+
+
+def test_plugin_model_import_is_compatibility_alias():
+    assert LegacyProductStock is ProductStock
+
 
 def test_list_locations(client, auth_headers):
     resp = client.get("/api/v1/inventory/locations", headers=auth_headers)

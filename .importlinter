@@ -1,0 +1,11 @@
+[importlinter]
+root_package = backend
+
+[importlinter:contract:modules-independent]
+name = Moduli backend indipendenti dai modelli legacy
+type = forbidden
+source_modules =
+    backend.modules.*
+forbidden_modules =
+    backend.models
+    backend.plugins

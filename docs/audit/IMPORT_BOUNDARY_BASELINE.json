@@ -1,0 +1,6 @@
+{
+  "allowed_violations": 114,
+  "rule": "backend.modules.* must not import backend.models or backend.plugins",
+  "status": "baseline",
+  "measured_at": "2026-12-09"
+}

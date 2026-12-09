@@ -17,7 +17,11 @@ docker-compose up -d --build
 ```
 
 Backend: `http://localhost:5000` | Swagger: `http://localhost:5000/swagger-ui` | Frontend: `http://localhost:5173`
-**Login**: `admin@erpseed.org` / `admin123` (cambiala subito!)
+Al primo avvio crea il primo amministratore senza credenziali predefinite:
+
+```bash
+docker-compose exec backend python -m backend.cli bootstrap
+```
 
 Vedi [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) per setup manuale e comandi Docker.
 
@@ -124,7 +128,8 @@ La documentazione completa è organizzata in [docs/INDEX.md](docs/INDEX.md):
 | **API** | [API.md](docs/API.md) | Riferimento endpoint completo |
 | **AgentMesh AI** | [AGENTMESH.md](docs/AGENTMESH.md) | Architettura ERP distribuito agentico |
 | **Manuale Utente** | [USER_MANUAL.md](docs/USER_MANUAL.md) | Uso piattaforma, builder, AI Assistant e Tutorial Fleet |
-| **Roadmap Qualità** | [ROADMAP.md](docs/ROADMAP.md) | Refactoring KISS/DRY, UX/UI & Data Model (100% Completato) |
+| **Roadmap** | [ROADMAP.md](docs/ROADMAP.md) | Roadmap enterprise 2026–2028: consolidamento, sicurezza e piattaforma |
+| **Specifica Enterprise** | [TECHNICAL_SPEC_ENTERPRISE.md](docs/TECHNICAL_SPEC_ENTERPRISE.md) | Specifiche tecniche e criteri di accettazione della roadmap |
 | **Piano ERP** | [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Stato avanzamento 24 blocchi ERP |
 
 ---

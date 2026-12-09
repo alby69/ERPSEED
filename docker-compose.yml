@@ -5,7 +5,7 @@ services:
     container_name: erpseed_db
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=password
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       - POSTGRES_DB=erpseed
     volumes:
       - postgres_data:/var/lib/postgresql/data/
@@ -42,18 +42,17 @@ services:
       - FLASK_APP=backend
       - FLASK_ENV=development
       - FLASK_DEBUG=1
-      - DATABASE_URL=postgresql://postgres:password@db:5432/erpseed
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/erpseed
       - REDIS_URL=redis://redis:6379
-      - SECRET_KEY=dev-secret-key-change-in-prod
-      - JWT_SECRET_KEY=a-very-secure-and-long-jwt-secret-key-for-dev-env
+      - SECRET_KEY=${SECRET_KEY:?Set SECRET_KEY in .env}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
       - PYTHONPATH=/app
       # Imposta OPENROUTER_API_KEY (https://openrouter.ai/keys) oppure usa un altro provider con LLM_PROVIDER=openai/anthropic/ollama
-      - OPENROUTER_API_KEY=set-your-key-here
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
       # Ottieni una API key gratuita su https://openrouteservice.org/signup
-      - OPENROUTESERVICE_API_KEY=eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImZhNjdlNzk5YmI2ODQ2ZjlhZjcxMjNkMDlkOGFjMTQ1IiwiaCI6Im11cm11cjY0In0=
+      - OPENROUTESERVICE_API_KEY=${OPENROUTESERVICE_API_KEY:-}
     command: >
-      sh -c "cd /app && python -m backend.cli.create_admin admin@erpseed.it admin123 &&
-             gunicorn --worker-class sync -w 1 --bind 0.0.0.0:5000 --reload --timeout 120 backend.wsgi:app"
+      sh -c "cd /app && gunicorn --worker-class sync -w 1 --bind 0.0.0.0:5000 --reload --timeout 120 backend.wsgi:app"
     depends_on:
       db:
         condition: service_healthy
@@ -91,12 +90,11 @@ services:
     volumes:
       - ./backend:/app/backend
     environment:
-      - DATABASE_URL=postgresql://postgres:password@db:5432/erpseed
-      - JWT_SECRET_KEY=a-very-secure-and-long-jwt-secret-key-for-dev-env
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/erpseed
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
       - PYTHONPATH=/app
     command: >
       sh -c "cd /app && python -m backend.seeds.seed_initial &&
-             cd /app && python -m backend.cli.create_admin admin@erpseed.it admin123 &&
              cd /app && python -m backend.seeds.seed_metadata &&
              cd /app && python -m backend.seeds.seed_comuni"
     depends_on:

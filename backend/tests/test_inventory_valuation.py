@@ -1,11 +1,16 @@
 import datetime
 import pytest
 from backend.models.product import Product, StockValuationLayer
+from backend.modules.products.infrastructure.models import Product as OwnedProduct
 from backend.models.sales import SalesOrder
 from backend.models.purchase import PurchaseOrder
 from backend.models.logistics import Incoterm, Carrier
 from backend.models.crm import Lead
 from backend.modules.crm.services import calculate_lead_score
+
+
+def test_legacy_product_model_import_is_compatibility_alias():
+    assert Product is OwnedProduct
 
 
 def test_product_enhanced_fields_and_valuation_layer():

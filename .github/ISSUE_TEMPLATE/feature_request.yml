@@ -1,0 +1,29 @@
+name: Feature request
+description: Proponi una modifica nel rispetto del feature freeze
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Quale bisogno reale risolve la proposta?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Soluzione minima senza duplicare responsabilita esistenti.
+    validations:
+      required: true
+  - type: dropdown
+    id: roadmap
+    attributes:
+      label: Fase Roadmap
+      options:
+        - Bugfix / sicurezza
+        - Fase 7
+        - Fase successiva
+    validations:
+      required: true

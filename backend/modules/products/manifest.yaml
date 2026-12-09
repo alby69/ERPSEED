@@ -1,0 +1,14 @@
+name: products
+version: 1.0.0
+api_version: 1
+requires:
+  - entities@^1.0.0
+optional: []
+provides:
+  ports:
+    - ProductsProductReadPort@1
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

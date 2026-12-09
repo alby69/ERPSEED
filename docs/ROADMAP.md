@@ -1,120 +1,248 @@
-# ERPSEED Roadmap di Sviluppo & Qualità UI/UX
+# ERPSeed — Roadmap verso l'Eccellenza Enterprise (2027–2028)
 
-> **Nota:** Questo documento definisce l'architettura, i dettagli tecnici e lo stato di completamento della Roadmap di Qualità, UX/UI e Data Model Enhancement (Q3-Q4 2026).
-> Le Fasi storiche di sviluppo (Fasi 0-5) sono archiviate in [docs/ARCHIVE/COMPLETED_PHASES.md](ARCHIVE/COMPLETED_PHASES.md). Per lo stato dei blocchi ERP funzionali, consulta [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
-
----
-
-## 🚀 Stato Roadmap (Q3 - Q4 2026) — 100% COMPLETATO
-
-Tutti gli obiettivi strategici per il secondo semestre 2026 sono stati completati con successo, raggiungendo l'**eccellenza operativa**, un'**esperienza utente ad alte prestazioni** e l'**allineamento dei modelli dati alle best practice ERP internazionali** (Odoo, SAP S/4HANA, NetSuite).
-
-| Priorità | Area | Obiettivo | Stato |
-|----------|------|-----------|-------|
-| 🔴 Alta | Docs | Refactoring documentazione: archiviazione fasi 0-5, unificazione indici e footer | ✅ Completato |
-| 🔴 Alta | Dati | Enhancement modelli `Sales` e `Purchases` (valute, termini pagamento, indirizzi, sconti, IVA di riga) | ✅ Completato |
-| 🔴 Alta | UX/UI | Componente `InlineEditableTable` e `ProductLookupInput` (ricerca debounced) | ✅ Completato |
-| 🟡 Media | UX/UI | Global Command Palette (`Ctrl+K` / `Cmd+K`) per navigazione ed azioni rapide | ✅ Completato |
-| 🟡 Media | UX/UI | Scorciatoie da tastiera (`Ctrl+S`, `Esc`) e Vista Mobile Card in `GenericCrudPage` | ✅ Completato |
-| 🟢 Bassa | i18n | Completamento traduzioni backend ed allineamento chiavi i18n frontend (IT/EN) | ✅ Completato |
+> **Visione:** diventare il **riferimento open-source** per piattaforme ERP modulari: nucleo piccolo e verificabile, moduli indipendenti, contabilità inattaccabile, sicurezza by design, localizzazione come pacchetto.
+>
+> **Principi:** KISS/Unix (una cosa per componente, interfacce testuali componibili) · DRY (una sola fonte per ogni verità) · Disaccoppiamento verificato da CI.
+>
+> **Specifica tecnica di riferimento:** [`TECHNICAL_SPEC_ENTERPRISE.md`](TECHNICAL_SPEC_ENTERPRISE.md) (le sigle `SPEC-xx` e `F-xx` rimandano a quel documento).
+> **Stato funzionale dei blocchi ERP:** [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) · **Storico Fasi 0-5:** [`ARCHIVE/COMPLETED_PHASES.md`](ARCHIVE/COMPLETED_PHASES.md) · **Roadmap Q3-Q4 2026 e Fase 6:** [`ARCHIVE/ROADMAP_Q3-Q4_2026.md`](ARCHIVE/ROADMAP_Q3-Q4_2026.md)
 
 ---
 
-## 📐 Dettaglio Tecnico dei Pilastri della Roadmap
+## 1. Dove siamo (base di partenza)
 
-### 1. Refactoring Documentazione & Archiviazione Storica
-- **Archiviazione Fasi 0-5**: Creazione di `docs/ARCHIVE/COMPLETED_PHASES.md` contenente lo storico dettagliato dei rilasci dal nucleo iniziale (Fase 0) fino all'agentificazione e sicurezza (Fase 5).
-- **Master Entry Point**: Unificazione della navigazione in `docs/INDEX.md` con supporto bilingue (documentazione tecnica IT, manuale utente EN) e footer standardizzati su tutti i 13 documenti attivi.
+Le fondamenta funzionali sono state costruite: builder low-code, multi-tenancy, CQRS per modulo, workflow, AI, contabilità e localizzazione italiana, HR, magazzino, produzione, CRM, UX avanzata (Command Palette, vista mobile, editing inline) e Scaffold Engine (Fasi 0–6, dichiarate completate).
 
-### 2. Data Model Enhancement (Sales & Purchases)
-- **Modelli di Dominio & CQRS**: Introduzione delle dataclass di dominio `SalesOrder`, `SalesOrderLine`, `PurchaseOrder`, e `PurchaseOrderLine` con gestione dei prezzi netti, lordi e calcolo imposte di riga.
-- **Campi Enterprise estesi**:
-  - `pricelist_id` (Listino prezzi associato)
-  - `currency_id` (Valuta della transazione)
-  - `payment_term_id` (Termine di pagamento concordato)
-  - `billing_address_id` / `shipping_address_id` (Indirizzi di fatturazione e spedizione)
-  - `salesperson_id` / `buyer_id` (Agente commerciale o Responsabile acquisti)
-  - `customer_reference` / `supplier_reference` (Riferimenti esterni cliente/fornitore)
-  - `warehouse_id` (Magazzino di destinazione/stoccaggio)
-  - `landing_costs` (Oneri accessori e spese di trasporto)
-  - Dettaglio riga: `tax_id` (Aliquota IVA di riga), `discount_percent` (Sconto percentuale riga), `uom_id` (Unità di misura riga), `expected_delivery_date` (Data consegna prevista).
-- **ORM & Repositories**: Aggiornamento degli schemi SQLAlchemy (`backend/models/sales.py`, `backend/models/purchase.py`) e delle classi repository CQRS con contratti d'interfaccia trasparenti.
+**Cambio di strategia.** Fino ad oggi la crescita è avvenuta per *aggiunta di funzioni*. Per diventare un riferimento enterprise la crescita passa a *consolidamento, verificabilità e fiducia*:
 
-### 3. UX/UI Excellence - Componenti di Riga e Ricerca
-- **`InlineEditableTable.jsx`**: Componente di tabella modificabile inline per la gestione dinamica di righe ordine e preventivo. Supporta aggiunta/rimozione immediata di righe, ricalcolo automatico di sconti, imponibile, IVA e totale documento in tempo reale.
-- **`ProductLookupInput.jsx`**: Input di ricerca prodotti debounced con autocompletamento in tempo reale. Permette la selezione rapida dal catalogo articoli integrando prezzi di listino, codici SKU e barcode.
+| Da | A |
+| --- | --- |
+| Molti meccanismi (modules / plugins / marketplace; dynamic_api / builder / scaffold) | **Un meccanismo per responsabilità** |
+| Confini per convenzione | **Confini imposti in CI** |
+| Isolamento tenant nel middleware | **Isolamento nel database (RLS) + claim JWT** |
+| Logica fiscale nel core | **Core neutro + pacchetti `l10n_*`** |
+| "100 % completato" | **Metriche misurabili e rilasci semantici** |
 
-### 4. Global Command Palette (`Ctrl+K` / `Cmd+K`)
-- **Navigazione ed Azioni Rapide**: Modal di comando globale (`frontend/src/components/core/CommandPalette.jsx`) attivabile da qualsiasi schermata con la combinazione `Ctrl+K` (o `Cmd+K` su macOS).
-- **Capacità**:
-  - Ricerca istantanea e salto diretto a tutte le 50+ pagine applicative, anagrafiche e strumenti di configurazione.
-  - Scorciatoie per azioni frequenti: creazione nuovi ordini, apertura AI Assistant, cambio lingua/tema, esecuzione riconciliazione CashRec.
-  - Integrazione dello stato globale via hook `useCommandPalette.js`.
-
-### 5. Productive Keyboard Shortcuts & Responsive Mobile Card View
-- **Global Keyboard Shortcuts**:
-  - `Ctrl+S` / `Cmd+S`: Invio automatico del form attivo in modal o drawer per un salvataggio ultra-rapido.
-  - `Esc`: Chiusura immediata di modal, drawer o dialoghi aperti senza perdita di stato.
-- **Vista Mobile Card in `GenericCrudPage.jsx`**:
-  - Rilevamento automatico delle dimensioni dello schermo via `useResponsive()`.
-  - Conversione trasparente da tabella a griglia di `<Card>` espandibili quando si naviga da dispositivi mobile (`<992px`), garantendo un'esperienza touchscreen fluida e reattiva.
-
-### 6. Internazionalizzazione (i18n) & Ottimizzazione Qualità
-- **Allineamento Multi-lingua**: Copertura completa del dizionario in italiano (IT) ed inglese (EN) tramite `react-i18next` sul frontend e `Flask-Babel` sul backend.
-- **Riconciliazione Risposte API**: Piena internazionalizzazione dei messaggi di errore, di validazione e delle notifiche di sistema.
-- **Performance & Cache**: Ottimizzazione delle query ORM e caching Redis su endpoint ad alto traffico (scadenzario, registri IVA, giacenze magazzino).
+> ⚠️ **Nota di coerenza documentale (F-15).** La versione precedente di questa ROADMAP, aggiornata il 10/09/2026, riportava come completati obiettivi di Q4 2026 e la Fase 6 (Q1 2027). Lo stato di tali voci va **riallineato all'effettivo stato dei commit** durante l'audit della Fase 7.0; fino ad allora sono da considerarsi "dichiarate completate, da verificare".
 
 ---
 
-## 📋 Gantt Chart Roadmap Q3-Q4 2026 (Stato Rilasci)
+## 2. Regola di governo
 
-```
-2026 Q3 (Luglio - Settembre)
-├── Refactoring Documentazione & Archiviazione
-│   ├── ✅ Creazione docs/ARCHIVE/COMPLETED_PHASES.md
-│   └── ✅ Aggiornamento Indice Unico e Footer
-├── Data Model Enhancement (Sales & Purchases)
-│   ├── ✅ Dataclass dominio (SalesOrder, PurchaseOrder, Lines)
-│   ├── ✅ Schemi SQLAlchemy & Marshmallow Repositories
-│   └── ✅ Migrazione schema database e test pytest
-└── UX/UI Excellence - Parte 1
-    ├── ✅ InlineEditableTable.jsx per tabelle ordini
-    └── ✅ ProductLookupInput.jsx con autocompletamento debounced
-
-2026 Q4 (Ottobre - Dicembre)
-├── UX/UI Excellence - Parte 2
-│   ├── ✅ Global Command Palette (Ctrl+K / Cmd+K)
-│   ├── ✅ Global Keyboard Shortcuts (Ctrl+S, Esc)
-│   └── ✅ Responsive Mobile Card View su GenericCrudPage
-└── i18n & Quality Optimization
-    ├── ✅ Traduzioni complete IT/EN per risposte backend e frontend
-    └── ✅ Optimization query e benchmark indici DB
-```
+> **Feature freeze funzionale fino al termine della Fase 7.** Sono ammessi solo bugfix, sicurezza e interventi previsti da questa ROADMAP.
+> **Ogni PR deve lasciare la base di codice più piccola o più semplice** (meno righe, meno duplicazioni, meno dipendenze), oppure motivare l'eccezione con un ADR.
 
 ---
 
-## 🏗️ Fase 6: Schema-as-Code & Template Engine (Q1 2027)
+## 3. Panoramica delle fasi
 
-La Fase 6 introduce un motore di **Generazione Guidata da Dominio (Domain-Driven Scaffolding)** basato sul concetto di *Schema-as-Code*. I moduli ERP ed i relativi data model possono essere descritti mediante template testuali dichiarativi (YAML) e materializzati in artefatti di codice (modelli SQLAlchemy, schemi Marshmallow, handler CQRS e componenti React Ant Design) mediante il bus di comandi di sistema.
+| Fase | Periodo | Tema | Esito misurabile |
+| --- | --- | --- | --- |
+| **7.0** | Dic 2026 – Gen 2027 | **Quick win di sicurezza + Audit di baseline** | 0 credenziali predefinite; baseline metriche pubblicata |
+| **7** | Q1 – Q2 2027 | **Fondamenta di disaccoppiamento** | 0 violazioni di confine; 1 meccanismo di estensione; 1 bus eventi |
+| **8** | Q2 – Q3 2027 | **Sicurezza e multi-tenancy enterprise** | RLS 100 %; test cross-tenant su ogni endpoint; SSO/MFA |
+| **9** | Q3 – Q4 2027 | **Nucleo finanziario e localizzazione** | `Money` ovunque; ledger immutabile; `l10n_it` separato |
+| **10** | Q4 2027 – Q1 2028 | **Scala, osservabilità, operatività** | SLO misurati; reference deployment K8s; DR testato |
+| **11** | Q1 – Q2 2028 | **Piattaforma ed ecosistema** | SDK moduli; moduli firmati; API pubblica v1 stabile |
+| **12** | Q2 – Q3 2028 | **Riferimento di settore** | Release LTS; audit sicurezza esterno; benchmark pubblici |
 
-Per la specifica completa ed il piano esecutivo della Fase 6:
-👉 [Consulta la Proposta Architetturale Scaffold Engine](SCAFFOLD_ENGINE_PROPOSAL.md)
-
-| Sottofase | Descrizione | Stato |
-|-----------|-------------|-------|
-| **Fase 6.1** | Core DSL Parser & Command Bus Integration | ✅ Completato |
-| **Fase 6.2** | Backend Scaffolding Engine (Jinja2 Templates) | ✅ Completato |
-| **Fase 6.3** | Frontend Scaffolding Engine (React/AntD Templates) | ✅ Completato |
-| **Fase 6.4** | CLI Tool & REST API Endpoint (`/api/v1/builder/scaffold`) | ✅ Completato |
-
----
-
-## 📚 Archivio Fasi Precedenti
-Per la documentazione dettagliata delle fasi di stabilizzazione, refactoring KISS/DRY, responsive design, agentificazione e sicurezza già completate:
-- 👉 [Consulta lo Storico Fasi 0-5](ARCHIVE/COMPLETED_PHASES.md)
+Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati dell'audit.
 
 ---
 
+## 4. Dettaglio delle fasi
+
+### Fase 7.0 — Quick win e Audit di baseline (Dic 2026 – Gen 2027)
+
+| # | Attività | Rif. | Stato |
+| --- | --- | --- | --- |
+| 7.0.1 | Rimuovere `admin123`/`admin@erpseed.org` da README e seed; comando `erpseed bootstrap` per il primo admin | F-05, SPEC-08 | ✅ |
+| 7.0.2 | Scansione segreti (`gitleaks`) e storico commit | SPEC-08 | ✅ |
+| 7.0.3 | Eseguire l'**Audit di conferma A1–A11** e pubblicare `docs/audit/AUDIT_BASELINE.md` | §9 spec | ✅ |
+| 7.0.4 | Introdurre `import-linter` in **modalità baseline** (le violazioni esistenti non possono crescere) | SPEC-02 | ✅ |
+| 7.0.5 | Riallineare ROADMAP/IMPLEMENTATION_PLAN allo stato reale; unire `DOC_LOG.md` in `CHANGELOG.md` | F-15, SPEC-14 | ✅ |
+| 7.0.6 | Aggiungere descrizione, topic, `SECURITY.md`, `CONTRIBUTING.md`, template issue/PR | F-16 | ⏳ (file/template aggiunti; descrizione/topic richiedono permesso GitHub) |
+| 7.0.7 | PostgreSQL come DB unico in sviluppo e CI (compose + CI) | F-11, SPEC-09 | ✅ |
+
+**Definition of Done:** baseline numerica pubblicata; nessuna credenziale di default; CI blocca nuove violazioni di confine.
+
 ---
 
-> Ultimo aggiornamento: 10 Settembre 2026 | [Torna all'Indice](INDEX.md)
+### Fase 7 — Fondamenta di Disaccoppiamento (Q1 – Q2 2027)
+
+*Obiettivo: struttura semplice, un solo posto per ogni cosa, confini imposti da macchina.*
+
+**7.1 Kernel e composition root** (SPEC-01, SPEC-02)
+- Creare `backend/kernel/` (event bus, command bus, `Money`, `Result`, errori, clock, ID) e `backend/app/` come unico punto che conosce tutti i moduli.
+- Introdurre `manifest.yaml` e il **registro moduli** con risoluzione delle dipendenze e fallimento all'avvio su cicli o versioni incompatibili.
+- CLI: `erpseed modules list|enable|disable|graph`.
+
+**7.2 Consolidamento strutturale** (SPEC-03)
+- Eliminare `backend/models/`: ogni modello nel modulo proprietario.
+- **Abolire `backend/plugins/`**: Accounting, HR, Inventory diventano moduli standard.
+- Fondere `Module`/`Modulo` in un solo concetto; un solo `inventory`.
+- Layout uniforme dei moduli (`domain/ application/ adapters/ migrations/ tests/`).
+- Ordine di migrazione: foglie del grafo → centro (`products`, `entities` → `inventory` → `sales`/`purchases` → `invoicing`).
+
+**Avanzamento 7.2:** i modelli SQLAlchemy di `products` e `inventory` sono ora di proprietà dei rispettivi moduli in [`products/infrastructure/models.py`](../backend/modules/products/infrastructure/models.py) e [`inventory/infrastructure/models.py`](../backend/modules/inventory/infrastructure/models.py). I vecchi percorsi [`backend/models/product.py`](../backend/models/product.py) e [`backend/plugins/inventory/models.py`](../backend/plugins/inventory/models.py) restano re-export temporanei. Le route del plugin Inventory e la directory `backend/models/` non sono ancora eliminabili.
+
+**7.3 Comunicazione tra moduli** (SPEC-05)
+- Porte (`Protocol`) per le letture sincrone; **eventi di dominio + outbox transazionale** per le scritture.
+- Webhook, Workflow, Audit e invalidazione cache diventano *consumer* dello stesso bus; rimozione dei bus paralleli.
+- Catalogo eventi versionati in `contracts/events/` + test di contratto.
+
+**7.4 Fonte unica dello schema** (SPEC-04)
+- Unificare `scaffold`, `builder` e `dynamic_api` in `backend/schema/`: un compilatore puro `schema → artefatti`, due modalità (build-time / runtime).
+- `erpseed schema apply`: modello, API, migrazione, JSON Schema, client TS e UI da un solo file.
+- Campi custom per-tenant su colonne JSONB indicizzate o tabelle di estensione tipizzate.
+
+**7.5 Frontend senza logica di dominio** (SPEC-10)
+- Client TypeScript generato da OpenAPI; totali documento calcolati dal backend (endpoint di anteprima).
+- Estrazione di `cashrec` in pacchetto autonomo o modulo backend.
+- `GenericCrudPage` pilotata dallo schema condiviso.
+
+**7.6 Igiene del codice (KISS/DRY)** (SPEC-02, SPEC-13)
+- `ruff` + `mypy --strict` su `kernel`/`domain`, `vulture` (codice morto), `jscpd` (duplicazioni), complessità ≤ 10.
+- *Characterization test* prima di ogni modulo toccato.
+
+**Definition of Done Fase 7**
+- [ ] 0 violazioni `import-linter` (baseline azzerata)
+- [ ] `backend/models/` e `backend/plugins/` rimossi
+- [ ] 1 solo bus eventi, 1 solo compilatore di schema
+- [ ] Duplicazione `jscpd` < 3 %; righe backend −15 % a parità di funzioni
+- [ ] Copertura `domain/` ≥ 90 % sui moduli migrati
+
+---
+
+### Fase 8 — Sicurezza e Multi-tenancy Enterprise (Q2 – Q3 2027)
+
+| # | Attività | Rif. |
+| --- | --- | --- |
+| 8.1 | **Row-Level Security** PostgreSQL su tutte le tabelle con `tenant_id` (`FORCE ROW LEVEL SECURITY`, ruolo applicativo senza `BYPASSRLS`, `SET LOCAL app.tenant_id`) | SPEC-08 |
+| 8.2 | Tenant derivato dal **claim JWT**; header/sottodominio solo se coerenti, altrimenti 403 | F-04 |
+| 8.3 | **Suite di isolamento cross-tenant** generata dal registro delle route (100 % endpoint) | SPEC-08 |
+| 8.4 | SSO **OIDC/SAML**, MFA (TOTP/WebAuthn), rotazione/revoca refresh token | SPEC-08 |
+| 8.5 | **RBAC + ABAC** e sicurezza a livello di campo | SPEC-08 |
+| 8.6 | **Audit log append-only con catena di hash**, export verso SIEM | SPEC-08 |
+| 8.7 | Supply chain: SBOM CycloneDX, `pip-audit`/`npm audit`, CodeQL/Semgrep, immagini firmate | SPEC-08 |
+| 8.8 | GDPR: registro trattamenti, export/anonimizzazione dati personali | SPEC-08 |
+| 8.9 | Sostituzione di `eventlet` con runtime supportato (ADR 0009) | F-14 |
+
+**DoD:** RLS su 100 % delle tabelle tenant; 0 accessi cross-tenant nei test; 0 finding critici aperti; `SECURITY.md` operativo.
+
+---
+
+### Fase 9 — Nucleo Finanziario e Localizzazione (Q3 – Q4 2027)
+
+| # | Attività | Rif. |
+| --- | --- | --- |
+| 9.1 | `Money(amount, currency)` con `Decimal`/`NUMERIC(19,4)`; arrotondamento esplicito; regola CI contro `float` monetari | F-09, SPEC-06 |
+| 9.2 | Modulo **`ledger`**: partita doppia immutabile, storni, periodi contabili chiudibili, vincoli DB di quadratura | SPEC-06 |
+| 9.3 | **Posting engine** con regole di contabilizzazione dichiarative (YAML), alimentato da eventi di vendite, acquisti, magazzino, payroll | SPEC-06 |
+| 9.4 | Test di proprietà (Hypothesis): `Σ dare = Σ avere`; ricostruzione saldi a data arbitraria | SPEC-06 |
+| 9.5 | Estrazione di **`l10n_it`**: FatturaPA, registri/liquidazione IVA, Intrastat, Ri.Ba., piano dei conti, termini di pagamento | F-07, SPEC-07 |
+| 9.6 | Porte `TaxEnginePort`, `EInvoicePort`, `ChartOfAccountsProvider` nel core | SPEC-07 |
+| 9.7 | Verifica delle versioni schema FatturaPA/SdI contro le specifiche ufficiali vigenti; configurazione anziché costanti | SPEC-07 |
+| 9.8 | Modello documentale predisposto a **EN 16931 / Peppol**; secondo pacchetto di prova (`l10n_de` o `l10n_fr`) per validare l'astrazione | SPEC-07 |
+
+**DoD:** ERPSeed funziona **senza** `l10n_it` abilitato; golden file fiscali approvati da un consulente; zero `float` monetari.
+
+---
+
+### Fase 10 — Scala, Osservabilità, Operatività (Q4 2027 – Q1 2028)
+
+| # | Attività | Rif. |
+| --- | --- | --- |
+| 10.1 | Log JSON strutturati; **OpenTelemetry** (tracce + metriche) con `correlation_id` end-to-end API→comando→evento→consumer | SPEC-11 |
+| 10.2 | `/health/live`, `/health/ready`, metriche RED per modulo | SPEC-11 |
+| 10.3 | **Job asincroni** (PDF, import/export, MRP, riconciliazioni, SdI) con retry, backoff e DLQ | SPEC-11 |
+| 10.4 | `Idempotency-Key` sulle creazioni di documento | SPEC-11 |
+| 10.5 | Migrazioni per modulo, politica *expand → migrate → contract*, test di upgrade in CI | SPEC-09 |
+| 10.6 | Partizionamento tabelle ad alto volume (movimenti, journal, audit, outbox); budget di query e rilevamento N+1 | SPEC-09 |
+| 10.7 | **Benchmark riproducibili** (k6/Locust), pubblicati per release; calibrazione degli SLO | §7 spec |
+| 10.8 | Immagini minimali non-root, **chart Helm**, reference deployment Kubernetes HA | SPEC-11 |
+| 10.9 | Backup/restore **testati**, RPO/RTO dichiarati, runbook incidenti | SPEC-11 |
+
+**DoD:** SLO definiti e misurati in CI/benchmark; ripristino da backup dimostrato; deploy HA documentato e riproducibile.
+
+---
+
+### Fase 11 — Piattaforma ed Ecosistema (Q1 – Q2 2028)
+
+| # | Attività | Rif. |
+| --- | --- | --- |
+| 11.1 | **API pubblica `/api/v1` stabile**: paginazione a cursore, filtri uniformi, ETag/`If-Match`, deprecazione ≥ 12 mesi con header `Sunset` | SPEC-12 |
+| 11.2 | **SDK moduli** (`erpseed module new`): scheletro conforme con manifest, test di contratto e CI | SPEC-12 |
+| 11.3 | Pacchetto modulo **firmato** (manifest + SBOM + firma); permessi dichiarati e applicati a runtime | SPEC-12 |
+| 11.4 | Marketplace come **canale di distribuzione** dello stesso formato modulo | SPEC-03/12 |
+| 11.5 | Connettori come moduli adapter: banche (PSD2/CBI), corrieri, e-commerce, SdI | SPEC-12 |
+| 11.6 | **AgentMesh** vincolato alle stesse API/porte, permessi dell'utente delegante, audit completo, approvazione umana per scritture sensibili | SPEC-12 |
+| 11.7 | Documentazione generata: OpenAPI, grafo moduli, catalogo eventi | SPEC-14 |
+
+**DoD:** un contributor esterno pubblica un modulo funzionante seguendo solo la documentazione.
+
+---
+
+### Fase 12 — Riferimento di Settore (Q2 – Q3 2028)
+
+| # | Attività | Rif. |
+| --- | --- | --- |
+| 12.1 | **Release 1.0 LTS** con politica di supporto e SemVer di prodotto e moduli | SPEC-14 |
+| 12.2 | **Audit di sicurezza esterno** e penetration test, report pubblicato | SPEC-08 |
+| 12.3 | Percorso verso **ISO/IEC 27001** (readiness) e controlli SOC 2 per le distribuzioni gestite | — |
+| 12.4 | Benchmark pubblici e *case study* dei flussi O2C/P2P con dati sintetici | SPEC-13 |
+| 12.5 | Demo pubblica, sito di documentazione, `GOVERNANCE.md`, programma contributor | SPEC-14 |
+| 12.6 | Revisione di accessibilità (WCAG 2.2 AA) e localizzazione UI oltre IT/EN | SPEC-10 |
+
+**DoD:** release 1.0 LTS pubblicata; ≥ 3 moduli di terze parti; report di sicurezza esterno senza finding critici aperti.
+
+---
+
+## 5. Cosa NON faremo (anti-obiettivi KISS)
+
+- Nessun nuovo modulo funzionale (es. nuovi verticali) prima del termine della Fase 7.
+- Nessun secondo meccanismo di estensione, di generazione di schema o di notifica eventi.
+- Nessun microservizio prematuro: **monolite modulare** come default; l'estrazione di un modulo in servizio è possibile solo grazie a porte ed eventi già puliti, e con ADR.
+- Nessuna astrazione prima del **terzo uso** reale (*rule of three*).
+- Nessuna logica fiscale o contabile nel frontend.
+- Nessun accesso diretto al database da parte di agenti AI o moduli di terze parti.
+
+---
+
+## 6. Indicatori di successo (cruscotto)
+
+| Metrica | Obiettivo |
+| --- | --- |
+| Violazioni di confine tra moduli | **0** |
+| Duplicazione di codice (`jscpd`) | **< 3 %** |
+| Meccanismi di estensione / generatori schema / bus eventi | **1 / 1 / 1** |
+| Copertura `domain/` · `application/` | **≥ 90 % · ≥ 80 %** |
+| Tabelle tenant con RLS | **100 %** |
+| Credenziali predefinite · `float` monetari | **0 · 0** |
+| Endpoint coperti da test cross-tenant | **100 %** |
+| Frequenza di release semantiche | **ogni 6–8 settimane** |
+| Finding di sicurezza critici aperti | **0** |
+
+Le baseline numeriche sono rilevate in Fase 7.0 e riportate in `docs/audit/AUDIT_BASELINE.md`.
+
+---
+
+## 7. Rischi principali
+
+| Rischio | Impatto | Mitigazione |
+| --- | --- | --- |
+| Refactoring ampio su ≈25 moduli con copertura non uniforme | Regressioni | Characterization test; migrazione un modulo alla volta; rilasci intermedi |
+| Regressioni fiscali (IVA, FatturaPA, Intrastat) | Non conformità | Golden file, revisione di un consulente fiscale, verifica delle specifiche ufficiali |
+| Over-engineering | Violazione di KISS | ADR con alternativa più semplice; rule of three |
+| Dipendenza da pochi manutentori | Continuità | Governance, SDK, documentazione generata, onboarding contributor |
+| Percezione di "nessuna novità" durante il freeze | Adozione | Fasi brevi, rilasci frequenti, risultati misurabili e pubblici |
+
+---
+
+## 8. Archivio: Roadmap Q3–Q4 2026 (sintesi storica)
+
+La precedente ROADMAP segnava come completati gli obiettivi di documentazione, Data Model `Sales`/`Purchases`, `InlineEditableTable`, `ProductLookupInput`, Command Palette, scorciatoie, Mobile Card View, i18n IT/EN e Scaffold Engine 6.1–6.4. Non elencava attività aperte; poiché alcune date erano future rispetto all'ultimo aggiornamento, tutte queste voci restano **dichiarate completate, da verificare** nell'attività 7.0.5. Il documento originale è conservato in [`ARCHIVE/ROADMAP_Q3-Q4_2026.md`](ARCHIVE/ROADMAP_Q3-Q4_2026.md); lo storico delle Fasi 0–5 è in [`ARCHIVE/COMPLETED_PHASES.md`](ARCHIVE/COMPLETED_PHASES.md).
+
+---
+
+> Ultimo aggiornamento: 9 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)

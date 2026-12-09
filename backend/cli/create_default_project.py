@@ -51,8 +51,8 @@ def create_default_project(project_name, admin_email):
         print("✅ Operazione completata con successo.")
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Utilizzo: python -m backend.create_default_project \"<nome_progetto>\"")
+    if len(sys.argv) != 3:
+        print("Utilizzo: python -m backend.cli.create_default_project \"<nome_progetto>\" \"<email_admin>\"")
         sys.exit(1)
 
-    create_default_project(project_name=sys.argv[1], admin_email="admin@erpseed.org")
+    create_default_project(project_name=sys.argv[1], admin_email=sys.argv[2])

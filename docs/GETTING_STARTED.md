@@ -27,8 +27,8 @@ make up
 
 Il container `init-db` eseguirà automaticamente:
 - Installazione dipendenze
-- Creazione utente admin (`admin@erpseed.org`)
 - Seed del database
+- Creazione dell'utente admin da eseguire separatamente tramite bootstrap
 
 ### 4. Accedi all'Applicazione
 
@@ -38,10 +38,13 @@ Il container `init-db` eseguirà automaticamente:
 | **Swagger UI** | http://localhost:5000/swagger-ui |
 | **Frontend** | http://localhost:5173 |
 
-### 5. Login
+### 5. Crea il primo amministratore
 
-- **Email**: `admin@erpseed.org`
-- **Password**: `admin123` (cambiala subito!)
+```bash
+docker-compose exec backend python -m backend.cli bootstrap
+```
+
+Inserisci email e password sicura. Non vengono generate credenziali predefinite.
 
 ---
 
@@ -70,7 +73,14 @@ pip install -r requirements.txt
 
 ### 2. Configurazione Ambiente
 
-Crea un file `.env` nella cartella `backend/`:
+Per Docker Compose, copia prima la configurazione di esempio nella radice del repository:
+
+```bash
+cp .env.example .env
+# Sostituisci tutti i valori segreti placeholder in .env
+```
+
+Crea inoltre un file `.env` nella cartella `backend/` per l'avvio locale:
 
 ```bash
 cat > .env << 'EOF'
@@ -194,19 +204,19 @@ Per la struttura dettagliata del progetto vedi [ARCHITECTURE.md](ARCHITECTURE.md
 ### First Request (Test API)
 
 ```bash
-# Login via API
+# Login via API (usa le credenziali create con il bootstrap)
 curl -X POST http://localhost:5000/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "admin@erpseed.org", "password": "admin123"}'
+  -d '{"email": "INDIRIZZO-EMAIL", "password": "PASSWORD-SICURA"}'
 ```
 
 ---
 
 ## 🔒 Sicurezza
 
-**⚠️ Cambio password admin consigliato dopo il primo avvio:**
+**Bootstrap del primo amministratore:**
 ```bash
-docker-compose exec backend python -m cli.create_admin
+docker-compose exec backend python -m backend.cli bootstrap
 ```
 
 ---
