@@ -26,8 +26,8 @@ from backend.modules.sales.domain import (
     SalesOrderCancelledEvent,
     SalesOrderDeletedEvent,
 )
+from backend.modules.sales.application.ports import CustomerReadPort
 from backend.modules.sales.infrastructure.repository import SalesOrderRepository
-from backend.modules.entities.soggetto import Soggetto
 from backend.modules.outbox.application.service import get_outbox_service
 
 logger = logging.getLogger(__name__)
@@ -42,21 +42,29 @@ def _commit_with_events(handler, *events_with_aggregate):
 
 
 class CreateSalesOrderHandler(CreateHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None, customer_reader: CustomerReadPort | None = None):
         self.repository = repository
         self.event_bus = event_bus
         self.outbox = outbox or get_outbox_service()
+        self.customer_reader = customer_reader
 
     @property
     def command_type(self) -> str:
         return "CreateSalesOrder"
 
+    def _customer_reader(self) -> CustomerReadPort:
+        if self.customer_reader is not None:
+            return self.customer_reader
+        from backend.modules.sales.infrastructure.customer import SoggettoCustomerReader
+
+        return SoggettoCustomerReader()
+
     def handle(self, command: Command) -> CommandResult:
         if not isinstance(command, CreateSalesOrderCommand):
             return CommandResult.error(f"Invalid command type: {type(command)}")
 
-        customer = Soggetto.query.filter_by(id=command.customer_id, tenant_id=command.tenant_id).first()
-        if not customer:
+        customer_reader = self._customer_reader()
+        if not customer_reader.customer_exists(command.customer_id, command.tenant_id):
             return CommandResult.error("Customer not found")
 
         try:

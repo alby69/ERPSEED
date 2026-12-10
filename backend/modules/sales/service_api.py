@@ -42,9 +42,10 @@ class SalesService:
         "ListSalesOrders": ListSalesOrdersHandler,
     }
 
-    def __init__(self, repository: SalesOrderRepository = None, event_bus: EventBus = None):
+    def __init__(self, repository: SalesOrderRepository = None, event_bus: EventBus = None, customer_reader=None):
         self._repository = repository
         self._event_bus = event_bus
+        self._customer_reader = customer_reader
         self._handlers = {}
 
     @property
@@ -69,16 +70,28 @@ class SalesService:
 
         return get_outbox_service()
 
+    @property
+    def customer_reader(self):
+        if self._customer_reader is None:
+            from backend.modules.sales.infrastructure.customer import SoggettoCustomerReader
+
+            self._customer_reader = SoggettoCustomerReader()
+        return self._customer_reader
+
     def _get_handler(self, command_name: str):
         if command_name not in self._handlers:
             handler_class = self.COMMAND_HANDLERS.get(command_name)
             if not handler_class:
                 return None
-            self._handlers[command_name] = handler_class(
-                repository=self.repository,
-                event_bus=self.event_bus,
-                outbox=self.outbox,
-            )
+
+            handler_kwargs = {
+                "repository": self.repository,
+                "event_bus": self.event_bus,
+                "outbox": self.outbox,
+            }
+            if handler_class is CreateSalesOrderHandler:
+                handler_kwargs["customer_reader"] = self.customer_reader
+            self._handlers[command_name] = handler_class(**handler_kwargs)
         return self._handlers[command_name]
 
     def execute(self, command_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -137,7 +150,9 @@ _service_instance = None
 def get_sales_service() -> SalesService:
     global _service_instance
     if _service_instance is None:
-        _service_instance = SalesService()
+        from backend.modules.sales.infrastructure.customer import SoggettoCustomerReader
+
+        _service_instance = SalesService(customer_reader=SoggettoCustomerReader())
     return _service_instance
 
 
