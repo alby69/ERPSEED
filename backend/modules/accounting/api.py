@@ -14,7 +14,7 @@ from sqlalchemy import func
 import datetime
 from marshmallow import fields
 
-from .models import ChartOfAccounts, Account, JournalEntry, JournalEntryLine, Invoice, InvoiceLine
+from backend.modules.accounting.infrastructure.models import ChartOfAccounts, Account, JournalEntry, JournalEntryLine, Invoice, InvoiceLine
 from backend.core.services.tenant_context import TenantContext
 from backend.core.decorators.decorators import tenant_required
 from backend.extensions import db, ma

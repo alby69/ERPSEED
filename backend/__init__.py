@@ -26,7 +26,7 @@ from .core.services.query_filter import TenantQueryFilter, SoftDeleteFilter
 # Import new architectural components
 from backend.core.container import ServiceContainer
 from .shared.events.event_bus import EventBus
-from .plugins.registry import PluginRegistry, create_plugin_manager
+from .app.plugin_registry import PluginRegistry, create_plugin_manager
 from .app import CompositionRoot
 
 # Import Models from organized models package
@@ -52,9 +52,9 @@ from .modules.dynamic_api.api.rest_api import blp as dynamic_api_bp
 from .modules.automation.api.webhooks_api import blp as webhooks_bp
 from .modules.automation.api.workflows_api import blp as workflows_bp
 
-# Import plugin blueprints
-from .plugins.accounting.routes import blp as accounting_bp
-from .plugins.hr.routes import blp as hr_bp
+# Import module blueprints (HR and Accounting are standard modules now)
+from .modules.accounting.api import blp as accounting_bp
+from .modules.hr.api import blp as hr_bp
 
 # Import purchases and builder APIs
 from .modules.purchases.api.rest_api import blp as purchases_bp
@@ -80,6 +80,7 @@ from .modules.uom.api import blp as uom_api_bp
 from .modules.pricing.api import blp as pricing_api_bp
 from .modules.invoicing.api.rest_api import blp as invoicing_api_bp
 from .modules.inventory.api import blp as inventory_management_bp
+from .modules.inventory.routes import blp as inventory_bp
 from .modules.goods_receipt.api import blp as goods_receipt_bp
 from .modules.maturities.api import blp as maturities_bp
 from .modules.crm.api import blp as crm_bp
@@ -502,6 +503,7 @@ def create_app(db_url=None):
     api.register_blueprint(pricing_api_bp)
     api.register_blueprint(invoicing_api_bp)
     api.register_blueprint(inventory_management_bp)
+    api.register_blueprint(inventory_bp)
     api.register_blueprint(goods_receipt_bp)
     api.register_blueprint(maturities_bp)
     api.register_blueprint(crm_bp)

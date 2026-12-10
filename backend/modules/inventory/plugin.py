@@ -8,8 +8,7 @@ Provides inventory management functionality:
 - Inventory Counts
 """
 from typing import List
-from backend.plugins.base import BasePlugin
-from backend.plugins.registry import register_plugin
+from backend.app.plugin_registry import BasePlugin, register_plugin
 
 
 class InventoryPlugin(BasePlugin):
@@ -27,10 +26,8 @@ class InventoryPlugin(BasePlugin):
     dependencies = ["products"]
 
     def register(self):
-        """Register the plugin's routes."""
-        from .routes import blp
-        if self.api:
-            self.api.register_blueprint(blp)
+        """Inventory routes are registered by ``backend.modules.inventory.api``."""
+        pass
 
     def init_db(self):
         """Initialize plugin database models (called automatically by SQLAlchemy)."""

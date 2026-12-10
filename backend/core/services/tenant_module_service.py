@@ -110,9 +110,9 @@ class TenantModuleService:
 
         # Hook: notifica plugin system
         try:
-            from backend.plugins.registry import ModuleRegistry
+            from backend.app.plugin_registry import PluginRegistry
 
-            ModuleRegistry.enable(module_id)
+            PluginRegistry.enable(module_id)
         except Exception as e:
             print(f"Warning: Could not enable plugin {module_id}: {e}")
 
@@ -151,9 +151,9 @@ class TenantModuleService:
 
         # Hook: notifica plugin system
         try:
-            from backend.plugins.registry import ModuleRegistry
+            from backend.app.plugin_registry import PluginRegistry
 
-            ModuleRegistry.disable(module_id)
+            PluginRegistry.disable(module_id)
         except Exception as e:
             print(f"Warning: Could not disable plugin {module_id}: {e}")
 

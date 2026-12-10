@@ -50,8 +50,8 @@ class ModuleLoader:
 
     def __init__(self, modules_dir: str = None):
         if modules_dir is None:
-            # Default to backend/plugins
-            self.modules_dir = Path(__file__).parent.parent / "plugins"
+            # Default to backend/modules (standard module tree)
+            self.modules_dir = Path(__file__).parent.parent / "modules"
         else:
             self.modules_dir = Path(modules_dir)
 

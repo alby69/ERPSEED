@@ -11,7 +11,7 @@ from backend.modules.users.infrastructure.models import User
 from backend.modules.builder.infrastructure.models import SysModel
 from backend.core.services.module_service import ModuleService
 from backend.core.services.tenant_module_service import TenantModuleService
-from backend.plugins.registry import ModuleRegistry
+from backend.app.plugin_registry import PluginRegistry
 
 blp = Blueprint("system", __name__, url_prefix="/api/v1/system")
 global_blp = Blueprint("global_search", __name__, url_prefix="/api/v1/global")
@@ -58,7 +58,7 @@ class SystemModulesInfo(MethodView):
             # Se abilitato, aggiungi al menu
             if mod.module_id in enabled_ids:
                 # Get plugin menu items
-                plugin = ModuleRegistry.get(mod.module_id)
+                plugin = PluginRegistry.get(mod.module_id)
                 if plugin and hasattr(plugin, "get_menu_items"):
                     try:
                         items = plugin.get_menu_items(tenant_id) # type: ignore

@@ -266,6 +266,27 @@ def test_legacy_models_package_has_been_removed():
         raise AssertionError("backend.models is still importable")
 
 
+def test_legacy_plugins_package_has_been_removed():
+    legacy_package = Path(__file__).resolve().parents[1] / "plugins"
+    assert not legacy_package.exists(), (
+        "backend/plugins/ must be removed now that HR, inventory and accounting "
+        "live under backend/modules/"
+    )
+    try:
+        import backend.plugins  # noqa: F401
+    except ModuleNotFoundError:
+        pass
+    else:
+        raise AssertionError("backend.plugins is still importable")
+
+
+def test_hr_models_are_owned_by_hr_module():
+    from backend.modules.hr.infrastructure.models import Department, Employee
+
+    assert Department.__module__ == "backend.modules.hr.infrastructure.models"
+    assert Employee.__module__ == "backend.modules.hr.infrastructure.models"
+
+
 def test_model_tables_are_unchanged():
     assert SalesOrder.__tablename__ == "sales_orders"
     assert SalesOrderLine.__tablename__ == "sales_order_lines"

@@ -49,9 +49,9 @@ def app():
         db.session.remove()
         if db.engine.dialect.name != "postgresql":
             db.drop_all()
-    from backend.plugins.registry import ModuleRegistry
-    ModuleRegistry._plugins = {}
-    ModuleRegistry._enabled_plugins = []
+    from backend.app.plugin_registry import PluginRegistry
+    PluginRegistry._plugins = {}
+    PluginRegistry._enabled_plugins = []
     from backend.extensions import cache
     cache.clear()
     # Clear cache after each test to prevent interference

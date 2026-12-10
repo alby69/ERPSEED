@@ -3,9 +3,7 @@ HR Plugin Entry Point.
 """
 
 from typing import List
-from backend.plugins.base import BasePlugin
-from backend.plugins.registry import register_plugin
-from .routes import blp
+from backend.app.plugin_registry import BasePlugin, register_plugin
 
 
 class HRPlugin(BasePlugin):

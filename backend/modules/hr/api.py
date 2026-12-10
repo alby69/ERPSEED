@@ -15,8 +15,8 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 import datetime
 
-from .models import Department, Employee, Attendance, LeaveRequest
-from .models import PayrollPeriod, Payslip, PayslipLine, Course, TrainingRecord, Certification, Skill, SkillMatrix
+from backend.modules.hr.infrastructure.models import Department, Employee, Attendance, LeaveRequest
+from backend.modules.hr.infrastructure.models import PayrollPeriod, Payslip, PayslipLine, Course, TrainingRecord, Certification, Skill, SkillMatrix
 
 
 def _to_dict(obj):
