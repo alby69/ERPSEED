@@ -11,6 +11,32 @@ from backend.extensions import db
 from backend.kernel.event_bus import DomainEvent
 
 
+class ProcessedEvent(db.Model):
+    """Marks an event as consumed by a named consumer (idempotency)."""
+
+    __tablename__ = "processed_event"
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    event_id = db.Column(db.String(36), nullable=False, index=True)
+    consumer = db.Column(db.String(150), nullable=False, index=True)
+    processed_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+    event_type = db.Column(db.String(150), nullable=True)
+    tenant_id = db.Column(db.Integer, nullable=True, index=True)
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "event_id", "consumer", name="uq_processed_event_event_id_consumer"
+        ),
+    )
+
+    def __repr__(self) -> str:
+        return f"<ProcessedEvent {self.consumer} {self.event_id}>"
+
+
 class OutboxEvent(db.Model):
     __tablename__ = "outbox_event"
 

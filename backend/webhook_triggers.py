@@ -9,37 +9,17 @@ from datetime import datetime
 
 
 def trigger_webhook(event: str, data: dict, async_mode: bool = True):
-    """
-    Trigger a webhook event.
+    """Emit ``event`` on the single domain event bus.
 
-    Args:
-        event: Event type (e.g., 'user.created')
-        data: Event payload
-        async_mode: Run asynchronously (for production, use Celery)
+    Webhook delivery, workflow automation, audit and cache invalidation are
+    consumers registered on the canonical bus; producers only publish. The
+    legacy ``async_mode`` flag is accepted for backwards compatibility.
     """
     try:
-        from ..webhook_service import WebhookService
-
-        WebhookService.trigger_event(event, data, async_mode)
-    except Exception as e:
-        import sys
-
-        print(f"Webhook trigger failed: {e}", file=sys.stderr)
-
-    try:
-        from ..workflow_service import WorkflowService
-
-        WorkflowService.trigger_event(event, data)
-    except Exception as e:
-        import sys
-
-        print(f"Workflow trigger failed: {e}", file=sys.stderr)
-
-    try:
-        from backend.shared.events import get_event_bus, DomainEvent
+        from backend.shared.events import DomainEvent, get_event_bus
 
         event_bus = get_event_bus()
-        domain_event = DomainEvent(event_type=event, payload=data)
+        domain_event = DomainEvent(event_type=event, payload=data or {})
         event_bus.publish(domain_event)
     except Exception as e:
         import sys

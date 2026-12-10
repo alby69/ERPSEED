@@ -50,28 +50,10 @@ class WebhookService:
             "data": data,
         }
 
-        if async_mode:
-            for endpoint in matching_endpoints:
-                WebhookService._deliver_webhook(endpoint, event, payload)
-        else:
-            for endpoint in matching_endpoints:
-                WebhookService._deliver_webhook(endpoint, event, payload)
+        for endpoint in matching_endpoints:
+            WebhookService._deliver_webhook(endpoint, event, payload)
 
-        try:
-            from backend.shared.events import get_event_bus, DomainEvent
-
-            event_bus = get_event_bus()
-            event_bus.publish(
-                DomainEvent(
-                    event_type="webhook.triggered",
-                    payload={
-                        "event": event,
-                        "endpoints_count": len(matching_endpoints),
-                    },
-                )
-            )
-        except Exception:
-            pass
+        return len(matching_endpoints)
 
     @staticmethod
     def _deliver_webhook(endpoint: WebhookEndpoint, event: str, payload: dict):
@@ -261,14 +243,19 @@ class WebhookService:
 
 # Helper function to trigger webhooks easily
 def trigger_webhook(event: str, data: Dict[str, Any], async_mode: bool = True):
-    """
-    Convenience function to trigger a webhook event.
+    """Convenience function: emit ``event`` on the single domain event bus.
+
+    Webhook delivery (and workflow/audit/cache consumers) are consumers
+    registered on the canonical bus, not separate dispatchers. The legacy
+    ``async_mode`` flag is accepted for backwards compatibility.
 
     Usage:
         trigger_webhook('user.created', {'userId': 1, 'email': 'test@example.com'})
     """
     try:
-        WebhookService.trigger_event(event, data, async_mode)
+        from backend.shared.events import DomainEvent, get_event_bus
+
+        get_event_bus().publish(DomainEvent(event_type=event, payload=data or {}))
     except Exception as e:
         import traceback
 

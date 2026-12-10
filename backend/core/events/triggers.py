@@ -1,26 +1,27 @@
 import json
 from datetime import datetime
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
 def trigger_webhook(event: str, data: dict, async_mode: bool = True):
-    try:
-        from backend.core.services.webhook_service import WebhookService
-        WebhookService.trigger_event(event, data, async_mode)
-    except Exception:
-        pass
+    """Emit ``event`` on the single domain event bus.
 
+    Webhook delivery, workflow automation, audit and cache invalidation are
+    consumers registered on the canonical bus; producers only publish. The
+    legacy ``async_mode`` flag is accepted for backwards compatibility and no
+    longer changes dispatch.
+    """
     try:
-        from backend.modules.automation.services.workflow_service import WorkflowService
-        WorkflowService.trigger_event(event, data)
-    except Exception:
-        pass
+        from backend.shared.events import DomainEvent, get_event_bus
 
-    try:
-        from backend.shared.events import get_event_bus, DomainEvent
         event_bus = get_event_bus()
-        domain_event = DomainEvent(event_type=event, payload=data)
+        domain_event = DomainEvent(event_type=event, payload=data or {})
         event_bus.publish(domain_event)
     except Exception:
-        pass
+        logger.exception("EventBus publish failed for event '%s'", event)
 
 def on_user_created(user):
     trigger_webhook("user.created", {

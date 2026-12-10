@@ -91,7 +91,11 @@ class EventBus:
             getattr(event, "event_id", "?"),
             event.payload,
         )
-        for handler in tuple(self._handlers.get(event_type, ())):
+        # Snapshot handlers for this type plus any wildcard ("*") handlers.
+        called = tuple(self._handlers.get(event_type, ()))
+        wildcard = tuple(self._handlers.get("*", ())) if event_type != "*" else ()
+        handlers = called + tuple(h for h in wildcard if h not in called)
+        for handler in handlers:
             handler_name = getattr(handler, "__name__", handler.__class__.__name__)
             try:
                 handler(event)

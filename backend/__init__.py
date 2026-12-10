@@ -42,7 +42,7 @@ from backend.core.models.tenant import Tenant
 from backend.core.models.tenant_member import TenantMember
 from backend.modules.entities.soggetto import Soggetto
 from backend.modules.logistics.infrastructure.models import Carrier, Incoterm
-from backend.modules.outbox.infrastructure.models import OutboxEvent
+from backend.modules.outbox.infrastructure.models import OutboxEvent, ProcessedEvent
 
 # Import Core API blueprints
 from .core.api.auth import auth_bp as core_auth_bp
@@ -302,6 +302,10 @@ def create_app(db_url=None):
 
     register_read_model_handlers(event_bus)
     register_sales_event_listeners(event_bus)
+
+    from backend.modules.outbox.application.consumers import register_core_consumers
+
+    register_core_consumers(event_bus)
 
     container.register("event_bus", lambda: event_bus, singleton=True)
     container.register("db", lambda: db, singleton=True)

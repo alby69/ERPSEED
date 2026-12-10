@@ -85,9 +85,70 @@ command handler non aveva un confine transazionale su cui agganciare l'evento.
 
 - Sales è il primo flusso migrato; products/purchases restano sul publish diretto
   e vanno portati allo stesso schema nei blocchi successivi.
-- Idempotenza dei consumer e tabella `processed_event` non sono ancora
-  implementate: il relay può recapitare due volte lo stesso `event_id`, quindi i
-  consumer devono essere progettati idempotenti.
+- La tabella `processed_event`, la consegna at-least-once e l'idempotenza per
+  consumer sono trattate nel blocco 3.
 - Un job schedulato (o un comando `flask outbox relay`) dovrà chiamare
   periodicamente `publish_pending`; in questa fase il relay è invocato dal
   handler dopo il commit, così i test e il flusso sincrono restano deterministici.
+
+### Consumer unificati + `processed_event` (Fase 7.3, terzo blocco)
+
+#### Contesto
+
+`trigger_webhook`, `webhook_triggers`, `WebhookService.trigger_event` e
+`WorkflowService.trigger_event` costituivano percorsi paralleli che chiamavano
+direttamente webhook e workflow; `WebhookService.trigger_event` ripubblicava
+`webhook.triggered` e `WorkflowService.trigger_event` ripubblicava l'evento sul
+bus (con `metadata`, che `DomainEvent` non accetta, silenziato da `except`). I
+consumer webhook/workflow non ricevevano eventi pubblicati dal resto dell'app,
+audit e invalidazione cache non erano collegati. Con consegna at-least-once
+dell'outbox serve idempotenza per consumer.
+
+#### Decisione
+
+1. **Un solo percorso di emissione:** `trigger_webhook` (sia
+   `backend.core.events.triggers` sia `backend.webhook_triggers` sia il helper
+   in `backend.core.services.webhook_service`, che chiamava solo webhook) pubblica
+   solo `DomainEvent(event_type=event, payload=data or {})` sul bus canonico.
+   `backend.webhook_triggers` usava `from ..webhook_service` /
+   `from ..workflow_service`, inesistenti, mascherati da `except`.
+   Nessun altro chiama `WebhookService.trigger_event` o
+   `WorkflowService.trigger_event` per conto del producer.
+2. **I consumer sono solo consumer:** `WebhookService.trigger_event` non
+   ripubblica eventi; `WorkflowService.trigger_event` non ripubblica eventi.
+3. **Quattro consumer built-in registrati su `"*"`** da `register_core_consumers`
+   in `create_app` (`backend/modules/outbox/application/consumers.py`):
+   - `webhook`: `WebhookService.trigger_event(event_type, payload, async_mode=True)`;
+   - `workflow`: `WorkflowService.trigger_event(event_type, payload, projectId=...)`
+     (da `projectId`/`project_id` nel payload);
+   - `audit`: scrive `AuditLog` (action da suffisso evento, resource type/id,
+     tenant e actor dall'envelope/payload; eventi senza tenant vengono saltati
+     per rispettare `audit_logs.tenant_id` non-null e FK `tenants.id`);
+   - `cache`: invalidazione totale `cache.clear()`.
+   Nessun consumer fa `event_bus.publish` dell'evento ricevuto, evitando loop.
+4. **Bus con wildcard:** `EventBus` invoca, oltre ai sottoscrittori di
+   `event_type`, i sottoscrittori registrati su `"*"`, con isolamento errori
+   già in vigore.
+5. **Tabella `processed_event`:** `event_id`, `consumer`, `processed_at`,
+   `event_type`, `tenant_id`; unicità `(event_id, consumer)`. `run_once(consumer,
+   event, handler)` salta gli eventi già processati da quel consumer, scrive il
+   marker solo a handler completato, gestisce insert concorrenti via vincolo
+   unico. Eventi senza `event_id` vengono processati senza marker. Le colonne
+   restano minime: id, consumer, event_id, processed_at + tracing opzionale.
+6. **Rimozione di trigger paralleli:** `async_mode` resta accettato per
+   compatibilità ma non apre percorsi fuori dal bus; `trigger_webhook` perde le
+   chiamate dirette a webhook/workflow.
+
+#### Conseguenze
+
+- Consumer idempotenti per contratto; i consumer esistenti (`read_model`,
+  `sales`) restano sottoscritti agli eventi specifici; `processed_event` li
+  potrà avvolgere nei blocchi successivi.
+- Gli eventi senza tenant non generano righe di audit; la policy di tenant per
+  audit resta da confermare.
+- Side effects dei consumer (delivery webhook, esecuzione workflow, audit)
+  precedono la scrittura del marker: se il commit del marker fallisce, l'evento
+  può essere riconsegnato; la consegna resta at-least-once e i consumer devono
+  essere idempotenti. Effetti interni parziali di webhook/workflow richiedono
+  review dedicata nei blocchi successivi.
+- Bug preesistente corretto: `DomainEvent` non ha `metadata`.

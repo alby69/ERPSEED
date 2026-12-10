@@ -59,29 +59,6 @@ class WorkflowService(BaseService):
             if workflow.trigger_event == event or workflow.trigger_event == "*":
                 WorkflowEngine.run(workflow.id, event, data, projectId=projectId)
 
-        try:
-            from backend.shared.events import get_event_bus, DomainEvent
-
-            event_bus = get_event_bus()
-            event_bus.publish(
-                DomainEvent(
-                    event_type=event,
-                    payload=data,
-                    metadata={
-                        "projectId": projectId,
-                        "workflows_triggered": len(
-                            [
-                                w
-                                for w in workflows
-                                if w.trigger_event == event or w.trigger_event == "*"
-                            ]
-                        ),
-                    },
-                )
-            )
-        except Exception:
-            pass
-
     @staticmethod
     def _execute_step(
         step, data: Dict[str, Any], execution, projectId: Optional[int] = None
