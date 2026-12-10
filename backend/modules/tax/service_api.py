@@ -24,9 +24,18 @@ COMMAND_HANDLERS = {
 
 
 class TaxService:
-    def __init__(self, repository: TaxRateRepository, event_bus=None):
+    def __init__(self, repository: TaxRateRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self._outbox = outbox
+
+    @property
+    def outbox(self):
+        if self._outbox is None:
+            from backend.modules.outbox.application.service import get_outbox_service
+
+            self._outbox = get_outbox_service()
+        return self._outbox
 
     def execute(self, command_data: Dict[str, Any]) -> Dict[str, Any]:
         command_name = command_data.get("command", "")
@@ -41,7 +50,7 @@ class TaxService:
         command = command_cls.from_dict(command_data)
         command.tenant_id = command_data.get("tenant_id")
 
-        handler = handler_cls(self.repository, self.event_bus)
+        handler = handler_cls(repository=self.repository, event_bus=self.event_bus, outbox=self.outbox)
         result = handler.handle(command)
 
         return result.to_dict()
@@ -53,7 +62,11 @@ _service_instance = None
 def get_tax_service():
     global _service_instance
     if _service_instance is None:
-        _service_instance = TaxService(repository=TaxRateRepository(db=db))
+        from backend.modules.outbox.application.service import get_outbox_service
+
+        _service_instance = TaxService(
+            repository=TaxRateRepository(db=db), outbox=get_outbox_service()
+        )
     return _service_instance
 
 

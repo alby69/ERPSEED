@@ -13,14 +13,20 @@ class TaxRateRepository:
         from backend.modules.tax.infrastructure.models import TaxRate
         return TaxRate
 
-    def create(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _finish(self, commit: bool = True) -> None:
+        if commit:
+            self.db.session.commit()
+        else:
+            self.db.session.flush()
+
+    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
         TaxRate = self._get_model_class()
         rate = TaxRate()
         for key, value in data.items():
             if hasattr(rate, key) and value is not None:
                 setattr(rate, key, value)
         self.db.session.add(rate)
-        self.db.session.commit()
+        self._finish(commit)
         return self._to_dict(rate)
 
     def find_by_id(self, tax_rate_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
@@ -69,7 +75,7 @@ class TaxRateRepository:
             "per_page": per_page,
         }
 
-    def update(self, tax_rate_id: int, tenant_id: int, changes: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def update(self, tax_rate_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
         TaxRate = self._get_model_class()
         rate = TaxRate.query.filter_by(id=tax_rate_id, tenant_id=tenant_id).first()
         if not rate:
@@ -78,18 +84,18 @@ class TaxRateRepository:
         for key, value in changes.items():
             if hasattr(rate, key) and value is not None:
                 setattr(rate, key, value)
-        self.db.session.commit()
+        self._finish(commit)
         new_data = self._to_dict(rate)
         return {"old": old_data, "new": new_data}
 
-    def delete(self, tax_rate_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def delete(self, tax_rate_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
         TaxRate = self._get_model_class()
         rate = TaxRate.query.filter_by(id=tax_rate_id, tenant_id=tenant_id).first()
         if not rate:
             return None
         data = self._to_dict(rate)
         self.db.session.delete(rate)
-        self.db.session.commit()
+        self._finish(commit)
         return data
 
     def _to_dict(self, rate) -> Dict[str, Any]:

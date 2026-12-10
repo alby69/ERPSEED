@@ -18,6 +18,10 @@ from backend.modules.outbox.infrastructure.models import ProcessedEvent
 
 logger = logging.getLogger(__name__)
 
+AUDIT_TENANTLESS_SKIP = "skip"
+AUDIT_TENANTLESS_REJECT = "reject"
+AUDIT_TENANTLESS_POLICIES = (AUDIT_TENANTLESS_SKIP, AUDIT_TENANTLESS_REJECT)
+
 CONSUMER_WEBHOOK = "webhook"
 CONSUMER_WORKFLOW = "workflow"
 CONSUMER_AUDIT = "audit"
@@ -95,6 +99,31 @@ def _tenant_id(event: DomainEvent) -> Optional[int]:
         return None
 
 
+def _audit_tenantless_policy() -> str:
+    """Policy for events without tenant.
+
+    ``skip`` (default): log + no audit row; ``reject``: fail the consumer so
+    the event is not marked processed. In both cases tenantless events are
+    never written with a made-up tenant id because ``audit_logs.tenant_id`` is
+    non-nullable and foreign-keyed. Deployments that want no audit for
+    system-level events should keep ``skip``; deployments that want tenant
+    coverage enforced should use ``reject``.
+    """
+    policy = AUDIT_TENANTLESS_SKIP
+    try:
+        from flask import current_app
+
+        if current_app:
+            policy = current_app.config.get("AUDIT_TENANTLESS_EVENTS", policy)
+    except RuntimeError:
+        policy = AUDIT_TENANTLESS_SKIP
+
+    if policy not in AUDIT_TENANTLESS_POLICIES:
+        logger.warning("Unknown AUDIT_TENANTLESS_EVENTS=%r; using skip", policy)
+        return AUDIT_TENANTLESS_SKIP
+    return policy
+
+
 def _project_id(event: DomainEvent) -> Optional[int]:
     payload = _payload(event)
     raw = payload.get("projectId", payload.get("project_id"))
@@ -142,7 +171,14 @@ def audit_consumer(event: DomainEvent) -> None:
 
     tenant_id = _tenant_id(event)
     if tenant_id is None:
-        logger.info("Skipping audit for event %s: no tenant", event.event_type)
+        policy = _audit_tenantless_policy()
+        logger.warning(
+            "Audit consumer cannot persist tenantless event %s; policy=%s",
+            event.event_type,
+            policy,
+        )
+        if policy == AUDIT_TENANTLESS_REJECT:
+            raise ValueError(f"Event '{event.event_type}' has no tenant_id")
         return
 
     payload = _payload(event)

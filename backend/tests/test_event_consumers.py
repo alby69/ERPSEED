@@ -12,6 +12,7 @@ from backend.modules.outbox.application.consumers import (
     CONSUMER_CACHE,
     CONSUMER_WEBHOOK,
     CONSUMER_WORKFLOW,
+    audit_consumer,
     register_core_consumers,
     run_once,
 )
@@ -164,6 +165,28 @@ def test_audit_consumer_skips_events_without_tenant(app):
         assert AuditLog.query.count() == 0
         # The consumer still marks the event processed (it considered it).
         assert ProcessedEvent.query.filter_by(consumer=CONSUMER_AUDIT).count() == 1
+
+
+def test_audit_consumer_rejects_tenantless_events_when_configured(app):
+    with app.app_context():
+        app.config["AUDIT_TENANTLESS_EVENTS"] = "reject"
+        event = DomainEvent(event_type="user.created", payload={"id": 1})
+
+        with pytest.raises(ValueError, match="no tenant_id"):
+            audit_consumer(event)
+
+        assert AuditLog.query.count() == 0
+
+
+def test_audit_tenantless_policy_unknown_value_falls_back_to_skip(app, caplog):
+    with app.app_context():
+        app.config["AUDIT_TENANTLESS_EVENTS"] = "invent-a-tenant"
+        event = DomainEvent(event_type="user.created", payload={"id": 1})
+
+        audit_consumer(event)  # no audit, no exception
+
+        assert AuditLog.query.count() == 0
+        assert "Unknown AUDIT_TENANTLESS_EVENTS" in caplog.text
 
 
 def test_cache_invalidation_consumer_clears_cache(app):

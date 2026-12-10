@@ -1,7 +1,7 @@
 import logging
 from typing import Optional
 from backend.shared.handlers import CommandHandler, CommandResult, CreateHandler, UpdateHandler, DeleteHandler, QueryHandler
-from backend.shared.events.event_bus import get_event_bus
+from backend.modules.outbox.application.service import get_outbox_service
 from .commands import (
     CreateTaxRateCommand, UpdateTaxRateCommand, DeleteTaxRateCommand,
     GetTaxRateQuery, ListTaxRatesQuery,
@@ -13,10 +13,19 @@ from ..infrastructure.repository import TaxRateRepository
 logger = logging.getLogger(__name__)
 
 
+def _commit_with_events(handler, *events_with_aggregate):
+    """Stage events in the current transaction, commit once, relay."""
+    for event, aggregate in events_with_aggregate:
+        handler.outbox.record(event, aggregate)
+    handler.repository.db.session.commit()
+    handler.outbox.publish_pending()
+
+
 class CreateTaxRateHandler(CreateHandler):
-    def __init__(self, repository: TaxRateRepository, event_bus=None):
+    def __init__(self, repository: TaxRateRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     def handle(self, command: CreateTaxRateCommand) -> CommandResult:
         tax_rate = TaxRate.from_dict(command.to_payload())
@@ -28,21 +37,26 @@ class CreateTaxRateHandler(CreateHandler):
         if existing:
             return CommandResult(success=False, errors=[f"Tax rate with code '{command.code}' already exists"])
 
-        created = self.repository.create({
-            **tax_rate.to_dict(),
-            "tenant_id": command.tenant_id,
-        })
+        try:
+            created = self.repository.create(
+                {**tax_rate.to_dict(), "tenant_id": command.tenant_id},
+                commit=False,
+            )
+            event = TaxRateCreatedEvent(created["id"], created, command.tenant_id)
+            _commit_with_events(self, (event, "tax_rate"))
 
-        if self.event_bus:
-            self.event_bus.publish(TaxRateCreatedEvent(created["id"], created, command.tenant_id))
-
-        return CommandResult(success=True, data=created)
+            return CommandResult(success=True, data=created)
+        except Exception as e:
+            self.repository.db.session.rollback()
+            logger.error(f"Error creating tax rate: {e}")
+            return CommandResult(success=False, errors=[f"Failed to create tax rate: {str(e)}"])
 
 
 class UpdateTaxRateHandler(UpdateHandler):
-    def __init__(self, repository: TaxRateRepository, event_bus=None):
+    def __init__(self, repository: TaxRateRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     def handle(self, command: UpdateTaxRateCommand) -> CommandResult:
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
@@ -54,31 +68,43 @@ class UpdateTaxRateHandler(UpdateHandler):
             if duplicate and duplicate["id"] != command.entity_id:
                 return CommandResult(success=False, errors=[f"Tax rate with code '{command.code}' already exists"])
 
-        result = self.repository.update(command.entity_id, command.tenant_id, command.to_payload())
+        try:
+            result = self.repository.update(command.entity_id, command.tenant_id, command.to_payload(), commit=False)
+            event = TaxRateUpdatedEvent(command.entity_id, result["old"], result["new"], command.tenant_id)
+            _commit_with_events(self, (event, "tax_rate"))
 
-        if self.event_bus:
-            self.event_bus.publish(TaxRateUpdatedEvent(command.entity_id, result["old"], result["new"], command.tenant_id))
-
-        return CommandResult(success=True, data=result["new"])
+            return CommandResult(success=True, data=result["new"])
+        except Exception as e:
+            self.repository.db.session.rollback()
+            logger.error(f"Error updating tax rate: {e}")
+            return CommandResult(success=False, errors=[f"Failed to update tax rate: {str(e)}"])
 
 
 class DeleteTaxRateHandler(DeleteHandler):
-    def __init__(self, repository: TaxRateRepository, event_bus=None):
+    def __init__(self, repository: TaxRateRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     def handle(self, command: DeleteTaxRateCommand) -> CommandResult:
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
         if not existing:
             return CommandResult(success=False, errors=["Tax rate not found"])
 
-        self.repository.delete(command.entity_id, command.tenant_id)
+        try:
+            result = self.repository.delete(command.entity_id, command.tenant_id, commit=False)
+            event = TaxRateDeletedEvent(command.entity_id, result, command.tenant_id)
+            _commit_with_events(self, (event, "tax_rate"))
 
-        return CommandResult(success=True, data={"message": "Tax rate deleted"})
+            return CommandResult(success=True, data={"message": "Tax rate deleted"})
+        except Exception as e:
+            self.repository.db.session.rollback()
+            logger.error(f"Error deleting tax rate: {e}")
+            return CommandResult(success=False, errors=[f"Failed to delete tax rate: {str(e)}"])
 
 
 class GetTaxRateHandler(QueryHandler):
-    def __init__(self, repository: TaxRateRepository, event_bus=None):
+    def __init__(self, repository: TaxRateRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
 
@@ -90,7 +116,7 @@ class GetTaxRateHandler(QueryHandler):
 
 
 class ListTaxRatesHandler(QueryHandler):
-    def __init__(self, repository: TaxRateRepository, event_bus=None):
+    def __init__(self, repository: TaxRateRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
 

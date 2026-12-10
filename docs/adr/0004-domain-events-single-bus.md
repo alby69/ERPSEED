@@ -44,9 +44,10 @@ non raggiungevano mai i listener registrati sul bus globale. Lo stesso valeva pe
 - Gli eventi pubblicati dai command handler arrivano finalmente ai listener
   globali (`InventoryListener`, `InvoicingListener`, read model).
 - Resta un solo punto in cui aggiungere persistenza, outbox o tracing.
-- L'outbox transazionale, i consumer (webhook/workflow/audit/cache) e il catalogo
-  eventi versionati in `contracts/events/` sono i blocchi successivi della 7.3;
-  questo ADR fissa il contratto su cui poggeranno.
+- L'outbox transazionale, i consumer (webhook/workflow/audit/cache + read_model /
+  sales), il relay schedulato e il catalogo eventi versionati in
+  `contracts/events/` sono completi nei blocchi successivi; questo ADR contiene
+  le decisioni.
 - Il bus è sincrono e in-process: la consegna at-least-once e l'idempotenza
   saranno responsabilità dell'outbox e della tabella `processed_event`.
 
@@ -83,13 +84,14 @@ command handler non aveva un confine transazionale su cui agganciare l'evento.
 
 ### Conseguenze
 
-- Sales è il primo flusso migrato; products/purchases restano sul publish diretto
-  e vanno portati allo stesso schema nei blocchi successivi.
+- Sales è stato il primo flusso migrato; anche products/purchases/tax usano ora
+  eventi + outbox. Il relay resta esplicito (invocato dal handler dopo il
+  commit in questa fase; `flask outbox-relay` per la schedulazione periodica).
 - La tabella `processed_event`, la consegna at-least-once e l'idempotenza per
   consumer sono trattate nel blocco 3.
-- Un job schedulato (o un comando `flask outbox relay`) dovrà chiamare
-  periodicamente `publish_pending`; in questa fase il relay è invocato dal
-  handler dopo il commit, così i test e il flusso sincrono restano deterministici.
+- In questa fase il relay è invocato dal handler dopo il commit per i test e il
+  flusso sincrono; periodicamente va chiamato `publish_pending`. CLI e
+  schedulazione sono nel blocco 5.
 
 ### Consumer unificati + `processed_event` (Fase 7.3, terzo blocco)
 
@@ -142,10 +144,12 @@ dell'outbox serve idempotenza per consumer.
 #### Conseguenze
 
 - Consumer idempotenti per contratto; i consumer esistenti (`read_model`,
-  `sales`) restano sottoscritti agli eventi specifici; `processed_event` li
-  potrà avvolgere nei blocchi successivi.
-- Gli eventi senza tenant non generano righe di audit; la policy di tenant per
-  audit resta da confermare.
+  `sales_inventory`, `sales_invoicing`, webhook, workflow, audit, cache) sono
+  avvolti in `run_once`. `sales_inventory` / `sales_invoicing` restano
+  sottoscritti agli eventi specifici; gli altri su `"*"`.
+- Gli eventi senza tenant non generano righe di audit con tenant inventato;
+  `AUDIT_TENANTLESS_EVENTS=skip` (default, warning + skip) o `reject`
+  (fallimento senza marker processed). `audit_logs.tenant_id` resta non-null/FK.
 - Side effects dei consumer (delivery webhook, esecuzione workflow, audit)
   precedono la scrittura del marker: se il commit del marker fallisce, l'evento
   può essere riconsegnato; la consegna resta at-least-once e i consumer devono

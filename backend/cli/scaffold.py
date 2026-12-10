@@ -219,15 +219,18 @@ CQRS_HANDLERS_TEMPLATE = '''"""
 """
 from backend.shared.handlers import CreateHandler, QueryHandler, CommandResult
 from backend.shared.commands import Command
+from backend.extensions import db
+from backend.modules.outbox.application.service import get_outbox_service
 from backend.modules.{module_dir}.application.commands import Create{name}Command
 from backend.modules.{module_dir}.application.queries import Get{name}Query
 from backend.modules.{module_dir}.domain.events import {name}CreatedEvent
 
 
 class Create{name}Handler(CreateHandler):
-    def __init__(self, repository, event_bus=None):
+    def __init__(self, repository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -237,10 +240,19 @@ class Create{name}Handler(CreateHandler):
         if not isinstance(command, Create{name}Command):
             return CommandResult.error("Invalid command type")
 
-        result = self.repository.create({**command.to_payload(), "tenant_id": command.tenant_id})
-        if self.event_bus:
-            self.event_bus.publish({name}CreatedEvent(result["id"], result, command.tenant_id))
-        return CommandResult.ok(result)
+        try:
+            result = self.repository.create(
+                {{**command.to_payload(), "tenant_id": command.tenant_id}},
+                commit=False,
+            )
+            event = {name}CreatedEvent(result["id"], result, command.tenant_id)
+            self.outbox.record(event, "{snake_name}")
+            db.session.commit()
+            self.outbox.publish_pending()
+            return CommandResult.ok(result)
+        except Exception:
+            db.session.rollback()
+            raise
 
 
 class Get{name}Handler(QueryHandler):
@@ -269,10 +281,13 @@ from backend.modules.{module_dir}.domain.models import {name}
 
 
 class {name}Repository:
-    def create(self, data: dict) -> dict:
+    def create(self, data: dict, commit: bool = True) -> dict:
         entity = {name}(**data)
         db.session.add(entity)
-        db.session.commit()
+        if commit:
+            db.session.commit()
+        else:
+            db.session.flush()
         return entity.to_dict()
 
     def find_by_id(self, entity_id: int, tenant_id: int) -> dict:
