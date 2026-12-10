@@ -3,8 +3,12 @@ Event listeners for Sales module decoupled integrations (Inventory, Invoicing).
 """
 import logging
 from backend.shared.events import DomainEvent, get_event_bus
+from backend.modules.outbox.application.consumers import run_once
 
 logger = logging.getLogger(__name__)
+
+CONSUMER_INVENTORY = "sales_inventory"
+CONSUMER_INVOICING = "sales_invoicing"
 
 
 class InventoryListener:
@@ -41,8 +45,14 @@ def register_sales_event_listeners(event_bus=None):
     inventory_listener = InventoryListener()
     invoicing_listener = InvoicingListener()
 
-    event_bus.subscribe("sales_order.confirmed", inventory_listener)
-    event_bus.subscribe("order.confirmed", inventory_listener)
-    event_bus.subscribe("sales_order.confirmed", invoicing_listener)
-    event_bus.subscribe("order.confirmed", invoicing_listener)
+    def inventory_once(event):
+        run_once(CONSUMER_INVENTORY, event, inventory_listener)
+
+    def invoicing_once(event):
+        run_once(CONSUMER_INVOICING, event, invoicing_listener)
+
+    event_bus.subscribe("sales_order.confirmed", inventory_once)
+    event_bus.subscribe("order.confirmed", inventory_once)
+    event_bus.subscribe("sales_order.confirmed", invoicing_once)
+    event_bus.subscribe("order.confirmed", invoicing_once)
     logger.info("Sales order confirmation listeners subscribed successfully.")

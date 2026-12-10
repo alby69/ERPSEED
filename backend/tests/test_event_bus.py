@@ -122,7 +122,7 @@ def test_sales_event_listeners_integration():
     assert "invoicing:order.confirmed:201" in logs
 
 
-def test_registered_sales_listeners_receive_events_from_the_global_bus(caplog):
+def test_registered_sales_listeners_receive_events_from_the_global_bus(app, caplog):
     reset_event_bus()
     bus = get_event_bus()
     register_sales_event_listeners(bus)

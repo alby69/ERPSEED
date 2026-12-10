@@ -66,10 +66,18 @@ def sync_to_read_model(event):
     except Exception as e:
         db.session.rollback()
         logger.error(f"Error syncing to read model: {e}")
+        raise
 
 def register_read_model_handlers(event_bus):
     """Register handlers for read model synchronization."""
-    event_bus.subscribe("record.created", sync_to_read_model)
-    event_bus.subscribe("record.updated", sync_to_read_model)
-    event_bus.subscribe("record.deleted", sync_to_read_model)
+    from backend.modules.outbox.application.consumers import run_once
+
+    CONSUMER_READ_MODEL = "read_model"
+
+    def sync_to_read_model_once(event):
+        run_once(CONSUMER_READ_MODEL, event, sync_to_read_model)
+
+    event_bus.subscribe("record.created", sync_to_read_model_once)
+    event_bus.subscribe("record.updated", sync_to_read_model_once)
+    event_bus.subscribe("record.deleted", sync_to_read_model_once)
     logger.info("Read model handlers registered.")
