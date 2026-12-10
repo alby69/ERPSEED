@@ -8,17 +8,27 @@ from backend.modules.purchases.application.commands import (CreatePurchaseOrderC
     DeletePurchaseOrderCommand, ConfirmPurchaseOrderCommand, ReceivePurchaseOrderCommand, CancelPurchaseOrderCommand,
     GetPurchaseOrderCommand, ListPurchaseOrdersCommand)
 from backend.modules.purchases.domain.events import (PurchaseOrderCreatedEvent, PurchaseOrderUpdatedEvent,
-    PurchaseOrderConfirmedEvent, PurchaseOrderReceivedEvent, PurchaseOrderCancelledEvent)
+    PurchaseOrderConfirmedEvent, PurchaseOrderReceivedEvent, PurchaseOrderCancelledEvent, PurchaseOrderDeletedEvent)
 from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
 from backend.modules.entities.soggetto import Soggetto
+from backend.modules.outbox.application.service import get_outbox_service
 
 logger = logging.getLogger(__name__)
 
 
+def _commit_with_events(handler, *events_with_aggregate):
+    """Stage events in the current transaction, commit once, relay."""
+    for event, aggregate in events_with_aggregate:
+        handler.outbox.record(event, aggregate)
+    handler.repository.db.session.commit()
+    handler.outbox.publish_pending()
+
+
 class CreatePurchaseOrderHandler(CreateHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str: return "CreatePurchaseOrder"
@@ -31,19 +41,21 @@ class CreatePurchaseOrderHandler(CreateHandler):
         if not supplier: return CommandResult.error("Supplier not found")
 
         try:
-            result = self.repository.create({**command.to_payload(), "tenant_id": command.tenant_id})
-            if self.event_bus:
-                self.event_bus.publish(PurchaseOrderCreatedEvent(result["id"], result, command.tenant_id))
+            result = self.repository.create({**command.to_payload(), "tenant_id": command.tenant_id}, commit=False)
+            event = PurchaseOrderCreatedEvent(result["id"], result, command.tenant_id)
+            _commit_with_events(self, (event, "purchase_order"))
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error creating purchase order: {e}")
             return CommandResult.error(f"Failed to create order: {str(e)}")
 
 
 class UpdatePurchaseOrderHandler(UpdateHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str: return "UpdatePurchaseOrder"
@@ -54,19 +66,21 @@ class UpdatePurchaseOrderHandler(UpdateHandler):
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         try:
-            result = self.repository.update(command.entity_id, command.tenant_id, command.to_payload())
-            if self.event_bus and result:
-                self.event_bus.publish(PurchaseOrderUpdatedEvent(command.entity_id, result["old"], result["new"], command.tenant_id))
+            result = self.repository.update(command.entity_id, command.tenant_id, command.to_payload(), commit=False)
+            event = PurchaseOrderUpdatedEvent(command.entity_id, result["old"], result["new"], command.tenant_id)
+            _commit_with_events(self, (event, "purchase_order"))
             return CommandResult.ok(result["new"])
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error updating purchase order: {e}")
             return CommandResult.error(f"Failed to update order: {str(e)}")
 
 
 class DeletePurchaseOrderHandler(DeleteHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str: return "DeletePurchaseOrder"
@@ -77,17 +91,21 @@ class DeletePurchaseOrderHandler(DeleteHandler):
         check = self.repository.check_can_delete(command.entity_id, command.tenant_id)
         if not check["can_delete"]: return CommandResult.error(check["reason"])
         try:
-            result = self.repository.delete(command.entity_id, command.tenant_id)
+            result = self.repository.delete(command.entity_id, command.tenant_id, commit=False)
+            event = PurchaseOrderDeletedEvent(command.entity_id, result, command.tenant_id)
+            _commit_with_events(self, (event, "purchase_order"))
             return CommandResult.ok({"deleted": True, "order_id": command.entity_id})
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error deleting purchase order: {e}")
             return CommandResult.error(f"Failed to delete order: {str(e)}")
 
 
 class ConfirmPurchaseOrderHandler(CommandHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str: return "ConfirmPurchaseOrder"
@@ -98,19 +116,21 @@ class ConfirmPurchaseOrderHandler(CommandHandler):
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         if existing["status"] != "draft": return CommandResult.error("Only draft orders can be confirmed")
         try:
-            result = self.repository.confirm(command.entity_id, command.tenant_id)
-            if self.event_bus and result:
-                self.event_bus.publish(PurchaseOrderConfirmedEvent(command.entity_id, result, command.tenant_id))
+            result = self.repository.confirm(command.entity_id, command.tenant_id, commit=False)
+            event = PurchaseOrderConfirmedEvent(command.entity_id, result, command.tenant_id)
+            _commit_with_events(self, (event, "purchase_order"))
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error confirming purchase order: {e}")
             return CommandResult.error(f"Failed to confirm order: {str(e)}")
 
 
 class ReceivePurchaseOrderHandler(CommandHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str: return "ReceivePurchaseOrder"
@@ -121,19 +141,21 @@ class ReceivePurchaseOrderHandler(CommandHandler):
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         if existing["status"] != "confirmed": return CommandResult.error("Only confirmed orders can be received")
         try:
-            result = self.repository.receive(command.entity_id, command.tenant_id)
-            if self.event_bus and result:
-                self.event_bus.publish(PurchaseOrderReceivedEvent(command.entity_id, result, command.tenant_id))
+            result = self.repository.receive(command.entity_id, command.tenant_id, commit=False)
+            event = PurchaseOrderReceivedEvent(command.entity_id, result, command.tenant_id)
+            _commit_with_events(self, (event, "purchase_order"))
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error receiving purchase order: {e}")
             return CommandResult.error(f"Failed to receive order: {str(e)}")
 
 
 class CancelPurchaseOrderHandler(CommandHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str: return "CancelPurchaseOrder"
@@ -144,17 +166,18 @@ class CancelPurchaseOrderHandler(CommandHandler):
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         if existing["status"] in ["received", "cancelled"]: return CommandResult.error("Order cannot be cancelled in current status")
         try:
-            result = self.repository.cancel(command.entity_id, command.tenant_id)
-            if self.event_bus and result:
-                self.event_bus.publish(PurchaseOrderCancelledEvent(command.entity_id, result, command.tenant_id))
+            result = self.repository.cancel(command.entity_id, command.tenant_id, commit=False)
+            event = PurchaseOrderCancelledEvent(command.entity_id, result, command.tenant_id)
+            _commit_with_events(self, (event, "purchase_order"))
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error cancelling purchase order: {e}")
             return CommandResult.error(f"Failed to cancel order: {str(e)}")
 
 
 class GetPurchaseOrderHandler(QueryHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
     @property
@@ -162,7 +185,7 @@ class GetPurchaseOrderHandler(QueryHandler):
 
 
 class ListPurchaseOrdersHandler(QueryHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
     @property

@@ -3,7 +3,7 @@ Domain Package - Domain models and events for Purchases Service.
 """
 from .models import PurchaseOrder, PurchaseOrderLine
 from .events import (PurchaseOrderCreatedEvent, PurchaseOrderUpdatedEvent, PurchaseOrderConfirmedEvent,
-    PurchaseOrderReceivedEvent, PurchaseOrderCancelledEvent)
+    PurchaseOrderReceivedEvent, PurchaseOrderCancelledEvent, PurchaseOrderDeletedEvent)
 
 __all__ = ["PurchaseOrder", "PurchaseOrderLine", "PurchaseOrderCreatedEvent", "PurchaseOrderUpdatedEvent",
-    "PurchaseOrderConfirmedEvent", "PurchaseOrderReceivedEvent", "PurchaseOrderCancelledEvent"]
+    "PurchaseOrderConfirmedEvent", "PurchaseOrderReceivedEvent", "PurchaseOrderCancelledEvent", "PurchaseOrderDeletedEvent"]

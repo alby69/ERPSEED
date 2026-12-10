@@ -30,6 +30,7 @@ from backend.modules.products.application.handlers import (
 )
 from backend.modules.products.infrastructure.repository import ProductRepository
 from backend.shared.events.event_bus import EventBus, get_event_bus
+from backend.modules.outbox.application.service import get_outbox_service
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +69,7 @@ class ProductService:
         "UpdateStock": UpdateStockHandler,
     }
 
-    def __init__(self, repository: ProductRepository = None, event_bus: EventBus = None):
+    def __init__(self, repository: ProductRepository = None, event_bus: EventBus = None, outbox=None):
         """
         Initialize the service.
 
@@ -78,6 +79,7 @@ class ProductService:
         """
         self._repository = repository
         self._event_bus = event_bus
+        self._outbox = outbox
         self._handlers = {}
 
     @property
@@ -98,6 +100,13 @@ class ProductService:
                 logger.warning(f"Could not initialize EventBus: {e}")
         return self._event_bus
 
+    @property
+    def outbox(self):
+        if self._outbox is None:
+            self._outbox = get_outbox_service()
+        return self._outbox
+
+
     def _get_handler(self, command_name: str):
         """Get or create a handler for the command."""
         if command_name not in self._handlers:
@@ -106,7 +115,8 @@ class ProductService:
                 return None
             self._handlers[command_name] = handler_class(
                 repository=self.repository,
-                event_bus=self.event_bus
+                event_bus=self.event_bus,
+                outbox=self.outbox,
             )
         return self._handlers[command_name]
 

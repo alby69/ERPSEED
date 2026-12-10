@@ -36,6 +36,13 @@ class PurchaseOrderReceivedEvent(DomainEvent):
 
 
 @dataclass
+class PurchaseOrderDeletedEvent(DomainEvent):
+    def __init__(self, order_id: int, order_data: Dict, tenant_id: int):
+        super().__init__("purchase_order.deleted", {"order_id": order_id, "order_number": order_data.get("number"),
+            "tenant_id": tenant_id})
+
+
+@dataclass
 class PurchaseOrderCancelledEvent(DomainEvent):
     def __init__(self, order_id: int, order_data: Dict, tenant_id: int):
         super().__init__("purchase_order.cancelled", {"order_id": order_id, "order_number": order_data.get("number"),

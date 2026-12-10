@@ -21,7 +21,13 @@ class ProductRepository:
         from backend.modules.products.infrastructure.models import Product
         return Product
 
-    def create(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _finish(self, commit: bool = True) -> None:
+        if commit:
+            self.db.session.commit()
+        else:
+            self.db.session.flush()
+
+    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
         """Create a new product."""
         Product = self._get_model_class()
 
@@ -36,7 +42,7 @@ class ProductRepository:
                 setattr(product, key, value)
 
         self.db.session.add(product)
-        self.db.session.commit()
+        self._finish(commit)
 
         return self._to_dict(product)
 
@@ -116,7 +122,7 @@ class ProductRepository:
             "per_page": per_page,
         }
 
-    def update(self, product_id: int, tenant_id: int, changes: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def update(self, product_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
         """Update a product."""
         Product = self._get_model_class()
 
@@ -135,7 +141,7 @@ class ProductRepository:
                         value = None
                 setattr(product, key, value)
 
-        self.db.session.commit()
+        self._finish(commit)
 
         new_data = self._to_dict(product)
 
@@ -144,7 +150,7 @@ class ProductRepository:
             "new": new_data,
         }
 
-    def delete(self, product_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def delete(self, product_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
         """Delete a product."""
         Product = self._get_model_class()
 
@@ -155,7 +161,7 @@ class ProductRepository:
         product_data = self._to_dict(product)
 
         self.db.session.delete(product)
-        self.db.session.commit()
+        self._finish(commit)
 
         return product_data
 

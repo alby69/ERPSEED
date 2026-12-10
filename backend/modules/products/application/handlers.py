@@ -34,16 +34,26 @@ from backend.modules.products.domain import (
     ProductLowStockEvent,
 )
 from backend.modules.products.infrastructure.repository import ProductRepository
+from backend.modules.outbox.application.service import get_outbox_service
 
 logger = logging.getLogger(__name__)
+
+
+def _commit_with_events(handler, *events_with_aggregate):
+    """Stage events in the current transaction, commit once, relay."""
+    for event, aggregate in events_with_aggregate:
+        handler.outbox.record(event, aggregate)
+    handler.repository.db.session.commit()
+    handler.outbox.publish_pending()
 
 
 class CreateProductHandler(CreateHandler):
     """Handler for creating products."""
 
-    def __init__(self, repository: ProductRepository, event_bus=None):
+    def __init__(self, repository: ProductRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -66,18 +76,18 @@ class CreateProductHandler(CreateHandler):
             return CommandResult.error(f"Product with code '{product.code}' already exists")
 
         try:
-            result = self.repository.create(product.to_dict())
+            result = self.repository.create(product.to_dict(), commit=False)
 
-            if self.event_bus:
-                event = ProductCreatedEvent(
-                    product_id=result["id"],
-                    product_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = ProductCreatedEvent(
+                product_id=result["id"],
+                product_data=result,
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "product"))
 
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error creating product: {e}")
             return CommandResult.error(f"Failed to create product: {str(e)}")
 
@@ -85,9 +95,10 @@ class CreateProductHandler(CreateHandler):
 class UpdateProductHandler(UpdateHandler):
     """Handler for updating products."""
 
-    def __init__(self, repository: ProductRepository, event_bus=None):
+    def __init__(self, repository: ProductRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -114,20 +125,21 @@ class UpdateProductHandler(UpdateHandler):
             result = self.repository.update(
                 command.entity_id,
                 command.tenant_id,
-                command.to_payload()
+                command.to_payload(),
+                commit=False,
             )
 
-            if self.event_bus and result:
-                event = ProductUpdatedEvent(
-                    product_id=command.entity_id,
-                    old_data=result["old"],
-                    new_data=result["new"],
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = ProductUpdatedEvent(
+                product_id=command.entity_id,
+                old_data=result["old"],
+                new_data=result["new"],
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "product"))
 
             return CommandResult.ok(result["new"])
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error updating product: {e}")
             return CommandResult.error(f"Failed to update product: {str(e)}")
 
@@ -135,9 +147,10 @@ class UpdateProductHandler(UpdateHandler):
 class DeleteProductHandler(DeleteHandler):
     """Handler for deleting products."""
 
-    def __init__(self, repository: ProductRepository, event_bus=None):
+    def __init__(self, repository: ProductRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -162,18 +175,18 @@ class DeleteProductHandler(DeleteHandler):
             )
 
         try:
-            result = self.repository.delete(command.entity_id, command.tenant_id)
+            result = self.repository.delete(command.entity_id, command.tenant_id, commit=False)
 
-            if self.event_bus:
-                event = ProductDeletedEvent(
-                    product_id=command.entity_id,
-                    product_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = ProductDeletedEvent(
+                product_id=command.entity_id,
+                product_data=result,
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "product"))
 
             return CommandResult.ok({"deleted": True, "product_id": command.entity_id})
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error deleting product: {e}")
             return CommandResult.error(f"Failed to delete product: {str(e)}")
 
@@ -181,7 +194,7 @@ class DeleteProductHandler(DeleteHandler):
 class GetProductHandler(QueryHandler):
     """Handler for getting a single product."""
 
-    def __init__(self, repository: ProductRepository, event_bus=None):
+    def __init__(self, repository: ProductRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
 
@@ -207,7 +220,7 @@ class GetProductHandler(QueryHandler):
 class ListProductsHandler(QueryHandler):
     """Handler for listing products."""
 
-    def __init__(self, repository: ProductRepository, event_bus=None):
+    def __init__(self, repository: ProductRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
 
@@ -246,9 +259,10 @@ class ListProductsHandler(QueryHandler):
 class UpdateStockHandler(CommandHandler):
     """Handler for updating product stock."""
 
-    def __init__(self, repository: ProductRepository, event_bus=None):
+    def __init__(self, repository: ProductRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -274,31 +288,34 @@ class UpdateStockHandler(CommandHandler):
             result = self.repository.update(
                 command.product_id,
                 command.tenant_id,
-                {"current_stock": command.new_stock}
+                {"current_stock": command.new_stock},
+                commit=False,
             )
 
-            if self.event_bus and result:
-                new_stock = result["new"]["current_stock"]
+            new_stock = result["new"]["current_stock"]
 
-                event = ProductStockChangedEvent(
+            event = ProductStockChangedEvent(
+                product_id=command.product_id,
+                old_stock=old_stock,
+                new_stock=new_stock,
+                reason=command.reason,
+                tenant_id=command.tenant_id
+            )
+            events = [(event, "product")]
+
+            if new_stock <= existing.get("reorder_level", 0):
+                low_stock_event = ProductLowStockEvent(
                     product_id=command.product_id,
-                    old_stock=old_stock,
-                    new_stock=new_stock,
-                    reason=command.reason,
+                    current_stock=new_stock,
+                    reorder_level=existing.get("reorder_level", 0),
                     tenant_id=command.tenant_id
                 )
-                self.event_bus.publish(event)
+                events.append((low_stock_event, "product"))
 
-                if new_stock <= existing.get("reorder_level", 0):
-                    low_stock_event = ProductLowStockEvent(
-                        product_id=command.product_id,
-                        current_stock=new_stock,
-                        reorder_level=existing.get("reorder_level", 0),
-                        tenant_id=command.tenant_id
-                    )
-                    self.event_bus.publish(low_stock_event)
+            _commit_with_events(self, *events)
 
             return CommandResult.ok(result["new"])
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error updating stock: {e}")
             return CommandResult.error(f"Failed to update stock: {str(e)}")

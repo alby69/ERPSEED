@@ -20,7 +20,13 @@ class PurchaseOrderRepository:
         from backend.modules.purchases.infrastructure.models import PurchaseOrderLine
         return PurchaseOrderLine
 
-    def create(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _finish(self, commit: bool = True) -> None:
+        if commit:
+            self.db.session.commit()
+        else:
+            self.db.session.flush()
+
+    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
         PurchaseOrder = self._get_order_class()
         PurchaseOrderLine = self._get_line_class()
 
@@ -75,7 +81,7 @@ class PurchaseOrderRepository:
 
         order.total_amount = total + order.landing_costs
         self.db.session.add(order)
-        self.db.session.commit()
+        self._finish(commit)
         return self._to_dict(order)
 
     def find_by_id(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
@@ -96,7 +102,7 @@ class PurchaseOrderRepository:
         items = query.offset((page - 1) * per_page).limit(per_page).all()
         return {"items": [self._to_dict(o) for o in items], "total": total, "page": page, "per_page": per_page}
 
-    def update(self, order_id: int, tenant_id: int, changes: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def update(self, order_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
         PurchaseOrder = self._get_order_class()
         order = PurchaseOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         if not order: return None
@@ -108,26 +114,26 @@ class PurchaseOrderRepository:
                 value = datetime.strptime(value[:10], "%Y-%m-%d").date() if isinstance(value, str) else value
             if hasattr(order, key) and key != "lines":
                 setattr(order, key, value)
-        self.db.session.commit()
+        self._finish(commit)
         return {"old": old_data, "new": self._to_dict(order)}
 
-    def delete(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def delete(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
         PurchaseOrder = self._get_order_class()
         order = PurchaseOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         if not order: return None
         order_data = self._to_dict(order)
         self.db.session.delete(order)
-        self.db.session.commit()
+        self._finish(commit)
         return order_data
 
-    def confirm(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
-        return self.update(order_id, tenant_id, {"status": "confirmed"})
+    def confirm(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+        return self.update(order_id, tenant_id, {"status": "confirmed"}, commit=commit)
 
-    def receive(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
-        return self.update(order_id, tenant_id, {"status": "received"})
+    def receive(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+        return self.update(order_id, tenant_id, {"status": "received"}, commit=commit)
 
-    def cancel(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
-        return self.update(order_id, tenant_id, {"status": "cancelled"})
+    def cancel(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+        return self.update(order_id, tenant_id, {"status": "cancelled"}, commit=commit)
 
     def check_can_delete(self, order_id: int, tenant_id: int) -> Dict[str, Any]:
         PurchaseOrder = self._get_order_class()
