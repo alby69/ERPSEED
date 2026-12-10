@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:order.confirmed@1",
+  "title": "Order confirmed for downstream consumers",
+  "description": "Order confirmed for downstream consumers",
+  "x-event-type": "order.confirmed",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [
+    "order_id",
+    "tenant_id"
+  ],
+  "properties": {
+    "order_id": {
+      "type": "integer"
+    },
+    "customer_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "lines": {
+      "type": "array"
+    },
+    "tenant_id": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:record.updated@1",
+  "title": "Record updated",
+  "description": "Record updated",
+  "x-event-type": "record.updated",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [
+    "model",
+    "record_id"
+  ],
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "record_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "projectId": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "project_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

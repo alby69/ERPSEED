@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:record.deleted@1",
+  "title": "Record deleted",
+  "description": "Record deleted",
+  "x-event-type": "record.deleted",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [
+    "model",
+    "record_id"
+  ],
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "record_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "projectId": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "project_id": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

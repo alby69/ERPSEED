@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:webhook.triggered@1",
+  "title": "Webhook triggered",
+  "description": "Webhook triggered",
+  "x-event-type": "webhook.triggered",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [],
+  "properties": {
+    "event": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "endpoints_count": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "webhook_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    },
+    "integration_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:product.low_stock@1",
+  "title": "Product low stock",
+  "description": "Product low stock",
+  "x-event-type": "product.low_stock",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [
+    "product_id",
+    "current_stock",
+    "reorder_level",
+    "tenant_id"
+  ],
+  "properties": {
+    "product_id": {
+      "type": "integer"
+    },
+    "current_stock": {
+      "type": "number"
+    },
+    "reorder_level": {
+      "type": "number"
+    },
+    "tenant_id": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true
+}

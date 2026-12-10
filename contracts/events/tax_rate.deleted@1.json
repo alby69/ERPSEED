@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:tax_rate.deleted@1",
+  "title": "Tax rate deleted",
+  "description": "Tax rate deleted",
+  "x-event-type": "tax_rate.deleted",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [
+    "tax_rate_id",
+    "tenant_id"
+  ],
+  "properties": {
+    "tax_rate_id": {
+      "type": "integer"
+    },
+    "code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tenant_id": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true
+}

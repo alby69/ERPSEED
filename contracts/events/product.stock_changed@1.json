@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:erpseed:events:product.stock_changed@1",
+  "title": "Product stock changed",
+  "description": "Product stock changed",
+  "x-event-type": "product.stock_changed",
+  "x-event-version": 1,
+  "type": "object",
+  "required": [
+    "product_id",
+    "old_stock",
+    "new_stock",
+    "tenant_id"
+  ],
+  "properties": {
+    "product_id": {
+      "type": "integer"
+    },
+    "old_stock": {
+      "type": "number"
+    },
+    "new_stock": {
+      "type": "number"
+    },
+    "change": {
+      "type": "number"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tenant_id": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": true
+}
