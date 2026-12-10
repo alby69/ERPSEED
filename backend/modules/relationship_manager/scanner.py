@@ -1,6 +1,8 @@
 from sqlalchemy.orm import RelationshipProperty
 from backend.extensions import db
-from backend.models import SysModel, SysField, Project, User
+from backend.modules.builder.infrastructure.models import SysModel, SysField
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.users.infrastructure.models import User
 
 
 def _map_column_type(col):

@@ -13,7 +13,7 @@ def register_audit_routes(blp):
         @blp.response(200, AuditLogSchema(many=True))
         def get(self):
             """Retrieve audit logs (admin only)."""
-            from backend.models.user import User
+            from backend.modules.users.infrastructure.models import User
             userId = int(get_jwt_identity())
             user = db.session.get(User, userId)
 

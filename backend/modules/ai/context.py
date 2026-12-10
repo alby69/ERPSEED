@@ -6,9 +6,11 @@ Builds context from project schema for RAG injection
 import json
 import logging
 from typing import Dict, Any, List, Optional
-from backend.models import db, Project, SysModel, SysField
+from backend.extensions import db
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.builder.infrastructure.models import SysModel, SysField
 from backend.modules.builder.models import Block as BlockModel
-from backend.models.workflow import Workflow
+from backend.modules.automation.infrastructure.models import Workflow
 
 logger = logging.getLogger(__name__)
 
@@ -183,7 +185,7 @@ def get_conversation_context(projectId: int, limit: int = 5) -> str:
         Formatted context from recent conversations
     """
     try:
-        from backend.models import AIConversation
+        from backend.modules.ai.infrastructure.models import AIConversation
 
         conversations = (
             AIConversation.query.filter_by(projectId=projectId, was_successful=True)

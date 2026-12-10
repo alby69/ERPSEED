@@ -21,8 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from backend.core.services.base import BaseService
 from backend.extensions import db
-from backend.models.webhook import WebhookEvent
-from backend.models.workflow import Workflow, WorkflowStep
+from backend.modules.automation.infrastructure.models import WebhookEvent
+from backend.modules.automation.infrastructure.models import Workflow, WorkflowStep
 
 
 class WorkflowService(BaseService):
@@ -43,7 +43,7 @@ class WorkflowService(BaseService):
             data: Event payload data
             projectId: Optional project scope
         """
-        from backend.models.workflow import Workflow, WorkflowExecution, WorkflowLog
+        from backend.modules.automation.infrastructure.models import Workflow, WorkflowExecution, WorkflowLog
 
         query = Workflow.query.filter_by(is_active=True)
         if projectId:
@@ -458,7 +458,7 @@ class WorkflowService(BaseService):
     @staticmethod
     def get_workflow_executions(workflowId: int) -> "Query":
         """Get workflow execution history query."""
-        from backend.models.workflow import WorkflowExecution
+        from backend.modules.automation.infrastructure.models import WorkflowExecution
         from sqlalchemy import desc
 
         return WorkflowExecution.query.filter_by(workflowId=workflowId).order_by(

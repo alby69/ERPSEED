@@ -247,7 +247,8 @@ class SoggettoResource(MethodView):
         """Elimina soggetto"""
 
         def check_dependencies(soggetto):
-            from backend.models import SalesOrder, PurchaseOrder
+            from backend.modules.sales.infrastructure.models import SalesOrder
+            from backend.modules.purchases.infrastructure.models import PurchaseOrder
 
             if (
                 SalesOrder.query.filter_by(customer_id=soggetto.id).first()

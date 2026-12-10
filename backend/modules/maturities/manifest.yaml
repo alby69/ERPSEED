@@ -1,0 +1,18 @@
+name: maturities
+version: 1.0.0
+api_version: 1
+requires:
+  - accounting@^1.0.0
+  - entities@^1.0.0
+optional: []
+provides:
+  ports:
+    - MaturityReadPort@1
+  events: []
+consumes:
+  events:
+    - accounting.invoice.created@1
+permissions:
+  - maturities.read
+  - maturities.write
+migrations: migrations/

@@ -59,7 +59,7 @@ class DynamicApiService(BaseService):
         Raises:
             HTTPException: 401 (Unauthorized), 403 (Forbidden), or 404 (Not Found).
         """
-        from backend.models.user import User
+        from backend.modules.users.infrastructure.models import User
         from flask_smorest import abort
 
         if projectId is not None and sys_model.projectId != projectId:
@@ -87,7 +87,7 @@ class DynamicApiService(BaseService):
 
     def get_model(self, projectId, model_name, require_published=True):
         """Get a SysModel by name."""
-        from backend.models.system import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from flask_smorest import abort
 
         query = SysModel.query.filter_by(projectId=projectId, name=model_name)
@@ -171,7 +171,7 @@ class DynamicApiService(BaseService):
 
     def evaluate_default_value(self, default_val, field_type):
         """Evaluate placeholders in default values."""
-        from backend.models.user import User
+        from backend.modules.users.infrastructure.models import User
 
         if not isinstance(default_val, str):
             return default_val

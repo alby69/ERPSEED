@@ -4,7 +4,8 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import Lot, SerialNumber, Product
+from backend.modules.lot.infrastructure.models import Lot, SerialNumber
+from backend.modules.products.infrastructure.models import Product
 
 blp = Blueprint("lot", __name__, description="Lot & Serial Number API")
 

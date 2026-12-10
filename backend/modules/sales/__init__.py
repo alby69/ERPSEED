@@ -34,15 +34,24 @@ Architecture:
         └── repository.py    # SQLAlchemy repository
 """
 
-from .service_api import SalesService, execute, get_sales_service
-from .container import register_sales_service, get_sales_service
+from importlib import import_module
+
+
+_EXPORT_MODULES = {
+    "SalesService": ".service_api",
+    "execute": ".service_api",
+    "register_sales_service": ".container",
+    "get_sales_service": ".container",
+}
 
 __version__ = "1.0.0"
+__all__ = list(_EXPORT_MODULES)
 
-__all__ = [
-    "SalesService",
-    "execute",
-    "get_sales_service",
-    "register_sales_service",
-    "get_sales_service",
-]
+
+def __getattr__(name):
+    module_name = _EXPORT_MODULES.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(module_name, __name__), name)
+    globals()[name] = value
+    return value

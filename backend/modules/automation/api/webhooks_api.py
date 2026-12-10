@@ -11,7 +11,7 @@ from marshmallow import Schema, fields, post_dump
 
 import json
 from datetime import datetime
-from backend.models.webhook import WebhookEndpoint, WebhookDelivery, WebhookEvent
+from backend.modules.automation.infrastructure.models import WebhookEndpoint, WebhookDelivery, WebhookEvent
 from backend.core.services.webhook_service import WebhookService
 from backend.extensions import db
 from backend.core.services.generic_service import generic_service

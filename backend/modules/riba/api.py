@@ -5,7 +5,7 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import RiBa, RiBaItem
+from backend.modules.riba.infrastructure.models import RiBa, RiBaItem
 
 blp = Blueprint("riba", __name__, description="Ri.Ba. API")
 

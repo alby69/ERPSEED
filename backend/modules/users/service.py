@@ -1,7 +1,7 @@
 from .application.handlers import UserCommandHandler
 from .application.commands.user_commands import RegisterUserCommand, UpdateUserCommand, DeleteUserCommand, ResetPasswordCommand
 from backend.core.utils.utils import apply_filters, apply_sorting, paginate
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.extensions import db
 
 class UserService:

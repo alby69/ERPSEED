@@ -27,9 +27,25 @@ Architecture:
     └── infrastructure/    # Repository implementations
 """
 
-from .service_api import PurchaseService, execute, get_purchase_service
-from .container import register_purchases_service, get_purchases_service
+from importlib import import_module
+
+
+_EXPORT_MODULES = {
+    "PurchaseService": ".service_api",
+    "execute": ".service_api",
+    "get_purchase_service": ".service_api",
+    "register_purchases_service": ".container",
+    "get_purchases_service": ".container",
+}
 
 __version__ = "1.0.0"
+__all__ = list(_EXPORT_MODULES)
 
-__all__ = ["PurchaseService", "execute", "get_purchase_service", "register_purchases_service", "get_purchase_service"]
+
+def __getattr__(name):
+    module_name = _EXPORT_MODULES.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(module_name, __name__), name)
+    globals()[name] = value
+    return value

@@ -1,6 +1,7 @@
 {
-  "allowed_violations": 114,
+  "allowed_violations": 0,
   "rule": "backend.modules.* must not import backend.models or backend.plugins",
   "status": "baseline",
-  "measured_at": "2026-12-09"
+  "measured_at": "2026-12-10",
+  "notes": "Ridotta da 114 a 97 (sales/purchases), a 94 (modulo accounting), a 92 (maturities e goods_receipt), a 89 (lot, manufacturing, mrp) e infine a 0 con la migrazione degli hotspot residui (builder, ai, automation, users, projects, analytics) durante la Fase 7.2. Nessun modulo importa piu' backend.models o backend.plugins."
 }

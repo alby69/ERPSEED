@@ -7,7 +7,7 @@ from typing import Dict, Any, List
 
 from backend.extensions import db
 from backend.modules.builder.service import get_builder_service
-from backend.models import SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysModel, SysField
 from backend.modules.wizard.models import WizardSession
 from backend.modules.ai.service import ai_service
 from backend.cli.scaffold import scaffold_module

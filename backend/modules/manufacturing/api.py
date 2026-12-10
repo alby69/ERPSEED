@@ -5,7 +5,15 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import BillOfMaterial, BOMLine, WorkCycle, WorkPhase, ProductionOrder, ProductionOrderMaterial, Product
+from backend.modules.manufacturing.infrastructure.models import (
+    BillOfMaterial,
+    BOMLine,
+    WorkCycle,
+    WorkPhase,
+    ProductionOrder,
+    ProductionOrderMaterial,
+)
+from backend.modules.products.infrastructure.models import Product
 
 blp = Blueprint("manufacturing", __name__, description="Manufacturing API")
 

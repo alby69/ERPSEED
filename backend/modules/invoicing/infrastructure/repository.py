@@ -3,8 +3,8 @@ from datetime import date, datetime
 from typing import Optional, List
 
 from backend.extensions import db
-from backend.plugins.accounting.models import Invoice, InvoiceLine
-from backend.models.sales import SalesOrder, SalesOrderLine
+from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
 
 logger = logging.getLogger(__name__)
 

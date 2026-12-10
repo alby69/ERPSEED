@@ -5,11 +5,8 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import (
-    PurchaseRequest, PurchaseRequestLine,
-    RFQ, RFQLine, SupplierQuotation, SupplierQuotationLine,
-    Product,
-)
+from backend.modules.purchase_requests.infrastructure.models import PurchaseRequest, PurchaseRequestLine, RFQ, RFQLine, SupplierQuotation, SupplierQuotationLine
+from backend.modules.products.infrastructure.models import Product
 
 blp = Blueprint("purchase_requests", __name__, description="Purchase Requests & RFQ API")
 

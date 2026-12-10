@@ -4,7 +4,8 @@ from .application.commands.builder_commands import (
     CreateFieldCommand, UpdateFieldCommand, DeleteFieldCommand,
     SyncSchemaCommand, CloneModelCommand
 )
-from backend.models import SysModel, AuditLog
+from backend.modules.builder.infrastructure.models import SysModel
+from backend.core.models.audit import AuditLog
 from backend.extensions import db
 from backend.core.utils.utils import apply_filters, apply_sorting, paginate
 from sqlalchemy import desc

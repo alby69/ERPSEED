@@ -126,7 +126,7 @@ def test_module_cli_persists_enabled_state(tmp_path):
             "backend.cli",
             "modules",
             "disable",
-            "sales",
+            "invoicing",
         ],
         check=True,
         capture_output=True,
@@ -141,7 +141,7 @@ def test_module_cli_persists_enabled_state(tmp_path):
         env=environment,
     )
 
-    assert "sales@1.0.0 [disabled]" in listed_modules.stdout
+    assert "invoicing@1.0.0 [disabled]" in listed_modules.stdout
 
 
 def test_registry_rejects_malformed_dependency_constraint():
@@ -188,4 +188,20 @@ def test_repository_manifests_resolve():
     root = Path(__file__).resolve().parents[2]
     registry = ModuleRegistry.scan(root / "backend" / "modules")
     assert registry.is_enabled("sales")
+    assert registry.is_enabled("purchases")
+    assert registry.is_enabled("accounting")
+    assert registry.is_enabled("invoicing")
+    assert registry.is_enabled("maturities")
+    assert registry.is_enabled("goods_receipt")
+    assert registry.is_enabled("lot")
+    assert registry.is_enabled("manufacturing")
+    assert registry.is_enabled("mrp")
     assert "inventory@1.0.0" in registry.graph()
+    assert "purchases@1.0.0" in registry.graph()
+    assert "accounting@1.0.0" in registry.graph()
+    assert "invoicing@1.0.0" in registry.graph()
+    assert "maturities@1.0.0" in registry.graph()
+    assert "goods_receipt@1.0.0" in registry.graph()
+    assert "lot@1.0.0" in registry.graph()
+    assert "manufacturing@1.0.0" in registry.graph()
+    assert "mrp@1.0.0" in registry.graph()

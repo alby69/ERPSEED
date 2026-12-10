@@ -5,11 +5,18 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import (
-    MRPRun, MRPSuggestion, Product, ProductStock,
-    BillOfMaterial, BOMLine, SalesOrder, SalesOrderLine,
-    ProductionOrder, ProductionOrderMaterial,
+from backend.modules.mrp.infrastructure.models import MRPRun, MRPSuggestion
+from backend.modules.manufacturing.infrastructure.models import (
+    BillOfMaterial,
+    BOMLine,
+    ProductionOrder,
+    ProductionOrderMaterial,
 )
+from backend.modules.products.infrastructure.models import (
+    Product,
+    ProductStockModel as ProductStock,
+)
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
 
 blp = Blueprint("mrp", __name__, description="MRP API")
 

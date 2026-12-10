@@ -9,7 +9,7 @@ from typing import Dict, Any, List, Optional
 from flask import current_app
 
 from backend.extensions import db
-from backend.models.workflow import Workflow, WorkflowStep, WorkflowExecution, WorkflowLog
+from backend.modules.automation.infrastructure.models import Workflow, WorkflowStep, WorkflowExecution, WorkflowLog
 from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
 logger = logging.getLogger(__name__)

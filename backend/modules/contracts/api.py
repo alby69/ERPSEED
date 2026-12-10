@@ -5,7 +5,7 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import Contract
+from backend.modules.contracts.infrastructure.models import Contract
 
 blp = Blueprint("contracts", __name__, description="Contracts API")
 

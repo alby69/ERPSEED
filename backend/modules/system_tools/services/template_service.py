@@ -11,7 +11,7 @@ import yaml
 
 from backend.extensions import db
 from backend.modules.builder.service import get_builder_service as BuilderService
-from backend.models import SysView, SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysView, SysModel, SysField
 
 
 class TemplateService:

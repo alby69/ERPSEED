@@ -38,7 +38,9 @@ class DashboardKPI(MethodView):
     @blp.response(200, KpiSchema)
     def get(self, tenant_id):
         """Get dashboard KPI summary"""
-        from backend.models import Product, SalesOrder, PurchaseOrder
+        from backend.modules.products.infrastructure.models import Product
+        from backend.modules.sales.infrastructure.models import SalesOrder
+        from backend.modules.purchases.infrastructure.models import PurchaseOrder
         from backend.modules.entities.soggetto import Soggetto
         from backend.modules.entities.ruolo import SoggettoRuolo, Ruolo
 
@@ -92,7 +94,7 @@ class SalesSummary(MethodView):
     @tenant_required
     def get(self, tenant_id):
         """Get sales summary by status"""
-        from backend.models import SalesOrder
+        from backend.modules.sales.infrastructure.models import SalesOrder
 
         summary = db.session.query(
             SalesOrder.status,
@@ -119,7 +121,7 @@ class PurchasesSummary(MethodView):
     @tenant_required
     def get(self, tenant_id):
         """Get purchases summary by status"""
-        from backend.models import PurchaseOrder
+        from backend.modules.purchases.infrastructure.models import PurchaseOrder
 
         summary = db.session.query(
             PurchaseOrder.status,
@@ -147,7 +149,7 @@ class RecentSales(MethodView):
     @blp.response(200, RecentOrderSchema(many=True))
     def get(self, tenant_id):
         """Get recent sales orders"""
-        from backend.models import SalesOrder
+        from backend.modules.sales.infrastructure.models import SalesOrder
 
         recent = SalesOrder.query.filter_by(tenant_id=tenant_id).order_by(
             SalesOrder.created_at.desc()
@@ -163,7 +165,7 @@ class RecentPurchases(MethodView):
     @blp.response(200, RecentOrderSchema(many=True))
     def get(self, tenant_id):
         """Get recent purchase orders"""
-        from backend.models import PurchaseOrder
+        from backend.modules.purchases.infrastructure.models import PurchaseOrder
 
         recent = PurchaseOrder.query.filter_by(tenant_id=tenant_id).order_by(
             PurchaseOrder.created_at.desc()

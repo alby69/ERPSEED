@@ -5,7 +5,7 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.extensions import db
-from backend.models import PurchaseReturn, PurchaseReturnLine
+from backend.modules.purchase_returns.infrastructure.models import PurchaseReturn, PurchaseReturnLine
 
 blp = Blueprint("purchase_returns", __name__, description="Purchase Returns API")
 

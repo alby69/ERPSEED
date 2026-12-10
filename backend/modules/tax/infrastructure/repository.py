@@ -10,7 +10,7 @@ class TaxRateRepository:
         self.db = db or _db
 
     def _get_model_class(self):
-        from backend.models import TaxRate
+        from backend.modules.tax.infrastructure.models import TaxRate
         return TaxRate
 
     def create(self, data: Dict[str, Any]) -> Dict[str, Any]:

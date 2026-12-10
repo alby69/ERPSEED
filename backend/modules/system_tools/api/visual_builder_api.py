@@ -4,7 +4,7 @@ from flask_jwt_extended import jwt_required
 
 blp = Blueprint("visual_builder", __name__, description="Visual Drag-and-Drop Builder API")
 
-from backend.models.system import SysView
+from backend.modules.builder.infrastructure.models import SysView
 from backend.extensions import db
 from marshmallow import Schema, fields
 

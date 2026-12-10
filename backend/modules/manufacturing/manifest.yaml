@@ -1,0 +1,18 @@
+name: manufacturing
+version: 1.0.0
+api_version: 1
+requires:
+  - products@^1.0.0
+optional:
+  - inventory@^1.0.0
+provides:
+  ports:
+    - ManufacturingOrderReadPort@1
+  events:
+    - production_order.completed@1
+consumes:
+  events: []
+permissions:
+  - manufacturing.read
+  - manufacturing.write
+migrations: migrations/

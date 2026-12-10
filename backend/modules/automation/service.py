@@ -3,8 +3,8 @@ from .application.commands.automation_commands import (
     CreateWorkflowCommand, UpdateWorkflowCommand, DeleteWorkflowCommand,
     CreateWebhookCommand
 )
-from backend.models.workflow import Workflow
-from backend.models.webhook import WebhookEndpoint
+from backend.modules.automation.infrastructure.models import Workflow
+from backend.modules.automation.infrastructure.models import WebhookEndpoint
 from backend.extensions import db
 
 class AutomationService:

@@ -7,7 +7,9 @@ from flask_babel import gettext as _
 
 from backend.extensions import db
 from backend.core.utils.cache_utils import cache_get, cache_set
-from backend.models import VatRegisterEntry, VatLiquidation, IntrastatDeclaration, TaxRate, Invoice
+from backend.modules.vat.infrastructure.models import VatRegisterEntry, VatLiquidation, IntrastatDeclaration
+from backend.modules.tax.infrastructure.models import TaxRate
+from backend.modules.accounting.infrastructure.models import Invoice
 
 blp = Blueprint("vat", __name__, description="VAT & Intrastat API")
 

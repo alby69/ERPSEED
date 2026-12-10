@@ -2,7 +2,7 @@ from flask.views import MethodView
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.schemas.schemas import UserDisplaySchema, UserRegisterSchema, AdminPasswordResetSchema, UserUpdateSchema
 from backend.core.decorators.decorators import admin_required
 from backend.core.middleware.permission import get_user_permissions_summary

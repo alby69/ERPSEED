@@ -5,7 +5,7 @@ from flask_jwt_extended import jwt_required
 from datetime import date
 
 from backend.extensions import db
-from backend.models import BusinessProject, Timesheet, TimesheetLine
+from backend.modules.project_management.infrastructure.models import BusinessProject, Timesheet, TimesheetLine
 
 blp = Blueprint("project_management", __name__, description="Project Management API")
 

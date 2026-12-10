@@ -2,7 +2,8 @@ import os
 import csv
 import datetime
 from sqlalchemy import text, select, desc
-from backend.models import SysModel, SysField, AuditLog
+from backend.modules.builder.infrastructure.models import SysModel, SysField
+from backend.core.models.audit import AuditLog
 from backend.extensions import db
 from flask_smorest import abort
 from backend.core.utils.utils import log_audit, generate_schema_diff_sql, generate_create_table_sql, get_table_object, serialize_value

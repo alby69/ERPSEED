@@ -347,7 +347,7 @@ class ToolRegistry:
                 logger.debug(f"Returning cached tools for {cache_key}")
                 return cached_data
 
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         models = SysModel.query.filter_by(
             projectId=projectId, status="published"

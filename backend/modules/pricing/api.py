@@ -3,7 +3,7 @@ from flask import request
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 from backend.extensions import db
-from backend.models import PriceList, PriceListItem
+from backend.modules.pricing.infrastructure.models import PriceList, PriceListItem
 
 blp = Blueprint("pricing", __name__, description="Price Lists API")
 

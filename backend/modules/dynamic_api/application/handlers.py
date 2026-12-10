@@ -1,6 +1,7 @@
 import json
 from sqlalchemy import select, insert, update, delete, func, or_
-from backend.models import SysModel, User
+from backend.modules.builder.infrastructure.models import SysModel
+from backend.modules.users.infrastructure.models import User
 from backend.extensions import db
 from flask_smorest import abort
 from backend.core.utils.utils import get_table_object, serialize_value, log_audit

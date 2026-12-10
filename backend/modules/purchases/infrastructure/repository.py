@@ -13,11 +13,11 @@ class PurchaseOrderRepository:
         self.db = db
 
     def _get_order_class(self):
-        from backend.models import PurchaseOrder
+        from backend.modules.purchases.infrastructure.models import PurchaseOrder
         return PurchaseOrder
 
     def _get_line_class(self):
-        from backend.models import PurchaseOrderLine
+        from backend.modules.purchases.infrastructure.models import PurchaseOrderLine
         return PurchaseOrderLine
 
     def create(self, data: Dict[str, Any]) -> Dict[str, Any]:

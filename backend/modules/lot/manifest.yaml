@@ -1,0 +1,17 @@
+name: lot
+version: 1.0.0
+api_version: 1
+requires:
+  - entities@^1.0.0
+  - products@^1.0.0
+optional: []
+provides:
+  ports:
+    - LotReadPort@1
+  events: []
+consumes:
+  events: []
+permissions:
+  - lot.read
+  - lot.write
+migrations: migrations/

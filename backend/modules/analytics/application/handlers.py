@@ -1,4 +1,4 @@
-from backend.models import SysChart, SysDashboard
+from backend.modules.builder.infrastructure.models import SysChart, SysDashboard
 from backend.extensions import db
 from flask_smorest import abort
 

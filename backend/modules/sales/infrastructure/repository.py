@@ -15,11 +15,11 @@ class SalesOrderRepository:
         self.db = db
 
     def _get_order_class(self):
-        from backend.models import SalesOrder
+        from backend.modules.sales.infrastructure.models import SalesOrder
         return SalesOrder
 
     def _get_line_class(self):
-        from backend.models import SalesOrderLine
+        from backend.modules.sales.infrastructure.models import SalesOrderLine
         return SalesOrderLine
 
     def _get_soggetto_class(self):

@@ -7,7 +7,8 @@ import logging
 import os
 from typing import Dict, Any, Optional
 from datetime import datetime
-from backend.models import db, BaseModel
+from backend.extensions import db
+from backend.core.models.base import BaseModel
 from sqlalchemy import Column, Integer, String, Float, DateTime, JSON
 
 class AIMetrics(db.Model):

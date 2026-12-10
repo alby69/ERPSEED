@@ -3,7 +3,7 @@ from flask import request
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 from backend.extensions import db
-from backend.models import UnitOfMeasure
+from backend.modules.uom.infrastructure.models import UnitOfMeasure
 
 blp = Blueprint("uom", __name__, description="Units of Measure API")
 

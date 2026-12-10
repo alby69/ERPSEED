@@ -4,7 +4,7 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.plugins.accounting.models import Invoice, InvoiceLine
+from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
 from backend.modules.entities.soggetto import Soggetto
 from backend.core.models import Tenant
 from .generator import generate_fattura_elettronica, xml_to_string

@@ -1,4 +1,5 @@
-from backend.models import User, Project
+from backend.modules.users.infrastructure.models import User
+from backend.modules.projects.infrastructure.models import Project
 from backend.extensions import db
 from flask_smorest import abort
 from sqlalchemy import text

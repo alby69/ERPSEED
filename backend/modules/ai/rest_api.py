@@ -213,7 +213,7 @@ class AIApply(MethodView):
             from backend.modules.builder.service import get_builder_service as BuilderService
             from backend.extensions import db
             from backend.core.utils.utils import generate_create_table_sql
-            from backend.models import Project
+            from backend.modules.projects.infrastructure.models import Project
             from sqlalchemy import text
 
             builder_service = BuilderService()
@@ -404,7 +404,7 @@ class AIConversations(MethodView):
     @blp.response(200)
     def get(self, args):
         """Get conversation history for a project"""
-        from backend.models import AIConversation
+        from backend.modules.ai.infrastructure.models import AIConversation
 
         projectId = args.get("projectId")
         limit = args.get("limit", 20)
@@ -444,7 +444,7 @@ class AIFeedback(MethodView):
     @blp.response(200)
     def post(self, args):
         """Save feedback for a conversation (for learning)"""
-        from backend.models import AIConversation
+        from backend.modules.ai.infrastructure.models import AIConversation
 
         conversation_id = args.get("conversation_id")
         was_successful = args.get("was_successful", False)

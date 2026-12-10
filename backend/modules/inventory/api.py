@@ -6,7 +6,10 @@ from marshmallow import Schema, fields
 
 from backend.extensions import db
 from backend.core.utils.cache_utils import cache_get, cache_set
-from backend.models import MovementReason, ProductStock
+from backend.modules.inventory.infrastructure.models import MovementReason
+from backend.modules.products.infrastructure.models import (
+    ProductStockModel as ProductStock,
+)
 
 blp = Blueprint("inventory_management", __name__, description="Inventory Management API")
 

@@ -6,6 +6,7 @@ from .models import (
     InventoryLocation,
     ProductStock,
     StockMovement,
+    MovementReason,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "InventoryLocation",
     "ProductStock",
     "StockMovement",
+    "MovementReason",
 ]

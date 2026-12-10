@@ -1,0 +1,21 @@
+name: goods_receipt
+version: 1.0.0
+api_version: 1
+requires:
+  - entities@^1.0.0
+  - products@^1.0.0
+  - purchases@^1.0.0
+optional:
+  - inventory@^1.0.0
+provides:
+  ports:
+    - GoodsReceiptReadPort@1
+  events:
+    - goods_receipt.completed@1
+consumes:
+  events:
+    - purchase_order.received@1
+permissions:
+  - goods_receipt.read
+  - goods_receipt.write
+migrations: migrations/

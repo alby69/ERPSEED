@@ -7,8 +7,8 @@ from flask_babel import gettext as _
 
 from backend.extensions import db
 from backend.core.utils.cache_utils import cache_get, cache_set
-from backend.models import Maturity
-from backend.plugins.accounting.models import Invoice
+from backend.modules.maturities.infrastructure.models import Maturity
+from backend.modules.accounting.infrastructure.models import Invoice
 
 blp = Blueprint("maturities", __name__, description="Maturities / Scadenzario API")
 

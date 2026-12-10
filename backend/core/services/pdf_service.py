@@ -64,7 +64,7 @@ class PDFService:
         Returns:
             bytes: PDF in formato binario
         """
-        from backend.plugins.accounting.models import Invoice, InvoiceLine
+        from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
 
         invoice = Invoice.query.filter_by(
             id=invoice_id,

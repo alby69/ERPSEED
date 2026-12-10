@@ -5,7 +5,8 @@ from flask_jwt_extended import jwt_required
 from sqlalchemy import select, func, desc
 import json
 
-from backend.models import SysChart, SysDashboard, SysModel, ChartLibraryConfig
+from backend.modules.builder.infrastructure.models import SysChart, SysDashboard, SysModel
+from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
 from backend.extensions import db
 from backend.core.schemas.schemas import SysChartSchema, SysDashboardSchema, ChartLibraryConfigSchema
 from backend.core.utils.utils import get_table_object

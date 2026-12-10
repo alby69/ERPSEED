@@ -72,7 +72,7 @@ from .plugins.hr.routes import blp as hr_bp
 # Import purchases and builder APIs
 from .modules.purchases.api.rest_api import blp as purchases_bp
 from .modules.builder.api import blp as builder_bp
-from .modules.builder import blp as builder_init_bp
+from .modules.builder.sys_api import blp as builder_init_bp
 
 # Import Core API blueprints (additional)
 from .core.api.tenant import tenant_bp

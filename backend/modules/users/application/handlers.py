@@ -1,4 +1,4 @@
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.extensions import db
 from flask_smorest import abort
 from backend.core.events.triggers import on_user_created, on_user_updated

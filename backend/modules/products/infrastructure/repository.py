@@ -161,7 +161,8 @@ class ProductRepository:
 
     def check_dependencies(self, product_id: int, tenant_id: int) -> Dict[str, Any]:
         """Check if product has dependencies (orders, stock)."""
-        from backend.models import SalesOrderLine, PurchaseOrderLine
+        from backend.modules.sales.infrastructure.models import SalesOrderLine
+        from backend.modules.purchases.infrastructure.models import PurchaseOrderLine
         from backend.modules.products.infrastructure.models import ProductStockModel
 
         Product = self._get_model_class()

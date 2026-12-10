@@ -5,7 +5,10 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.extensions import db
-from backend.models import GoodsReceipt, GoodsReceiptLine
+from backend.modules.goods_receipt.infrastructure.models import (
+    GoodsReceipt,
+    GoodsReceiptLine,
+)
 
 blp = Blueprint("goods_receipt", __name__, description="Goods Receipt API")
 
@@ -187,7 +190,10 @@ class GoodsReceiptComplete(MethodView):
                 pass
         # Update purchase order quantities
         if gr.purchase_order_id:
-            from backend.models.purchase import PurchaseOrder, PurchaseOrderLine
+            from backend.modules.purchases.infrastructure.models import (
+                PurchaseOrder,
+                PurchaseOrderLine,
+            )
             po = db.session.get(PurchaseOrder, gr.purchase_order_id)
             if po:
                 for line in gr.lines:

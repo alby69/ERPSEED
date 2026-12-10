@@ -4,7 +4,7 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from backend.extensions import db
-from backend.models import Lead, Opportunity
+from backend.modules.crm.infrastructure.models import Lead, Opportunity
 
 blp = Blueprint("crm", __name__, description="CRM API")
 

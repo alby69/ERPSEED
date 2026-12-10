@@ -1,45 +1,82 @@
 """
 Models package - Organized models for ERPSeed.
 All application models are organized here with clear separation of concerns.
+
+During the Phase 7.2 migration every model is defined by the module that owns it.
+This package is a compatibility registry that re-exports them so existing
+``from backend.models import X`` imports keep working.
 """
 from backend.extensions import db
 
 from backend.core.models.base import BaseModel
-from .user import User
-from .project import Project, project_members
+from backend.modules.users.infrastructure.models import User, UserRole
+from backend.modules.projects.infrastructure.models import Project, project_members
 from backend.modules.products.infrastructure.models import (
     Product,
     ProductCategory,
     ProductStockModel as ProductStock,
     StockValuationLayer,
 )
-from .logistics import Incoterm, Carrier
-from .sales import SalesOrder, SalesOrderLine
-from .purchase import PurchaseOrder, PurchaseOrderLine
-from .ai import AIConversation
-from .chart import ChartLibraryConfig
-from .user_role import UserRole
-from .tax import TaxRate
-from .uom import UnitOfMeasure
-from .pricing import PriceList, PriceListItem
-from .movement_reason import MovementReason
-from .goods_receipt import GoodsReceipt, GoodsReceiptLine
-from .purchase_return import PurchaseReturn, PurchaseReturnLine
-from .maturity import Maturity
-from .crm import Lead, Opportunity
-from .contract import Contract
-from .manufacturing import BillOfMaterial, BOMLine, WorkCycle, WorkPhase, ProductionOrder, ProductionOrderMaterial
-from .project_management import BusinessProject, Timesheet, TimesheetLine
-from .report import Report, ReportExecution
-from .vat import VatRegisterEntry, VatLiquidation, IntrastatDeclaration
-from .riba import RiBa, RiBaItem
-from .lot import Lot, SerialNumber
-from .purchase_request import PurchaseRequest, PurchaseRequestLine, RFQ, RFQLine, SupplierQuotation, SupplierQuotationLine
-from .mrp import MRPRun, MRPSuggestion
+from backend.modules.logistics.infrastructure.models import Incoterm, Carrier
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
+from backend.modules.purchases.infrastructure.models import (
+    PurchaseOrder,
+    PurchaseOrderLine,
+)
+from backend.modules.ai.infrastructure.models import AIConversation
+from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
+from backend.modules.tax.infrastructure.models import TaxRate
+from backend.modules.uom.infrastructure.models import UnitOfMeasure
+from backend.modules.pricing.infrastructure.models import PriceList, PriceListItem
+from backend.modules.inventory.infrastructure.models import MovementReason
+from backend.modules.goods_receipt.infrastructure.models import (
+    GoodsReceipt,
+    GoodsReceiptLine,
+)
+from backend.modules.purchase_returns.infrastructure.models import (
+    PurchaseReturn,
+    PurchaseReturnLine,
+)
+from backend.modules.maturities.infrastructure.models import Maturity
+from backend.modules.crm.infrastructure.models import Lead, Opportunity
+from backend.modules.contracts.infrastructure.models import Contract
+from backend.modules.manufacturing.infrastructure.models import (
+    BillOfMaterial,
+    BOMLine,
+    WorkCycle,
+    WorkPhase,
+    ProductionOrder,
+    ProductionOrderMaterial,
+)
+from backend.modules.project_management.infrastructure.models import (
+    BusinessProject,
+    Timesheet,
+    TimesheetLine,
+)
+from backend.modules.report_designer.infrastructure.models import (
+    Report,
+    ReportExecution,
+)
+from backend.modules.vat.infrastructure.models import (
+    VatRegisterEntry,
+    VatLiquidation,
+    IntrastatDeclaration,
+)
+from backend.modules.riba.infrastructure.models import RiBa, RiBaItem
+from backend.modules.lot.infrastructure.models import Lot, SerialNumber
+from backend.modules.purchase_requests.infrastructure.models import (
+    PurchaseRequest,
+    PurchaseRequestLine,
+    RFQ,
+    RFQLine,
+    SupplierQuotation,
+    SupplierQuotationLine,
+)
+from backend.modules.mrp.infrastructure.models import MRPRun, MRPSuggestion
 
-from backend.plugins.accounting.models import Invoice
+from backend.modules.accounting.infrastructure.models import Invoice
 
-from .system import (
+from backend.modules.builder.infrastructure.models import (
     SysModel,
     SysField,
     SysView,

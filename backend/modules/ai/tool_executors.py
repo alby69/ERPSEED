@@ -385,7 +385,7 @@ class HookToolExecutor:
             }
 
         try:
-            from backend.models import SysModel
+            from backend.modules.builder.infrastructure.models import SysModel
             from backend.extensions import db
 
             # Verifica che il modello esista
@@ -436,7 +436,7 @@ class HookToolExecutor:
     def list_business_rules(self, args: Dict, context: Dict) -> Dict:
         """Lista le regole di business per un modello."""
         try:
-            from backend.models import SysModel
+            from backend.modules.builder.infrastructure.models import SysModel
 
             model_name = args.get("model_name")
             projectId = context.get("projectId", args.get("projectId"))
@@ -479,7 +479,7 @@ class HookToolExecutor:
     def delete_business_rule(self, args: Dict, context: Dict) -> Dict:
         """Elimina una regola di business."""
         try:
-            from backend.models import SysModel
+            from backend.modules.builder.infrastructure.models import SysModel
             from backend.extensions import db
 
             model_name = args.get("model_name")
@@ -542,7 +542,7 @@ class ScheduledTaskToolExecutor:
             }
 
         try:
-            from backend.models.workflow import ScheduledTask
+            from backend.modules.automation.infrastructure.models import ScheduledTask
             from backend.extensions import db
 
             projectId = context.get("projectId", args.get("projectId"))
@@ -575,7 +575,7 @@ class ScheduledTaskToolExecutor:
     def delete_scheduled_task(self, args: Dict, context: Dict) -> Dict:
         """Elimina un task programmato."""
         try:
-            from backend.models.workflow import ScheduledTask
+            from backend.modules.automation.infrastructure.models import ScheduledTask
             from backend.extensions import db
 
             task_id = args.get("task_id")
@@ -607,7 +607,8 @@ class UIToolExecutor:
         is_default = args.get("is_default", False)
         components = args.get("components", [])
 
-        from backend.models import SysView, SysModel, db
+        from backend.modules.builder.infrastructure.models import SysView, SysModel
+        from backend.extensions import db
         from backend.view_renderer.serializer import deserialize_view_from_frontend
 
         sys_model = SysModel.query.filter_by(
@@ -655,7 +656,8 @@ class UIToolExecutor:
         viewId = args.get("viewId")
         component = args.get("component")
 
-        from backend.models import SysView, db
+        from backend.modules.builder.infrastructure.models import SysView
+        from backend.extensions import db
 
         sys_view = SysView.query.get(viewId)
         if not sys_view:
@@ -691,7 +693,8 @@ class UIToolExecutor:
         viewId = args.get("viewId")
         components = args.get("components")
 
-        from backend.models import SysView, db
+        from backend.modules.builder.infrastructure.models import SysView
+        from backend.extensions import db
 
         sys_view = SysView.query.get(viewId)
         if not sys_view:
@@ -739,7 +742,7 @@ class NotificationToolExecutor:
             }
         """
         try:
-            from backend.models import SysModel
+            from backend.modules.builder.infrastructure.models import SysModel
             from backend.extensions import db
 
             projectId = context.get("projectId", args.get("projectId"))

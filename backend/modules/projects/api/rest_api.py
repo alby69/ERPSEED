@@ -4,7 +4,8 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 import json
 from flask import request
 from marshmallow import Schema, fields
-from backend.models import Project, SysModel
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.builder.infrastructure.models import SysModel
 from backend.extensions import db
 from backend.core.schemas.schemas import (
     ProjectSchema,
@@ -97,7 +98,7 @@ class ProjectModels(MethodView):
         - Admins see all models (including draft) for Builder access
         - Regular users only see published models
         """
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         userId = get_jwt_identity()
         user = db.session.get(User, userId)

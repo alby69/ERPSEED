@@ -3,7 +3,8 @@ from .application.commands.analytics_commands import (
     CreateChartCommand, UpdateChartCommand, DeleteChartCommand,
     CreateDashboardCommand, UpdateDashboardCommand, DeleteDashboardCommand
 )
-from backend.models import SysChart, SysDashboard, ChartLibraryConfig
+from backend.modules.builder.infrastructure.models import SysChart, SysDashboard
+from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
 from backend.extensions import db
 from backend.core.utils.utils import apply_filters, apply_sorting, paginate
 

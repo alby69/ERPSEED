@@ -3,7 +3,7 @@ Builder Code Generator - Genera codice Python dai template.
 """
 import textwrap
 from typing import List, Dict, Any, Optional
-from backend.models import SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysModel, SysField
 
 
 from backend.core.scaffold.generator import CodeGenerator as CoreCodeGenerator

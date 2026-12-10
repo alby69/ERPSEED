@@ -21,7 +21,8 @@ from backend.modules.ai.context import get_project_context, get_conversation_con
 from backend.modules.ai.tool_registry import tool_registry
 from backend.modules.ai.adapters import get_adapter
 from backend.modules.ai.adapters.base import LLMAdapter
-from backend.models import AIConversation, db
+from backend.modules.ai.infrastructure.models import AIConversation
+from backend.extensions import db
 
 logger = logging.getLogger(__name__)
 
@@ -744,7 +745,7 @@ What would you like me to create or modify? I'll analyze the project context and
     def _handle_generate_test_suite(self, args: Dict, context: Dict) -> Dict:
         """Handler per il tool generate_test_suite."""
         from backend.modules.ai.test_generator import ai_test_generator
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         model_name = args.get("model_name")
         projectId = context.get("projectId", args.get("projectId"))
@@ -796,7 +797,7 @@ What would you like me to create or modify? I'll analyze the project context and
     def _handle_list_test_suites(self, args: Dict, context: Dict) -> Dict:
         """Handler per il tool list_test_suites."""
         from backend.core.models.test_models import TestSuite
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         projectId = context.get("projectId", args.get("projectId"))
 

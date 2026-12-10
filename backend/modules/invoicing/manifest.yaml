@@ -1,0 +1,19 @@
+name: invoicing
+version: 1.0.0
+api_version: 1
+requires:
+  - accounting@^1.0.0
+  - sales@^1.0.0
+optional: []
+provides:
+  ports:
+    - InvoicingInvoiceReadPort@1
+  events:
+    - invoicing.invoice.issued@1
+consumes:
+  events:
+    - accounting.invoice.created@1
+permissions:
+  - invoicing.invoice.read
+  - invoicing.invoice.write
+migrations: migrations/

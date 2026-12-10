@@ -119,7 +119,7 @@ class GlobalSearch(MethodView):
         from flask import request
         from backend.models import Product, SalesOrder, Soggetto
         try:
-            from backend.plugins.accounting.models import Invoice
+            from backend.modules.accounting.infrastructure.models import Invoice
         except ImportError:
             Invoice = None
 

@@ -84,7 +84,7 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - Layout uniforme dei moduli (`domain/ application/ adapters/ migrations/ tests/`).
 - Ordine di migrazione: foglie del grafo → centro (`products`, `entities` → `inventory` → `sales`/`purchases` → `invoicing`).
 
-**Avanzamento 7.2:** i modelli SQLAlchemy di `products` e `inventory` sono ora di proprietà dei rispettivi moduli in [`products/infrastructure/models.py`](../backend/modules/products/infrastructure/models.py) e [`inventory/infrastructure/models.py`](../backend/modules/inventory/infrastructure/models.py). I vecchi percorsi [`backend/models/product.py`](../backend/models/product.py) e [`backend/plugins/inventory/models.py`](../backend/plugins/inventory/models.py) restano re-export temporanei. Le route del plugin Inventory e la directory `backend/models/` non sono ancora eliminabili.
+**Avanzamento 7.2:** tutti i modelli SQLAlchemy applicativi sono ora di proprietà del modulo che li definisce, sotto `<modulo>/infrastructure/models.py`. Oltre ai moduli già consolidati in precedenza (`products`, `inventory`, `sales`, `purchases`, `accounting`, `maturities`, `goods_receipt`, `lot`, `manufacturing`, `mrp`), la migrazione ha coperto `users`, `projects`, `ai`, `analytics`, `contracts`, `crm`, `logistics`, `pricing`, `project_management`, `purchase_requests`, `purchase_returns`, `report_designer`, `riba`, `tax`, `uom`, `vat`, `builder` (metadati `Sys*`) e `automation` (`Workflow*`, `Webhook*`). I vecchi percorsi `backend/models/*.py` restano re-export temporanei (shim) e sia `backend/models/__init__.py` sia i consumatori interni importano direttamente dai moduli proprietari. Il package `backend/modules/builder/__init__.py` è stato reso leggero (il blueprint legacy è in `sys_api.py`) per permettere l'import dei modelli senza innescare service/blueprint. La baseline dei confini import è scesa da 114 a **0** violazioni: nessun modulo importa più `backend.models` o `backend.plugins`. Restano da eliminare fisicamente la directory `backend/models/` (e le route del plugin Accounting) quando i consumatori esterni saranno migrati; prossimi passi: unificazione dei bus eventi (Fase 7.3).
 
 **7.3 Comunicazione tra moduli** (SPEC-05)
 - Porte (`Protocol`) per le letture sincrone; **eventi di dominio + outbox transazionale** per le scritture.
@@ -245,4 +245,4 @@ La precedente ROADMAP segnava come completati gli obiettivi di documentazione, D
 
 ---
 
-> Ultimo aggiornamento: 9 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)
+> Ultimo aggiornamento: 10 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)

@@ -6,7 +6,7 @@ from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.extensions import db
-from backend.models import Report, ReportExecution
+from backend.modules.report_designer.infrastructure.models import Report, ReportExecution
 
 blp = Blueprint("report_designer", __name__, description="Report Designer API")
 
