@@ -1,39 +1,39 @@
-# 🚀 [PROPOSTA ROADMAP] Sistema di Generazione "Schema-as-Code" (Template Componibili)
+# Scaffold Engine — Fase 6 completata
 
-> **Destinatario**: `google-labs-jules[bot]` e Team di Sviluppo ERPSEED
-> **Obiettivo**: Accelerare lo sviluppo di nuovi moduli ERP da zero trasformando descrizioni testuali dichiarative in artefatti di codice completi (DB, API, UI) tramite il pattern CQRS esistente.
-> **Stato**: ✅ COMPLETATO (Fase 6 implementata integralmente)
+> **Stato:** completato. La specifica originale è stata condensata; non contiene più istruzioni operative per un agente esterno. **Fase 7.4** valuta una fonte schema unica più ampia. **Archivio storico:** `docs/ARCHIVE/ROADMAP_Q3-Q4_2026.md`.
 
----
+## Cosa esiste oggi
 
-## 1. Concetto Architetturale
-Il sistema introduce un **Motore di Scaffolding CQRS**. Un template testuale (YAML/Markdown) non genera direttamente file, ma viene parsato in una serie di **Comandi di Dominio** che, eseguiti, materializzano gli oggetti nel sistema. Questo garantisce coerenza con l'architettura esistente (`backend/core/event_bus.py` e `modules/<nome>/service_api.py`).
+ERPSeed include un motore di scaffolding CQRS e schema-as-code **a livello progetto**, non un `apply` CLI enterprise definitivo.
 
-### Flusso di Esecuzione
-1. **Input**: Testo dichiarativo (es. `template_sales_order.yaml`).
-2. **Parsing**: `TemplateParser` converte il testo in una lista di comandi.
-3. **Dispatch**: I comandi vengono inviati al bus (`execute(command)`).
-4. **Materializzazione**:
-   - `RegisterEntityCommand` → Aggiorna `SysModel` (P0 ER Engine).
-   - `ScaffoldBackendCommand` → Genera file `.py` (SQLAlchemy, Marshmallow, CQRS Handlers).
-   - `ScaffoldFrontendCommand` → Genera file `.jsx` (Ant Design, riutilizzando `InlineEditableTable` e `ProductLookupInput`).
-   - `GenerateMigrationCommand` → Prepara lo script Alembic.
+### CLI scaffolding modulo
 
----
+```bash
+python -m backend.cli scaffold_module --name Vehicle --type simple
+python -m backend.cli scaffold_module --name Vehicle --type cqrs
+```
 
-## 2. Specifica della Sintassi del Template (DSL Ibrido)
-I template devono essere componibili (ereditarietà) e leggibili.
+`simple`: BaseModel + CoreEntityMixin, Marshmallow, BaseService, route. `cqrs`: domain events, commands, queries, handlers, repository, API routes, container. Il pattern CQRS outbox descritto in [DEVELOPER_GUIDE](DEVELOPER_GUIDE.md) è stato aggiunto dalla Fase 7.3 ma non va inteso come automazione di ogni scaffold legacy senza controllo.
+
+### Schema-as-Code `scaffold_from_yaml`
+
+- `backend.core.scaffold.parser.TemplateParser`
+- `backend.core.scaffold.generator.CodeGenerator`
+- `backend.core.scaffold.commands`
+- `scaffold_from_yaml(yaml_path, output_dir=...)`
+- `POST /api/v1/builder/scaffold`
+- Template Jinja `backend/core/scaffold/templates/backend/`, `.../frontend/`
+- Test `backend/tests/test_scaffold_generator.py`, `backend/tests/test_scaffold_parser.py`
+
+Sintassi esempio (template originale, non output shell-safe):
 
 ```yaml
-# Esempio: templates/sales_order.yaml
 module: sales
 entity: SalesOrder
-extends: BaseDocument # Eredita: id, created_at, updated_at, created_by
-
+extends: BaseDocument
 metadata:
   label: "Ordine di Vendita"
   icon: "ShoppingCartOutlined"
-
 fields:
   - name: order_number
     type: string
@@ -42,89 +42,45 @@ fields:
   - name: order_date
     type: date
     default: now
-    ui: { label: "Data Ordine" }
   - name: total_amount
     type: decimal
-    ui: { label: "Totale", readonly: true }
-
+    ui: { readonly: true }
 relations:
   - name: customer
     target: entities.Subject
     type: many_to_one
-    ui: { component: "ProductLookupInput", label: "Cliente" } # Riutilizzo componente esistente
   - name: lines
     target: sales.SalesOrderLine
     type: one_to_many
     cascade: all
-    ui: { component: "InlineEditableTable", label: "Righe Ordine" } # Riutilizzo componente esistente
-
 permissions:
   create: ["admin", "sales_manager"]
   read: ["admin", "sales_manager", "viewer"]
 ```
 
----
+I nomi `entities.Subject`, `sales.SalesOrderLine`, `sales` non sono necessariamente moduli attuali: adattare a `entities.Soggetto`, `sales.SalesOrderLine`, target reali. `extends`, `ui`, `permissions`, `metadata` dipendono dalle capability reali del parser; verificare prima di produzione.
 
-## 3. Fasi di Implementazione (Da aggiungere a ROADMAP.md)
+## Relazioni con Fase 7.4
 
-### Fase 6.1: Core DSL Parser & Command Bus Integration (Settimane 1-2)
-- [x] Creare `backend/core/scaffold/parser.py` per leggere template YAML/Markdown.
-- [x] Definire le dataclass di comando in `backend/core/scaffold/commands.py`:
-  - `RegisterEntityCommand(name, fields, relations)`
-  - `ScaffoldBackendCommand(entity_name)`
-  - `ScaffoldFrontendCommand(entity_name)`
-  - `GenerateMigrationCommand(entity_name)`
-- [x] Implementare gli handler/parser in `backend/core/scaffold/` che interagiscono con il bus ed il registro `SysModel`.
+Fase 7.4 richiede di unificare `scaffold`, `builder`, `dynamic_api`, `schema`, `erpseed schema apply`, migration, JSON Schema, API, client TS, UI, campi custom per tenant. Questa pagina **non** dichiara che `erpseed schema apply`, `backend/schema`, nuovo `@2`, migrazioni automatiche o client TS siano già implementati.
 
-### Fase 6.2: Backend Scaffolding Engine (Settimane 3-4)
-- [x] Creare template Jinja2 in `backend/core/scaffold/templates/backend/`:
-  - `model.py.j2` (SQLAlchemy)
-  - `schemas.py.j2` (Marshmallow)
-  - `commands.py.j2` e `handlers.py.j2` (CQRS)
-  - `rest_api.py.j2` (Flask-Smorest Blueprint)
-- [x] Implementare la scrittura su disco e la generazione automatica via `CodeGenerator` in `backend/core/scaffold/generator.py`.
+La verità attuale per modulo scaffold è [DEVELOPER_GUIDE](DEVELOPER_GUIDE.md#creare-un-nuovo-modulo-e-scaffolding). La verità roadmap è [ROADMAP](ROADMAP.md#fase-7-fondamenta-di-disaccoppiamento-q1-q2-2027).
 
-### Fase 6.3: Frontend Scaffolding Engine (Settimane 5-6)
-- [x] Creare template Jinja2 in `backend/core/scaffold/templates/frontend/`:
-  - `ListPage.jsx.j2` (con `GenericCrudPage` e tabelle dinamiche)
-  - `FormPage.jsx.j2` (con componenti reattivi)
-  - `api.js.j2` (Client API calls)
-- [x] Garantire l'integrazione con il sistema di routing dinamico e la Command Palette (`Ctrl+K`).
+## Contratti verificati Fase 6 / 7.3
 
-### Fase 6.4: CLI Tool & API Endpoint (Settimane 7-8)
-- [x] Esporre l'endpoint API: `POST /api/v1/builder/scaffold` in `backend/modules/builder/api.py`.
-- [x] Creare funzione/comando CLI: `scaffold_from_yaml` in `backend/cli/scaffold.py`.
-- [x] Aggiungere test di integrazione end-to-end (`backend/tests/test_scaffold_generator.py`).
+- [x] Parser DSL YAML e errori chiari
+- [x] Comandi di dominio serializzabili
+- [x] Backend scaffolding + template Jinja2
+- [x] Frontend scaffolding + template Jinja2
+- [x] CLI + API `/api/v1/builder/scaffold`
+- [x] Test integrazione + contratto eventi Fase 7.3; **non** test `event_bus` legacy
+- [x] Frontend `GenericCrudPage`, `InlineEditableTable`, `ProductLookupInput`, Command Palette; **totale backend Fase 7.5**, non assunto
+- [x] Bus eventi Fase 7.3, **non** `backend.core.event_bus` con dispatch legacy
+
+## Componenti `InlineEditableTable`
+
+Path reale `frontend/src/components/core/InlineEditableTable.jsx`. Supporta righe, aggiunta/rimozione, sconti, IVA, recalcolo client storico; per totali canonici preferire backend / Fase 7.5. `ProductLookupInput` path reale `frontend/src/components/core/ProductLookupInput.jsx`, non `components/ui`.
 
 ---
 
-## 4. Istruzioni Operative per Google Jules (`google-labs-jules[bot]`)
-Per iniziare l'implementazione, procedi con la **Fase 6.1**. Esegui i seguenti step in modo atomico:
-
-1. **Crea la struttura delle directory**:
-   ```bash
-   mkdir -p backend/core/scaffold/{templates/backend,templates/frontend}
-   ```
-2. **Implementa i Comandi CQRS**: Crea `backend/core/scaffold/commands.py` definendo `RegisterEntityCommand` e `ScaffoldBackendCommand` come dataclass.
-3. **Implementa il Parser**: Crea `backend/core/scaffold/parser.py` utilizzando `PyYAML` per convertire un file `.yaml` in istanze dei comandi definiti al punto 2.
-4. **Scrivi un Test Unitario**: Crea `tests/test_scaffold_parser.py` che verifica la corretta parsazione dell'esempio `sales_order.yaml` fornito sopra e l'emissione dei comandi corretti nel bus.
-5. **Commit**: Usa il messaggio: `feat: implement Core Scaffold Parser and CQRS Commands for Schema-as-Code (Phase 6.1)`.
-
----
-
-## 5. Criteri di Accettazione
-- [ ] Il parser legge correttamente un template YAML valido e gestisce gli errori di sintassi con messaggi chiari.
-- [ ] I comandi generati sono serializzabili e possono essere passati al `event_bus` esistente.
-- [ ] Il sistema è estendibile: nuovi tipi di campo o componenti UI possono essere aggiunti al DSL senza riscrivere il parser centrale.
-- [ ] La generazione rispetta le convenzioni KISS/DRY e lo stile di codice esistente (controllato via pre-commit hook).
-
----
-
-> **Riferimenti Architetturali**:
-> - `docs/IMPLEMENTATION_PLAN.md` (Primitivo P0: ER Engine `SysModel` + `SysField`)
-> - `backend/core/event_bus.py` (Pattern di dispatching esistente)
-> - `frontend/src/components/core/InlineEditableTable.jsx` (Componente UI target per il riutilizzo)
-
----
-
-> Ultimo aggiornamento: 10 Settembre 2026 | [Torna all'Indice](INDEX.md)
+> [Indice](INDEX.md) · [Roadmap Fase 7.4](ROADMAP.md) · [Cronologia](../CHANGELOG.md)

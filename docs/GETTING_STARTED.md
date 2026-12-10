@@ -1,119 +1,85 @@
-# ERPSeed - Getting Started Guide
+# Getting Started
 
-Guida all'installazione e avvio rapido di ERPSeed, sia con Docker che in ambiente locale.
+Guida minima per avviare ERPSeed con Docker o in locale. Per apprendere la piattaforma vedi [USER_MANUAL](USER_MANUAL.md); per sviluppo vedi [DEVELOPER_GUIDE](DEVELOPER_GUIDE.md).
 
----
+## Requisiti
 
-## 🚀 Quick Start con Docker
+**Docker:** Docker + Docker Compose.
 
-### 1. Clona il Repository
+**Locale:** Python 3.12+, Node.js 20+, Git; PostgreSQL 15+ opzionale (SQLite è il default di sviluppo).
+
+## 1. Clona e configura
 
 ```bash
 git clone https://github.com/alby69/ERPSEED.git
 cd ERPSEED
+cp .env.example .env
 ```
 
-### 2. Avvia con Docker Compose
+Compila `.env`. Obbligatori per Docker: `POSTGRES_PASSWORD`, `SECRET_KEY`, `JWT_SECRET_KEY`. Usa valori casuali e **non** inserire segreti nel repository. `OPENROUTER_API_KEY` è necessario solo per AI remota; sono supportati anche OpenAI, Anthropic e Ollama locale.
+
+## 2. Avvio con Docker Compose
 
 ```bash
-# Costruisce le immagini e avvia tutti i servizi
 docker-compose up -d --build
-
-# Oppure usa Make (se installato)
-make up
+# alternativa moderna: docker compose up -d --build
 ```
 
-### 3. Attendi l'Inizializzazione
-
-Il container `init-db` eseguirà automaticamente:
-- Installazione dipendenze
-- Seed del database
-- Creazione dell'utente admin da eseguire separatamente tramite bootstrap
-
-### 4. Accedi all'Applicazione
-
-| Servizio | URL |
-|----------|-----|
-| **Backend API** | http://localhost:5000 |
-| **Swagger UI** | http://localhost:5000/swagger-ui |
-| **Frontend** | http://localhost:5173 |
-
-### 5. Crea il primo amministratore
+Servizi: backend `5000`, frontend `5173`, Swagger `http://localhost:5000/swagger-ui`, PostgreSQL `5432`, Redis `6380` host. I container inizializzano schema e dati iniziali; al termine crea l'amministratore:
 
 ```bash
 docker-compose exec backend python -m backend.cli bootstrap
 ```
 
-Inserisci email e password sicura. Non vengono generate credenziali predefinite.
+Segui le istruzioni per email e password. **Password:** almeno 12 caratteri, 8 caratteri diversi; non vengono create credenziali predefinite.
 
----
+## 3. Setup locale senza Docker
 
-## 🛠️ Setup Locale (senza Docker)
-
-### Prerequisiti
-
-- Python 3.11+
-- Node.js 18+ (per il frontend)
-- PostgreSQL 15+ (opzionale, SQLite di default per sviluppo)
-- Git
-
-### 1. Setup Backend
+### Backend
 
 ```bash
 cd backend
-
-# Crea virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# venv\Scripts\activate  # Windows
-
-# Installa dipendenze
+python -m venv .venv
+source .venv/bin/activate       # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+cd ..
 ```
 
-### 2. Configurazione Ambiente
+Crea `backend/.env` (o usa variabili d'ambiente):
 
-Per Docker Compose, copia prima la configurazione di esempio nella radice del repository:
-
-```bash
-cp .env.example .env
-# Sostituisci tutti i valori segreti placeholder in .env
-```
-
-Crea inoltre un file `.env` nella cartella `backend/` per l'avvio locale:
-
-```bash
-cat > .env << 'EOF'
+```dotenv
 DATABASE_URL=sqlite:///data.db
-JWT_SECRET_KEY=your-super-secret-key-at-least-32-chars-long
-SECRET_KEY=flask-secret-key-change-in-production
+JWT_SECRET_KEY=replace-with-a-long-random-secret
+SECRET_KEY=replace-with-a-random-flask-secret
 FLASK_ENV=development
 FLASK_DEBUG=1
-EOF
+PYTHONPATH=..
 ```
 
-### 3. Inizializzazione Database
+`PYTHONPATH=..` serve se avvii con `cd backend`; avviando dalla radice usa `PYTHONPATH=.`. Per PostgreSQL `DATABASE_URL=postgresql://postgres:PASSWORD@localhost:5432/erpseed`. Non eseguire `flask db migrate` / `upgrade` senza una configurazione Flask-Migrate verificata: nel repository non è definita una cartella `migrations/`. Schema base è creato da `create_app()` con `db.create_all()`; su database esistenti verifica gli aggiornamenti schema separatamente.
 
-```bash
-# Crea tabelle e applica migrazioni
-flask db init
-flask db migrate
-flask db upgrade
-
-# Seed dati iniziali
-python -m cli.create_default_project
-```
-
-### 4. Avvio Server Backend
+Avvia dalla radice, con virtualenv attivato e `PYTHONPATH=.`:
 
 ```bash
 python run.py
-# Oppure: flask run --host=0.0.0.0 --port=5000
+# alternativa Flask, con FLASK_APP=backend:
+# flask run --host=0.0.0.0 --port=5000
 ```
 
-### 5. Setup e Avvio Frontend
+Seed iniziale opzionale:
 
-In un nuovo terminale:
+```bash
+PYTHONPATH=. python -m backend.seeds.seed_initial
+PYTHONPATH=. python -m backend.seeds.seed_metadata
+```
+
+Bootstrap admin locale:
+
+```bash
+PYTHONPATH=. python -m backend.cli bootstrap
+```
+
+### Frontend
 
 ```bash
 cd frontend
@@ -121,136 +87,50 @@ npm install
 npm run dev
 ```
 
-L'applicazione sarà accessibile su `http://localhost:5173`.
+Crea `frontend/.env.local` con `VITE_API_URL=http://localhost:5000`. Applicazione: `http://localhost:5173`. `VITE_API_URL`, `VITE_API_BASE_URL` e `VITE_BACKEND_URL`, quando configurate, vanno verificate per match col backend.
 
----
-
-## ⚙️ Configurazione Avanzata
-
-### Variabili d'Ambiente Principali
-
-| Variabile | Valore di Default | Descrizione |
-|-----------|-------------------|-------------|
-| `DATABASE_URL` | `sqlite:///data.db` | Stringa di connessione database |
-| `JWT_SECRET_KEY` | - | Chiave per firma token JWT (min. 32 caratteri) |
-| `REDIS_URL` | `redis://redis:6379` | Server Redis per la cache |
-| `FLASK_ENV` | `development` | Ambiente Flask (`development` / `production`) |
-| `FLASK_DEBUG` | `1` | Modalità debug attivi/disattivi |
-| `VITE_API_URL` | `http://localhost:5000` | (Frontend) URL endpoint base per API backend |
-
-### Configurazione AI Assistant
-
-Per abilitare l'AI Assistant, aggiungi al file `.env`:
+## Test
 
 ```bash
-LLM_PROVIDER=openrouter
-OPENROUTER_API_KEY=sk-...
+cd /percorso/ERPSEED
+PYTHONPATH=. JWT_SECRET_KEY=test-secret-key-very-long-and-secure-enough python -m pytest backend/tests backend/shared/events
+PYTHONPATH=. python scripts/check_import_boundaries.py
+cd frontend && npm run test:run
 ```
 
-### Porte Utilizzate
+## Configurazione utile
 
-| Servizio | Porta Interna | Porta Esterna |
-|----------|---------------|---------------|
-| Backend | 5000 | 5000 |
-| Frontend | 5173 | 5173 |
-| PostgreSQL | 5432 | 5432 |
-| Redis | 6379 | 6380 |
+| Variabile | Default / scopo |
+|-----------|-----------------|
+| `DATABASE_URL` | `sqlite:///data.db`; stringa connessione DB |
+| `JWT_SECRET_KEY` | obbligatoria, almeno 32 caratteri consigliati |
+| `SECRET_KEY` | segreto Flask |
+| `CACHE_TYPE` | `SimpleCache` / `NullCache` in test; `RedisCache` in produzione se configurato |
+| `CACHE_REDIS_URL` / `REDIS_URL` | Redis cache/code dove supportato |
+| `VITE_API_URL` | backend base URL frontend, default `http://localhost:5000` |
+| `LLM_PROVIDER` | `openrouter`, `openai`, `anthropic`, `ollama` |
+| `AUDIT_TENANTLESS_EVENTS` | `skip` (default) o `reject` per audit eventi senza tenant |
 
----
-
-## 🐳 Comandi Utili Docker e Makefile
-
-### Gestione Servizi Docker
+## Comandi Docker e Makefile
 
 ```bash
-docker-compose up -d        # Avvia tutti i servizi
-docker-compose down      # Ferma tutti i servizi
-docker-compose restart   # Riavvia tutti i servizi
-docker-compose logs -f   # Visualizza i log
+docker-compose ps
+docker-compose logs -f backend
+docker-compose down
+docker-compose up -d
 ```
 
-### Makefile Shortcut
+Se `Makefile` è presente nel proprio ambiente: `make up`, `make down`, `make build`, `make logs`, `make restart`, `make ps`, `make init`, `make db-reset`. `make db-reset` è distruttivo: verifica sempre il target e il volume coinvolto.
 
-```bash
-make up         # Avvia (equivale a docker-compose up -d)
-make down       # Ferma
-make build      # Ricostruisce le immagini
-make logs       # Visualizza log
-make restart    # Riavvia
-make ps         # Status dei servizi
-make init       # Reinizializza il database
-make db-reset   # Reset completo del database
-```
+Container backend `docker-compose exec backend /bin/bash`; PostgreSQL `docker-compose exec db psql -U postgres -d erpseed`; Redis `docker-compose exec redis redis-cli`. La porta host Redis è `6380`, la porta interna `6379`.
 
-### Accesso ai Container
+## Risoluzione problemi
 
-```bash
-# Shell nel container backend
-docker-compose exec backend /bin/bash
+- **Container non parte:** `docker-compose logs backend`, poi `docker-compose down`, `docker-compose up -d --build`. `docker-compose down -v` cancella i volumi: non usarlo senza backup e conferma.
+- **Database non raggiungibile:** `docker-compose ps db`; localmente verifica `DATABASE_URL`.
+- **`ModuleNotFoundError`:** dalla radice usa `PYTHONPATH=.`; localmente attiva virtualenv.
+- **Permessi (Linux/macOS):** correggi proprietario delle cartelle, non usare `chown` indiscriminato.
+- **Database locked (SQLite):** ferma processi concorrenti o usa PostgreSQL.
+- **CORS/JWT:** verifica origine frontend, token, `JWT_SECRET_KEY`, `VITE_API_URL`.
 
-# Shell PostgreSQL
-docker-compose exec db psql -U postgres -d erpseed
-
-# CLI Redis
-docker-compose exec redis redis-cli
-```
-
----
-
-## 📡 Riferimento Struttura e API
-
-Per la struttura dettagliata del progetto vedi [ARCHITECTURE.md](ARCHITECTURE.md#struttura-del-progetto).
-
-### First Request (Test API)
-
-```bash
-# Login via API (usa le credenziali create con il bootstrap)
-curl -X POST http://localhost:5000/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email": "INDIRIZZO-EMAIL", "password": "PASSWORD-SICURA"}'
-```
-
----
-
-## 🔒 Sicurezza
-
-**Bootstrap del primo amministratore:**
-```bash
-docker-compose exec backend python -m backend.cli bootstrap
-```
-
----
-
-## 🐛 Risoluzione Problemi
-
-### Container non parte
-
-```bash
-# Verifica log di errore
-docker-compose logs backend
-
-# Ricostruisci le immagini senza cache
-docker-compose down -v --rmi local
-docker-compose up -d --build
-```
-
-### Database connection error
-
-```bash
-# Verifica che il container PostgreSQL sia attivo
-docker-compose ps db
-```
-
-### Permessi cartelle (Linux/Mac)
-
-```bash
-sudo chown -R $USER:$USER backend frontend
-```
-
----
-
-*Per la cronologia completa delle modifiche di questo documento, consulta la cronologia Git del repository.*
-
----
-
-> Ultimo aggiornamento: 10 Settembre 2026 | [Torna all'Indice](INDEX.md)
+Riferimenti: [ARCHITECTURE](ARCHITECTURE.md#struttura-repository), [API](API.md).

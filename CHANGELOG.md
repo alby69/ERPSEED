@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Column customization code examples (`useColumnManagerWithDrawer` and `ColumnSettingsButton`) in `docs/FRONTEND_GUIDE.md`.
 
 ### Changed
+- **Documentazione ottimizzata:** `README` root snellito e corretto; `docs/INDEX.md` come entry point con percorsi e accessi; `ARCHITECTURE`, `GETTING_STARTED`, `DEVELOPER_GUIDE`, `FRONTEND_GUIDE`, `USER_MANUAL`, `AGENTMESH`, `IMPLEMENTATION_PLAN`, `SCAFFOLD_ENGINE_PROPOSAL`, `ROADMAP`, `TECHNICAL_SPEC_ENTERPRISE` condensati e allineati; rimosse referenze obsolete `backend/models`, `backend/plugins`, Redis event bus, `flask db`, versioni sbagliate; contratti eventi + ADR + archivio + audit collegati; `git diff --check`, link interni, test e boundary verificati.
 - Fase 7.3 completata; verifica finale suite `backend/tests` + `backend/shared/events`: **254 passed**, boundary **0**, `openapi.json` ripristinato. Eventi runtime scritti sul bus emessi solo da producer/trigger, relay outbox; scaffold CQRS aggiornato.
 - Fase 7.3 (nono blocco, policy audit tenant): eventi senza `tenant_id` non creano righe con tenant inventato; `AUDIT_TENANTLESS_EVENTS=skip` (default, warning + skip) o `reject` (fallimento senza marker `processed_event`); `audit_logs.tenant_id` resta non-null/FK. Test aggiuntivi.
 - Fase 7.3 (ottavo blocco, contratti eventi): `contracts/events/<event_type>@1.json`, schema payload + envelope SPEC-05, eventi versionati; breaking change `@2`; test `test_event_contracts`.

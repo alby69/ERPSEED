@@ -75,8 +75,8 @@ erpseed/
 ├── backend/                   # Core Flask (CQRS + Multi-tenant)
 │   ├── modules/               # Moduli ERP (Sales, Magazzino, Invoicing, etc.)
 │   │   └── ai/                # Agent Gateway (Bridge verso AgentMesh)
-│   ├── plugins/               # Plugin ERP (Accounting, HR, etc.)
-│   └── core/                  # Sistema base, capabilities e middleware
+│   ├── app/                   # Composition, registro moduli e lifecycle opzionale
+│   └── core/                  # Infrastruttura, capabilities e middleware
 └── frontend/                  # React UI (Visual Builder + Dashboards)
 ```
 

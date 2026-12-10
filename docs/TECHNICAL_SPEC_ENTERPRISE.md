@@ -3,18 +3,28 @@
 | Campo | Valore |
 | --- | --- |
 | **Documento** | `docs/TECHNICAL_SPEC_ENTERPRISE.md` |
-| **Stato** | Proposta (RFC) — integrata nella roadmap attiva |
-| **Data** | 9 Dicembre 2026 |
+| **Stato** | Specifica attiva; Fasi 7.0–7.3 completate, restante roadmap 7.4+ verificata in [ROADMAP](ROADMAP.md) |
+| **Data baseline** | 9 Dicembre 2026 |
+| **Ultima verifica Fase 7.3** | 10 Dicembre 2026 — **254 passed**, boundary **0**, `openapi.json` ripristinato |
 | **Principi guida** | KISS · Filosofia Unix · DRY · Disaccoppiamento |
 | **Obiettivo** | Portare ERPSeed a riferimento open-source per piattaforme ERP enterprise |
 
 ---
 
-## 0. Ambito e limiti dell'analisi
+## Stato corrente (sintesi; la roadmap è autoritativa)
 
-**Fonti effettivamente lette:** `README.md` e `docs/ROADMAP.md` del branch `main` (198 commit).
+- **Fase 7.0:** audit baseline, controlli confini, documentazione, no credenziali admin, PostgreSQL CI; punti residui in roadmap (es. GitHub metadata).
+- **Fase 7.1:** `backend/kernel`, `backend/app`, `ModuleRegistry`, manifest, CLI moduli, composition root; Fase 7.2 ha rimosso modelli/plugin legacy.
+- **Fase 7.2:** modelli proprietari per modulo, `backend/models*` / `backend/plugins` rimossi, `backend.plugins` / `backend.models` vietati; `inventory` unico; consolidamento `Module`/`Modulo`, layout e manifest resta in lavorazione.
+- **Fase 7.3:** porte `Protocol`, outbox transazionale, eventi Sales/Products/Purchases/Tax, `outbox_event`, `processed_event`, consumer unici + idempotenza, relay schedulato, contratti eventi versionati, policy tenant, scaffold CQRS. [ADR 0004](adr/0004-domain-events-single-bus.md).
+- **Non ancora completate:** Fase 7.4 fonte schema unica; Fase 7.5 frontend senza logica di dominio; Fase 7.6 igiene codice; Fasi 8-12. In particolare **no claim** RLS, `Money` ovunque, ledger immutabile, `contracts/events` per migrazione automatica client, relay exactly-once: consegna outbox at-least-once + consumer idempotenti.
+- Contratto eventi corrente non richiede nuovi eventi temporanei di test; i contratti `@1` pubblici vivono in `contracts/events/`, breaking change `@2`.
 
-**Fonti NON lette** (accesso non disponibile al momento dell'analisi): sorgenti `backend/` e `frontend/`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/SCAFFOLD_ENGINE_PROPOSAL.md`, `ci.yml`, `docker-compose.yml`.
+---
+
+## 0. Ambito e limiti dell'analisi originale
+
+**Fonti effettivamente lette:** `README.md` e `docs/ROADMAP.md` del branch `main` (198 commit) alla redazione originale. Sorgenti `backend/`, `frontend/`, `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/SCAFFOLD_ENGINE_PROPOSAL.md`, CI e Docker Compose sono stati verificati nell'audit Fase 7 e nell'ottimizzazione documentale del 10 Dicembre 2026.
 
 Ogni evidenza è quindi classificata:
 
@@ -40,7 +50,9 @@ ERPSeed ha già un'ossatura ambiziosa: CQRS per modulo, multi-tenancy, builder l
 
 ---
 
-## 2. Stato attuale (osservato)
+## 2. Stato iniziale Fase 7.0 (baseline originale)
+
+La tabella che segue riflette l'evidenza raccolta all'apertura Fase 7.0, **non** il checklist corrente. Per lo stato verificato vedi sintesi sopra e [ROADMAP](ROADMAP.md).
 
 | Area | Evidenza | Fonte |
 | --- | --- | --- |
@@ -65,21 +77,21 @@ Severità: 🔴 alta · 🟡 media · 🟢 bassa. Confidenza: [OSS] / [IPO].
 
 | ID | Severità | Rilievo | Conf. | Violazione |
 | --- | --- | --- | --- | --- |
-| **F-01** | 🔴 | Doppia collocazione dei modelli: `backend/models/` (es. `sales.py`, `purchase.py`) e `backend/modules/*` con dataclass di dominio. Rischio di due "verità" per la stessa entità. | [OSS] struttura / [IPO] duplicazione | DRY |
-| **F-02** | 🔴 | Tre meccanismi di estensione sovrapposti: `modules/`, `plugins/` (Accounting, HR, Inventory) e `core/models/Module`+`Modulo` (nomi IT/EN). `inventory` compare sia come modulo sia come plugin. | [OSS] struttura | KISS, DRY |
+| **F-01** [Chiuso Fase 7.2] | 🔴 | Baseline storica; `backend/models/`, `backend/models.py`, `backend/plugins/` rimossi Fase 7.2; modelli nel modulo proprietario. Rischio mitigato; verifica `backend.models` / `backend.plugins`. | [OSS] struttura / [IPO] duplicazione | DRY |
+| **F-02** [Parziale Fase 7.2] | 🔴 | `backend.models`, `backend.plugins`, `backend/models/`, `backend/models.py`, `backend/plugins/` rimossi/vietati; `backend.plugin_system` non usato; estensione = **module**; `backend.app.plugin_registry` + `plugin.py` opzionale. `inventory` è un modulo unico; consolidamento `Module`/`Modulo`, `ModuleDefinition`, `TenantModule`, `Modulo` resta aperto. | [OSS] struttura | KISS, DRY |
 | **F-03** | 🔴 | Tre generatori: `dynamic_api`, `builder`, scaffold YAML. Senza un'unica fonte di metadati si moltiplicano schemi, validazioni e UI. | [OSS] struttura / [IPO] sovrapposizione | DRY, Unix |
 | **F-04** | 🔴 | Isolamento tenant dichiarato a livello di middleware; il tenant può arrivare da header o sottodominio. Se non vincolato al claim JWT e non imposto dal DB, è superficie di data leak. | [OSS] README / [IPO] debolezza | Sicurezza |
-| **F-05** | 🔴 | Credenziali amministrative predefinite nel README e nei seed. | [OSS] | Sicurezza |
-| **F-06** | 🟡 | Accoppiamento probabile tra moduli di dominio (es. `sales` ↔ `inventory` ↔ `invoicing` ↔ `vat` ↔ `maturities`) tramite import diretti o accesso ai modelli altrui. | [IPO] | Disaccoppiamento |
+| **F-05** [Chiuso Fase 7.0] | 🔴 | Credenziali amministrative predefinite nel README e nei seed. | [OSS] | Sicurezza |
+| **F-06** [Mitigato Fase 7.3] | 🟡 | Accoppiamento probabile tra moduli di dominio (es. `sales` ↔ `inventory` ↔ `invoicing` ↔ `vat` ↔ `maturities`) tramite import diretti o accesso ai modelli altrui. | [IPO] | Disaccoppiamento |
 | **F-07** | 🟡 | Localizzazione italiana (`fattura_elettronica`, `vat`, `riba`, `maturities`, Intrastat) allo stesso livello dei moduli generici: il core non è neutro rispetto al paese. | [OSS] struttura | Disaccoppiamento |
 | **F-08** | 🟡 | Mix lessicale IT/EN nei nomi di dominio (`Soggetto`, `Ruolo`, `Modulo`, `Comune`, `Via` accanto a `Module`, `Tenant`). Manca un *ubiquitous language*. | [OSS] | KISS |
 | **F-09** | 🟡 | Possibile uso di tipi non esatti per importi (da verificare: `float` vs `Decimal`/`Numeric`). | [IPO] | Correttezza |
-| **F-10** | 🟡 | `Webhook System` e `Workflow Automation` (7 event types) rischiano di essere un bus eventi parallelo anziché consumatori di un unico bus di eventi di dominio. | [IPO] | DRY |
+| **F-10** [Chiuso Fase 7.3] | 🟡 | `Webhook System` e `Workflow Automation` (7 event types) rischiano di essere un bus eventi parallelo anziché consumatori di un unico bus di eventi di dominio. | [IPO] | DRY |
 | **F-11** | 🟡 | SQLite in sviluppo vs PostgreSQL in produzione: differenze su tipi, lock, JSON, RLS e migrazioni nascondono bug. | [OSS] | Parità ambienti |
 | **F-12** | 🟡 | Logica di business nel frontend (`cashrec`) non riusabile né testabile lato server. | [OSS] | Unix, DRY |
-| **F-13** | 🟡 | 166+ test per ≈25 moduli e 24 "blocchi ERP": copertura probabilmente non uniforme; nessun test di architettura/contratto dichiarato. | [OSS] / [IPO] | Qualità |
+| **F-13** [Parziale] | 🟡 | suite test per ~25 moduli e 24 "blocchi ERP": copertura probabilmente non uniforme; test di architettura/contratto introdotti; coverage resta non uniforme. | [OSS] / [IPO] | Qualità |
 | **F-14** | 🟢 | `eventlet` per SocketIO: runtime in manutenzione; valutare alternative supportate (gevent o ASGI). | [OSS] stack | Manutenibilità |
-| **F-15** | 🟢 | Igiene documentale: ROADMAP "100% completata", date incoerenti (Q4 2026 e Fase 6/Q1 2027 marcate completate al 10/09/2026), `DOC_LOG.md` + `CHANGELOG.md` + archivio fasi. | [OSS] | Fiducia |
+| **F-15** [Mitigato] | 🟢 | Igiene documentale: roadmap reali, date coerenti, `DOC_LOG.md` assorbito in `CHANGELOG.md`, `INDEX.md`, archivio, condensazione documenti. | [OSS] | Fiducia |
 | **F-16** | 🟢 | Assenza di segnali di progetto maturo: nessuna release, nessuna descrizione/topic, nessun `SECURITY.md`/`CONTRIBUTING.md` visibili. | [OSS] | Adozione |
 
 ---

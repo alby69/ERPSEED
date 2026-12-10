@@ -1,87 +1,83 @@
 # Frontend Developer Guide
 
-## Tech Stack
-- **Framework**: React 18/19
-- **Build Tool**: Vite + PWA (`vite-plugin-pwa`)
-- **UI Components**: Ant Design (`antd`)
-- **Design Tokens & Themes**: `frontend/src/theme/tokens.js` + Ant Design `ConfigProvider`
-- **Charting Standard**: `@ant-design/charts` (Primary standard for data visualizations)
-- **State Management**: TanStack Query (`@tanstack/react-query`) + React Hooks + Context API + Zustand
-- **Forms & Validation**: React Hook Form + Zod (`zod`, `@hookform/resolvers/zod`)
-- **API Communication**: Custom `apiFetch` utility integrated with TanStack Query and JWT token management
+## Stack
 
-## Getting Started
-1. `cd frontend`
-2. `npm install`
-3. `npm run dev`
+- **Framework:** React 19 + Vite
+- **UI:** Ant Design (`antd`); optional Bootstrap legacy, prefer Ant Design `Flex`, `Space`, `Row`, `Col` for new code
+- **Charting:** `@ant-design/charts` (standard); adapters e chart libraries esistenti non vanno aggiunte senza necessità
+- **State:** React Context + hooks + Zustand + TanStack Query
+- **Forms:** React Hook Form + Zod + `@hookform/resolvers`; validazione server obbligatoria
+- **API:** `apiFetch`, TanStack Query, JWT
+- **i18n:** `react-i18next`, `it/translation.json`, `en/translation.json`
 
-## Environment Variables
-- `VITE_API_URL`: Base URL for backend API requests (default: `http://localhost:5000`). Configurable in `.env` or `.env.local`.
+## Avvio
 
-## Project Structure
-
+```bash
+cd frontend
+npm install
+npm run dev
 ```
+
+`VITE_API_URL` base backend, default `http://localhost:5000`. Sono usate anche `VITE_API_BASE_URL` / `VITE_BACKEND_URL` in punti specifici; per nuovo codice preferire `VITE_API_URL`. Non inserire segreti con prefisso `VITE_`, vengono esposti al client.
+
+Scripts: `npm run dev`, `npm run build`, `npm run lint`, `npm run test:run`, `npm run test:e2e`, `npm run preview`. E2E Playwright va dalla radice `frontend`, non da `frontend/src`.
+
+## Struttura
+
+```text
 frontend/src/
-├── assets/                  # Immagini ed asset statici
-├── components/              # COMPONENTI UI RIUTILIZZABILI
-│   ├── archetypes/          #   Archetipi UI (FormArchetype, TableArchetype, GridArchetype, etc.)
-│   ├── charts/              #   Componenti di charting (@ant-design/charts e adapter)
-│   ├── core/                #   CommandPalette.jsx, ComponentRenderer, ArchetypeRegistry
-│   ├── ui/                  #   KanbanView.jsx, PivotTable.jsx, ContextualDrawer.jsx, KnowledgeDrawer.jsx, InlineEditableTable.jsx
-│   ├── workflow/            #   Nodi e proprietà per il Visual Workflow Builder
-│   └── (root components)    #   GenericCrudPage, DataTable, ColumnSettingsButton, Sidebar, AppHeader, HelpDrawer, etc.
-│
-├── context/                 # Context Providers (AuthContext, ThemeContext, NotificationContext)
-├── hooks/                   # Custom Hooks (useCommandPalette, useColumnManager, useResponsive, useCrudData)
-├── lib/                     # Librerie e moduli frontend
-│   └── cashrec/             #   Motore CashRec 100% client-side (engine, worker, parser, reporter)
-├── locales/                 # Traduzioni i18n (it/translation.json, en/translation.json)
-├── pages/                   # PAGINE APPLICATIVE (50+ pagine ERP, Dashboard, VisualBuilder, CashRecTool, etc.)
-├── stores/                  # State management Zustand (workflowBuilderStore)
-├── theme/                   # Token di design centralizzati (tokens.js)
-├── utils/                   # Utility modulari (binding, dateUtils, exportUtils, sortable)
-├── __tests__/               # Test unitari frontend (Vitest + React Testing Library)
-├── App.jsx / ProjectLayout.jsx # Inizio applicazione e layout responsive principale
-└── utils.js                 # Utility centralizzate (`apiFetch`, formattatori)
+├── assets/
+├── components/
+│   ├── archetypes/      # FormArchetype, TableArchetype, GridArchetype
+│   ├── charts/          # adapter charting
+│   ├── core/            # CommandPalette, ComponentRenderer, ArchetypeRegistry, InlineEditableTable...
+│   ├── ui/              # KanbanView, PivotTable, ContextualDrawer, KnowledgeDrawer...
+│   ├── workflow/
+│   └── ...              # GenericCrudPage, DataTable, Sidebar, AppHeader
+├── context/
+├── hooks/               # useCommandPalette, useColumnManager, useResponsive, useCrudData
+├── lib/cashrec/         # CashRec client-side esistente
+├── locales/
+├── pages/               # 50+ pagine ERP, VisualBuilder, CashRec...
+├── stores/
+├── theme/tokens.js
+├── App.jsx
+├── ProjectLayout.jsx
+└── utils.js             # apiFetch + formattatori
 ```
 
----
+Design tokens `frontend/src/theme/tokens.js` + `ConfigProvider`. **Non** duplicare palette/spacing/radius ad hoc in nuovi componenti. Nuovi componenti React seguono pattern esistenti; props esplicite; accessibilità keyboard + ARIA + contrasti; label i18n. **Nessuna logica di dominio nel frontend** per rendering/totali quando backend offre calcolo; CashRec client-side è un caso storico, Fase 7.5 propone estrazione, non modello per nuovo lavoro.
 
-## UI/UX Components & Advanced Views
+## Componenti e UX
 
-### 1. Advanced Contextual Components
-- **`KanbanView.jsx`**: Visualizzazione a colonne trascinabili/raggruppate per stati (CRM, progetti, ordini).
-- **`PivotTable.jsx`**: Tabella pivot analitica per aggregazioni dinamiche su report e KPI.
-- **`ContextualDrawer.jsx`**: Drawer laterale per ispezionare/modificare entità collegate senza abbandonare la vista attiva.
-- **`KnowledgeDrawer.jsx`**: Pannello di aiuto e documentazione operativa contestuale alla pagina (accessibile tramite il pulsante `?` in `AppHeader`).
+### Contestuali
+- `KanbanView`: colonne trascinabili/raggruppate per stati
+- `PivotTable`: aggregazioni dinamiche
+- `ContextualDrawer`: inspezione/modifica entità collegate
+- `KnowledgeDrawer`: aiuto contestuale, `?` in `AppHeader`
+- `InlineEditableTable`: righe ordine/preventivo, sconti, imponibile, IVA, totale
+- `ProductLookupInput`: prodotto debounced, SKU, barcode, prezzi listino
 
-### 2. Field-Level RBAC & Dynamic Columns
-`GenericCrudPage.jsx` interroga automaticamente `/api/v1/users/permissions` al caricamento e nasconde o maschera campi e colonne ristrette (`hidden_fields`, es. `cost_price`, `margin`) in base al ruolo dell'utente corrente.
+**Decisione documentale:** `InlineEditableTable` è in `frontend/src/components/core`, non `components/ui`. **Calcolo totali** per Fase 7.5 va backend, non nuove formule in tabella.
 
-### 3. Command Palette (`Ctrl+K` / `Cmd+K`)
-Il componente `<CommandPalette />` (`frontend/src/components/core/CommandPalette.jsx`) esegue ricerche debounced verso `/api/v1/global/search?q=` consentendo la navigazione istantanea tra pagine e record.
+### Field-Level RBAC e colonne
+`GenericCrudPage` interroga `/api/v1/users/permissions`, `hidden_fields`, permessi ruolo; nasconde/maschera colonne e campi. **Nascondersi nel client non sostituisce** autorizzazione server. `ColumnSettingsButton` / `useColumnManager` per colonne; preferenze local storage; reset.
 
----
+### Command Palette
+`components/core/CommandPalette.jsx`, `useCommandPalette`; `Ctrl+K` / `Cmd+K`; ricerca `/api/v1/global/search?q=`, pagine e record, navigazione. Shortcut `Ctrl+S` / `Cmd+S`, `Esc`. Non registrare shortcut duplicati nelle pagine.
 
-## Charting Library Standard
-
-ERPSEED standardizes on **`@ant-design/charts`** as the primary charting library across all dashboards, reports, and analytics pages to ensure visual consistency and seamless integration with the Ant Design theme.
-
----
-
-## Responsive Viewport & Mobile Card View
-
-ERPSEED gestisce il responsive design tramite l'hook `useResponsive()` (`frontend/src/hooks/useResponsive.js`).
-
-- **Breakpoint Standard**: `lg` (992px) per la gestione della sidebar e del layout.
-- **Mobile Card View**: In `<GenericCrudPage />`, quando `isMobile` è `true`, le tabelle dati vengono renderizzate automaticamente come griglie di `<Card>` espandibili con Skeleton Loading durante le fasi di fetching.
-
----
+## Responsive
+`useResponsive()` breakpoint `lg` `992px`. `GenericCrudPage` rende `Card` espandibili + skeleton quando `isMobile`. Sidebar `ProjectLayout` breakpoint `lg`. Testare desktop + mobile + keyboard.
 
 ## Testing
-- **Unit & Component Tests**: `npm --prefix frontend run test:run` (Vitest + React Testing Library)
-- **E2E Tests**: `npm run test:e2e` (Playwright)
+- Unit/component Vitest + React Testing Library `npm run test:run`
+- Test file `__tests__`, accanto componenti o progetto per covention esistente
+- E2E Playwright `npm run test:e2e`
+- Full backend checks in [DEVELOPER_GUIDE](DEVELOPER_GUIDE.md#testing)
+- Regressioni i18n, permessi, empty/error/loading, responsive
+- Non testare solo rendering snapshot; testare comportamento richiesto
+- Verifica `git diff`, non includere cambi `backend/openapi.json` generati senza scope
 
 ---
 
-> Ultimo aggiornamento: 21 Ottobre 2026 | [Torna all'Indice](INDEX.md)
+> [Indice](INDEX.md) · [API](API.md) · [Changelog](../CHANGELOG.md)

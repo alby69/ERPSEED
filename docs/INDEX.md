@@ -1,77 +1,84 @@
 # Indice Documentazione ERPSEED
 
-> **Entry point unico** per tutta la documentazione del progetto ERPSEED.
+> **Entry point unico** per documentazione, architettura, sviluppo, uso, API, roadmap e contratti.
 >
-> **Policy Linguistica**: La documentazione tecnica e di architettura è in italiano (IT). Il manuale utente ([USER_MANUAL.md](USER_MANUAL.md)) è in inglese (EN) per supportare gli utenti aziendali internazionali, in linea con il supporto i18n (EN/IT) della piattaforma.
+> **Lingua:** documentazione tecnica e architettura in italiano; [USER_MANUAL](USER_MANUAL.md) in inglese per utenti internazionali. **Stato:** Fase 7.3 completata; Fase 7.4+ in [ROADMAP](ROADMAP.md); stato verificato in [CHANGELOG](../CHANGELOG.md).
 
----
+## Scegli il percorso
 
-## 📋 Panoramica e Architettura
+| Obiettivo | Percorso |
+|-----------|----------|
+| Usare ERPSeed | [Guida rapida](GETTING_STARTED.md) → [Manuale utente](USER_MANUAL.md) |
+| Sviluppare backend | [Guida sviluppatore](DEVELOPER_GUIDE.md) → [Architettura](ARCHITECTURE.md) → [API](API.md) |
+| Sviluppare frontend | [Frontend](FRONTEND_GUIDE.md) → [API](API.md) |
+| Creare un modulo | [Scaffold + CQRS](DEVELOPER_GUIDE.md#creare-un-nuovo-modulo-e-scaffolding) → [Layout](ARCHITECTURE.md#layout-moduli) |
+| Lavorare sugli eventi | [Eventi](ARCHITECTURE.md#comunicazione-tra-moduli) → [ADR 0004](adr/0004-domain-events-single-bus.md) → `../contracts/events/README.md` |
+| Integrare AI / AgentMesh | [AgentMesh](AGENTMESH.md) → [Capabilities](API.md#capabilities-agentmesh-apiv1aicapabilities) |
+| Integrare API esterne | [API Reference](API.md) → [Webhooks](API.md#webhooks-webhooks) → [Workflows](API.md#workflows-workflows) |
+| Capire roadmap e decisioni | [Roadmap](ROADMAP.md) → [Specifica enterprise](TECHNICAL_SPEC_ENTERPRISE.md) → [ADR](adr) |
 
-| Documento | Contenuto | Target |
-|-----------|-----------|--------|
-| [README.md](../README.md) | Presentazione progetto, features, stack, avvio | Tutti |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Architettura di sistema, pattern (CQRS, Multi-Tenant), struttura repository | Sviluppatori |
-| [ROADMAP.md](ROADMAP.md) | Roadmap enterprise 2026–2028: consolidamento, sicurezza e piattaforma | Team |
-| [TECHNICAL_SPEC_ENTERPRISE.md](TECHNICAL_SPEC_ENTERPRISE.md) | Specifica tecnica, finding e criteri di accettazione per la roadmap enterprise | Sviluppatori / Team |
-| [SCAFFOLD_ENGINE_PROPOSAL.md](SCAFFOLD_ENGINE_PROPOSAL.md) | Specifica architetturale e motore "Schema-as-Code" (Fase 6) | Sviluppatori / Team |
+## Panoramica e architettura
 
-## 🚀 Guide Operative
+- [README root](../README.md): progetto, quick start, feature, stack
+- [ARCHITECTURE.md](ARCHITECTURE.md): backend/frontend, confini, CQRS, eventi, sicurezza, event bus
+- [ROADMAP.md](ROADMAP.md): Fase 7+, stato attuale, prossimi blocchi, criteri
+- [TECHNICAL_SPEC_ENTERPRISE.md](TECHNICAL_SPEC_ENTERPRISE.md): specifiche `SPEC-xx`, finding `F-xx`, contratti, acceptance, baseline originale e stato corrente
+- [SCAFFOLD_ENGINE_PROPOSAL.md](SCAFFOLD_ENGINE_PROPOSAL.md): Fase 6 scaffolding, stato e riferimenti; **non** sostituisce la Fase 7.4 fonte schema unica
 
-| Documento | Contenuto | Target |
-|-----------|-----------|--------|
-| [GETTING_STARTED.md](GETTING_STARTED.md) | Guida all'avvio rapido: Docker, setup locale (backend/frontend) e risoluzione problemi | Tutti |
-| [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) | Guida per sviluppatori backend: workflow branch Git, creazione moduli, refactoring, testing, debug | Sviluppatori BE |
-| [FRONTEND_GUIDE.md](FRONTEND_GUIDE.md) | Guida per sviluppatori frontend: React, Vite, Ant Design, Command Palette, componenti e state management | Sviluppatori FE |
-| [USER_MANUAL.md](USER_MANUAL.md) | Manuale utente: concetti chiave, uso delle applicazioni, builder visivo e tutorial | Utenti finali |
+## Guide operative
 
-## 📡 Riferimento API e Integrazione Agentica
+- [GETTING_STARTED.md](GETTING_STARTED.md): Docker, locale, `.env`, database, test, troubleshooting
+- [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md): Git, convenzioni, moduli, CQRS, testing, migration, pattern
+- [FRONTEND_GUIDE.md](FRONTEND_GUIDE.md): React, componenti, form, RBAC, responsive, testing
+- [USER_MANUAL.md](USER_MANUAL.md): concetti, builder, wizard, AI, moduli ERP, utility
 
-| Documento | Contenuto | Target |
-|-----------|-----------|--------|
-| [API.md](API.md) | Riferimento completo degli endpoint REST, autenticazione JWT, paginazione, versionamento e Capabilities AgentMesh | Sviluppatori / Integratori |
-| [AGENTMESH.md](AGENTMESH.md) | Architettura ERP distribuito agentico, integrazione AgentMesh e manifesto `/capabilities` | Sviluppatori AI / System Architects |
+## API e integrazione
 
-## 📝 Changelog e Tracciamento Modifiche
+- [API.md](API.md): auth, users, projects, dynamic API, builder, sales, webhook, workflow, AI, ERP, errori, pagination, versioning
+- [AGENTMESH.md](AGENTMESH.md): capability, command/query, Mesh, governance, stato
+- `../backend/openapi.json`: OpenAPI generato; Swagger `http://localhost:5000/swagger-ui`
 
-| Documento | Contenuto | Target |
-|-----------|-----------|--------|
-| [CHANGELOG.md](../CHANGELOG.md) | Changelog di prodotto e delle release dell'applicazione | Tutti |
+## Contratti eventi versionati
 
-## 📐 Piani di Implementazione & Archivio
+- [Contratti eventi](../contracts/events/README.md)
+- Schema per evento: `../contracts/events/<event_type>@1.json`
+- [Test di contratto](../backend/tests/test_event_contracts.py)
+- [ADR 0004](adr/0004-domain-events-single-bus.md): bus unico, envelope, outbox, `processed_event`, consumer, policy tenant
 
-| Documento | Contenuto | Target |
-|-----------|-----------|--------|
-| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Piano e stato di avanzamento dei 24 blocchi funzionali ERP | Team / Stakeholder |
-| [ARCHIVE/COMPLETED_PHASES.md](ARCHIVE/COMPLETED_PHASES.md) | Archivio storico delle fasi di sviluppo completate (Fasi 0-5) | Maintainers |
-| [ARCHIVE/ROADMAP_Q3-Q4_2026.md](ARCHIVE/ROADMAP_Q3-Q4_2026.md) | Roadmap precedente, con obiettivi Q3-Q4 2026 e Fase 6 dichiarati completati | Maintainers |
+## Changelog
 
----
+- [CHANGELOG root](../CHANGELOG.md): Keep a Changelog; **non** duplicare qui lo storico
+- `git log`: commit e dettaglio implementazione
 
-## Mappa delle Dipendenze tra Documenti
+## Architetture Decision Records (ADR)
 
+[docs/adr/](adr) contiene decisioni accettate. Attualmente:
+- [ADR 0004 — Eventi di dominio su un unico bus + outbox + consumer](adr/0004-domain-events-single-bus.md)
+
+Per aggiungere ADR: contesto, decisione, alternative, conseguenze, verifica; numero progressivo; aggiornare questo indice quando la navigazione cambia.
+
+## Audit e archivio (non documentazione corrente)
+
+- [audit/AUDIT_BASELINE.md](audit/AUDIT_BASELINE.md): baseline Fase 7.0, **storica**; metriche correnti in verifiche commit / ROADMAP
+- `audit/IMPORT_BOUNDARY_BASELINE.json`: baseline macchina per controllo confini (oggi `0` violazioni)
+- [ARCHIVE/COMPLETED_PHASES.md](ARCHIVE/COMPLETED_PHASES.md): Fasi 0-5
+- [ARCHIVE/ROADMAP_Q3-Q4_2026.md](ARCHIVE/ROADMAP_Q3-Q4_2026.md): roadmap Q3-Q4 2026 + Fase 6 dichiarata, da intendersi storica
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): **stato funzionale dei 24 blocchi ERP**, separato dalla roadmap enterprise; non seconda roadmap attiva
+
+## Mappa documenti
+
+```text
+README.md
+└── docs/INDEX.md
+    ├── Guida / Avvio      → GETTING_STARTED
+    ├── Architettura       → ARCHITECTURE · ADR · contracts/events
+    ├── Roadmap            → ROADMAP · TECHNICAL_SPEC_ENTERPRISE · IMPLEMENTATION_PLAN
+    ├── Sviluppo           → DEVELOPER_GUIDE · FRONTEND_GUIDE · SCAFFOLD_ENGINE_PROPOSAL
+    ├── Uso                → USER_MANUAL
+    ├── API / AI           → API · AGENTMESH
+    └── Archivio / Audit   → ARCHIVE · audit
 ```
-README.md (root)
-└── docs/INDEX.md (Entry Point Unico)
-    ├── Panoramica & Architettura
-    │   ├── ARCHITECTURE.md
-    │   ├── ROADMAP.md
-    │   │   └── TECHNICAL_SPEC_ENTERPRISE.md
-    │   └── SCAFFOLD_ENGINE_PROPOSAL.md
-    ├── Guide Operative
-    │   ├── GETTING_STARTED.md
-    │   ├── DEVELOPER_GUIDE.md
-    │   ├── FRONTEND_GUIDE.md
-    │   └── USER_MANUAL.md
-    ├── API & AgentMesh
-    │   ├── API.md
-    │   └── AGENTMESH.md
-    └── Piani Esecutivi & Archivio
-        ├── IMPLEMENTATION_PLAN.md
-        ├── ARCHIVE/COMPLETED_PHASES.md
-        └── ARCHIVE/ROADMAP_Q3-Q4_2026.md
-```
 
 ---
 
-> Ultimo aggiornamento: 9 Dicembre 2026 | [Torna all'Indice](INDEX.md)
+> Ultimo aggiornamento: 10 Dicembre 2026 · [README root](../README.md) · [Changelog](../CHANGELOG.md)

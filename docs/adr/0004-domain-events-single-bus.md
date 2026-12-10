@@ -1,6 +1,6 @@
 # ADR 0004 — Eventi di dominio su un unico bus
 
-- **Stato:** accettato (Fase 7.3, blocchi 1–2)
+- **Stato:** accettato; Fase 7.3 completata
 - **Contesto:** SPEC-05, finding F-06/F-10
 - **Data:** 2026-12-10
 

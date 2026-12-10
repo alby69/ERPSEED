@@ -27,15 +27,15 @@
 | P4 | **Contatto** | `Contatto` (email, tel, PEC, social) | `entities/` | ✅ |
 | P5 | **Indirizzo** | `Indirizzo` (via, civico, CAP, città, nazione) | `entities/` | ✅ |
 | P6 | **Comune/Regione/Provincia** | `Comune`, `Regione`, `Provincia` | `entities/` | ✅ |
-| P7 | **Categoria** | `ProductCategory` (albero padre-figlio) | `modules/product_categories/` | ✅ |
+| P7 | **Categoria** | `ProductCategory` (albero padre-figlio) | `modules/products/` | ✅ |
 | P8 | **Aliquota IVA** | `TaxRate` (codice, %, data inizio/fine) | `modules/tax/` | ✅ |
 | P9 | **Unità di Misura** | `UnitOfMeasure` (codice, descrizione, simbolo) | `modules/uom/` | ✅ |
-| P10 | **Conto Contabile** | `Account` (piano dei conti, tipo, codice) | `plugins/accounting/` | ✅ |
+| P10 | **Conto Contabile** | `Account` (piano dei conti, tipo, codice) | `backend/modules/accounting/` | ✅ |
 | P11 | **Magazzino/Deposito** | `InventoryLocation` (codice, nome, indirizzo) | `modules/inventory/` | ✅ |
 | P12 | **Listino Prezzo** | `PriceList` + `PriceListItem` | `modules/pricing/` | ✅ |
 | P13 | **Scadenza** | `Maturity` (data, importo, saldo, riferimento) | `modules/maturities/` | ✅ |
 | P14 | **Causale Magazzino** | `MovementReason` (codice, tipo: carico/scarico/trasf.) | `modules/inventory/` | ✅ |
-| P15 | **Unità Organizzativa** | `Department` (codice, nome, gerarchia) | `plugins/hr/` | ✅ |
+| P15 | **Unità Organizzativa** | `Department` (codice, nome, gerarchia) | `backend/modules/hr/` | ✅ |
 
 ---
 
@@ -119,4 +119,4 @@ Per i dettagli dello storico delle implementazioni da Fase 0 a Fase 5, fai rifer
 
 ---
 
-> Ultimo aggiornamento: 10 Settembre 2026 | [Torna all'Indice](INDEX.md)
+> Ultimo aggiornamento: 10 Dicembre 2026 | [Torna all'Indice](INDEX.md)

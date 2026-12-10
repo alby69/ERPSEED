@@ -12,7 +12,7 @@ ERPSeed is a modular, AI-first Low-Code platform designed to build complex busin
 ## Core Concepts
 
 ### Tenants
-A **Tenant** is a top-level organizational unit (e.g., a Company). All data, users, and projects are strictly isolated within a tenant using row-level security (`tenant_id`).
+A **Tenant** is a top-level organizational unit (e.g., a Company). Data, users and projects are scoped by `tenant_id`. Fase 8 evaluates PostgreSQL row-level security; do not treat middleware checks alone as proof of isolation.
 
 ### Projects
 A **Project** is a specific application workspace within a tenant (e.g., CRM, Inventory, HR). Each project has its own data models, views, workflows, and settings.
@@ -33,7 +33,7 @@ Fields represent model attributes. ERPSeed supports many types:
 ## Platform Tools & Low-Code Builder
 
 ### Dashboard & Analytics
-The main dashboard provides real-time KPIs, visual charts (Bar, Line, Pie via Ant Design & ECharts), and shortcuts to primary applications.
+The main dashboard provides real-time KPIs, visual charts (Bar, Line, Pie via `@ant-design/charts`), and shortcuts to primary applications.
 
 ### The Builder
 1. **Model Builder**: Create custom tables, fields, and visual relationships (Entity-Relationship diagram via XYFlow).
@@ -174,7 +174,7 @@ Click the **Colonne** button on any table header to customize column visibility,
 Specialized matching engine for reconciling external data sources (e.g., bank statements vs. invoices) using subset-sum algorithms, exporting formatted Excel reports.
 
 ### Webhooks & API Integration
-Configure automated outbound webhooks on key events (`order.created`, `user.created`, `record.created`) with signature verification and manual test deliveries.
+Configure automated outbound webhooks on key events (`sales_order.created`, `sales_order.confirmed`, `order.confirmed`, `record.created`, `user.created`, `product.created`) with signature verification and manual test deliveries. Check `contracts/events/` for available versioned event contracts.
 
 ---
 

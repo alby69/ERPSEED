@@ -1,81 +1,121 @@
-# Architettura ERPSEED Backend & Frontend
+# Architettura ERPSeed
+
+> [Documentazione](INDEX.md) · [Getting Started](GETTING_STARTED.md) · [Roadmap](ROADMAP.md)
 
 ## Panoramica
 
-ERPSEED è un sistema ERP modulare e ad alte prestazioni costruito con Flask (Backend) e React 19 + Vite + Ant Design (Frontend). Utilizza un'architettura multi-tenant con supporto per:
-- Creazione dinamica di modelli dati (No-Code Builder)
-- Modelli di dominio CQRS estesi (Sales, Purchases, Invoicing, Products, Projects)
-- EventBus disaccoppiato con supporto Redis Pub/Sub e messaggistica interna
-- Field-Level RBAC per il mascheramento granulare dei campi in base al ruolo utente
-- Global Command Palette (`Ctrl+K`) e Global Search (`/api/v1/global/search`)
-- Workflow automation & webhook event-driven
-- AI Assistant integrato e gateway distribuito agentico (AgentMesh)
+ERPSeed è un **monolite modulare** con backend Flask e frontend React. La Fase 7 è orientata a confini verificati, unica fonte per concetti, unico meccanismo per responsabilità, eventi di dominio e meno duplicazioni.
 
-## Stack Tecnologico
+Funzioni principali:
+- Multi-tenancy e RBAC / field-level permissions (RLS database tracciata in Fase 8)
+- CQRS per moduli; repository infrastrutturali proprietari; query sincrone e eventi per scritture
+- Builder low-code, scaffolding e Dynamic API; Fase 7.4 valuta la fonte schema unica
+- Bus eventi unico + outbox transazionale + consumer idempotenti
+- Workflow, webhook, audit, cache invalidation, AI / AgentMesh
+- Moduli ERP standard; plugin di modulo opzionale; marketplace senza secondo meccanismo di estensione
 
-| Layer | Componente | Tecnologia |
-|-------|------------|-----------|
-| **Backend** | Framework API | Flask 3.x + Flask-Smorest (OpenAPI 3.0) |
-| | ORM | SQLAlchemy + Flask-SQLAlchemy |
-| | Auth & Security | Flask-JWT-Extended (JWT) + Field-Level RBAC |
-| | Serializzazione | Marshmallow |
-| | Database | PostgreSQL 15 (dev: SQLite) |
-| | Eventi & Pub/Sub | Redis Pub/Sub / Core EventBus (`backend/core/event_bus.py`) |
-| | Cache & Realtime | Redis 7 + Flask-SocketIO (eventlet) |
-| | i18n | Flask-Babel |
-| **Frontend**| UI Framework | React 19 + Vite + PWA Support |
-| | Component Library | Ant Design (`antd`) |
-| | UX & Theme Tokens | Centralized Token Layer (`frontend/src/theme/tokens.js`) |
-| | Charts | `@ant-design/charts` (Standard primario) |
-| | Viste Avanzate | `KanbanView.jsx`, `PivotTable.jsx`, `ContextualDrawer.jsx`, `KnowledgeDrawer.jsx` |
-| | State & Hooks | React Context + Zustand + Custom Hooks (`useCommandPalette`, `useResponsive`, `useCrudData`) |
-| | i18n | `react-i18next` (EN/IT) |
+## Stack
 
-## Struttura del Progetto
+| Layer | Tecnologia |
+|-------|------------|
+| Backend | Flask 3 + Flask-Smorest + OpenAPI 3 · Python 3.12 |
+| ORM | SQLAlchemy + Flask-SQLAlchemy |
+| Serialization | Marshmallow |
+| Auth | Flask-JWT-Extended + RBAC / field masking |
+| Database | PostgreSQL 15 (SQLite sviluppo/test); Redis cache |
+| Realtime | Flask-SocketIO (migrazione runtime eventlet in Fase 8.9) |
+| Frontend | React 19 + Vite + Ant Design + `@ant-design/charts` |
+| State | React Context + hooks + Zustand + TanStack Query |
+| i18n | `react-i18next`, Flask-Babel, EN/IT |
 
-```
+## Struttura repository
+
+```text
 backend/
-├── __init__.py              # App factory (create_app)
-├── extensions.py            # Inizializzazione estensioni Flask
-├── schemas.py               # Schemi Marshmallow centrali
-├── container.py             # Iniezione dipendenze (Container)
-├── models/                  # MODELLI DATABASE (SQLAlchemy)
-│   ├── sales.py             # SalesOrder, SalesOrderLine (extended fields)
-│   ├── purchase.py          # PurchaseOrder, PurchaseOrderLine (extended fields)
-│   └── ...                  # Modelli anagrafici, finanziari, di produzione e sistema
-│
-├── core/                    # CORE SYSTEM (Auth, Tenant, Middleware, Services)
-│   ├── event_bus.py         # Core EventBus con Redis Pub/Sub integration
-│   ├── middleware/          # Permission & Field-Level RBAC Middleware
-│   ├── api/                 # Core System & Global Search APIs (/api/v1/global/search)
-│   └── services/            # Base, Permission, Tenant & Import/Export Services
-├── modules/                 # MODULI APPLICATIVI (CQRS & Domain Logic)
-│   ├── sales/              # Ordini Vendita & Preventivi (CQRS & Domain Dataclasses)
-│   ├── purchases/          # Ordini Acquisto (CQRS & Domain Dataclasses)
-│   └── ...                 # Moduli applicativi
+├── __init__.py          # app factory create_app
+├── extensions.py
+├── kernel/              # EventBus, DomainEvent, CommandBus, Money, Result, IDs, Clock
+├── app/                 # CompositionRoot, ModuleRegistry, plugin registry, manifest
+├── core/                # infrastruttura trasversale, middleware, schemi, modelli base
+├── modules/
+│   ├── sales/
+│   ├── purchases/
+│   ├── products/
+│   ├── inventory/
+│   ├── accounting/
+│   ├── outbox/
+│   ├── automation/
+│   ├── ai/
+│   └── ...
+└── seeds/
+
+contracts/events/        # JSON Schema per eventi pubblici versionati <type>@1
+docs/adr/                # decisioni architetturali
+frontend/src/
+├── pages/
+├── components/
+├── hooks/
+├── context/
+├── lib/
+└── locales/
 ```
 
-## Security & Field-Level RBAC
+### Layout moduli
 
-ERPSEED implementa il controllo accessi basato su ruoli (RBAC) con mascheramento dei campi a livello di attributo:
-- **`GET /api/v1/users/permissions`**: Restituisce il ruolo corrente dell'utente, l'elenco dei permessi attivi e la mappa dei campi nascosti (`hidden_fields`).
-- **Field Masking Middleware (`backend/core/middleware/permission.py`)**: Maschera automaticamente campi sensibili (es. `cost_price`, `margin`, `profit_margin`) per ruoli con privilegi limitati (`user`, `viewer`).
-- **`GenericCrudPage.jsx`**: Filtra dinamicamente colonne della tabella e campi dei form in base ai permessi utente.
+```text
+backend/modules/<nome>/
+├── __init__.py
+├── manifest.yaml          # per moduli conforme registro; legacy può non averlo
+├── service_api.py         # adapter comandi/query, quando presente
+├── application/
+│   ├── commands/
+│   ├── queries/
+│   ├── handlers.py
+│   └── ports.py           # Protocol per letture sincrone / servizi
+├── domain/
+│   ├── models.py
+│   └── events.py
+├── infrastructure/
+│   ├── models.py          # modelli SQLAlchemy di proprietà del modulo
+│   └── repository.py
+├── api/                   # route Flask-Smorest
+├── migrations/            # per moduli che lo prevedono
+└── plugin.py              # opzionale, lifecycle plugin di modulo
+```
 
-## Global Search API & Command Palette (`Ctrl+K` / `Cmd+K`)
+**Rimossi e vietati:** `backend/models/`, `backend/models.py`, `backend/plugins/`, bus eventi paralleli, plugin legacy `backend.plugins`. Lifecycle legacy usa `backend.app.plugin_registry`, non un secondo registro.
 
-- **`GET /api/v1/global/search?q=<term>`**: Esegue query full-text/case-insensitive cross-entity su Soggetti, Prodotti, Ordini e Fatture, restituendo risultati strutturati `{ type, id, label, url }`.
-- **Command Palette**: Esegue ricerche con debounce di 300ms e permette la navigazione contestuale ad alta velocità.
+## Comunicazione tra moduli
 
-## Event System & Event Bus Interno
+1. Letture sincrone: porte `typing.Protocol`, implementazioni infrastructure iniettate dal composition root; niente import tra moduli di dominio o accesso ai modelli altrui.
+2. Scritture: eventi `DomainEvent`; evento + modifica di stato nella stessa transazione tramite `backend.modules.outbox`.
+3. `OutboxService.record(event, aggregate)` aggiunge `outbox_event` senza commit; il caller committe una sola volta.
+4. `OutboxService.publish_pending()` relay eventi `published_at IS NULL`; `flask outbox-relay` supporta schedulazione.
+5. Consumer `read_model`, `sales_inventory`, `sales_invoicing`, `webhook`, `workflow`, `audit`, `cache`, più consumer applicativi; `run_once` usa `processed_event(event_id, consumer)`.
+6. Envelope: `id`, `type`, `version`, `tenant_id`, `occurred_at`, `correlation_id`, `causation_id`, `actor`, `payload`.
+7. Contratti eventi: `contracts/events/<event_type>@1.json`; breaking change `@2`; test di contratto.
 
-L'architettura supporta eventi di dominio disaccoppiati gestiti da `backend/core/event_bus.py` e Redis Pub/Sub:
-- **`order.confirmed` / `sales_order.confirmed`**: La conferma di un ordine di vendita pubblica l'evento di dominio, ascoltato in modo disaccoppiato dal modulo Magazzino (`InventoryListener` per la prenotazione stock) e Fatturazione (`InvoicingListener` per la creazione bozza fattura).
+Decisione: [ADR 0004 — eventi su un unico bus + outbox](adr/0004-domain-events-single-bus.md).
+
+## Security & RBAC
+
+- `TenantMiddleware` risolve tenant da JWT, header `X-Tenant-ID`, sottodominio; Fase 8 impone coerenza claim e RLS.
+- `backend/core/middleware/permission.py` maschera `hidden_fields`, campi sensibili e privilegi ridotti.
+- `GET /api/v1/users/permissions` espone permessi e `hidden_fields`.
+- Frontend `GenericCrudPage` / `FRONTEND_GUIDE` filtra colonne e form, ma **non sostituisce** controlli server-side.
+- Audit consumer richiede `tenant_id`; eventi tenantless: `AUDIT_TENANTLESS_EVENTS=skip|reject`, no tenant inventato.
+
+## Global Search & Command Palette
+
+- `GET /api/v1/global/search?q=<term>`: ricerca cross-entity `{ type, id, label, url }`
+- `GET /api/v1/users/permissions`
+- Frontend `frontend/src/components/core/CommandPalette.jsx`, `useCommandPalette`
+- Palette `Ctrl+K` / `Cmd+K`; ricerca debounce 300 ms; `Ctrl+S`, `Esc`; mobile card `<992px`
+
+## Eventi Sales
+
+Conferma `sales_order` emette `sales_order.confirmed` + `order.confirmed`. Consumer `InventoryListener`, `InvoicingListener` sono collegati; il loro stato applicativo dipende da ciò che registrano nei rispettivi moduli. Altri eventi sales/products/purchases/tax e contratti `@1` sono in `contracts/events/`.
 
 ---
 
-*Per la cronologia completa delle modifiche di questo documento, consulta la cronologia Git del repository.*
-
----
-
-> Ultimo aggiornamento: 21 Ottobre 2026 | [Torna all'Indice](INDEX.md)
+*Cronologia: Git e [CHANGELOG](../CHANGELOG.md); storico documentale in [ARCHIVE](ARCHIVE).*
