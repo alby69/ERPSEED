@@ -443,7 +443,7 @@ def scaffold_from_yaml(yaml_path: str, output_dir: str = None) -> dict:
     Generates backend and frontend scaffold files from a YAML template file.
     """
     from backend.core.scaffold.parser import TemplateParser
-    from backend.core.scaffold.generator import CodeGenerator
+    from backend.schema import CodeGenerator
 
     parser = TemplateParser()
     generator = CodeGenerator()

@@ -6,7 +6,7 @@ from typing import List, Dict, Any, Optional
 from backend.modules.builder.infrastructure.models import SysModel, SysField
 
 
-from backend.core.scaffold.generator import CodeGenerator as CoreCodeGenerator
+from backend.schema.code_generator import CodeGenerator as CoreCodeGenerator
 
 
 class CodeGenerator:

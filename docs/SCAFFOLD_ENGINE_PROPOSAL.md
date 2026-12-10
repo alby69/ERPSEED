@@ -62,9 +62,9 @@ I nomi `entities.Subject`, `sales.SalesOrderLine`, `sales` non sono necessariame
 
 ## Relazioni con Fase 7.4
 
-Fase 7.4 richiede di unificare `scaffold`, `builder`, `dynamic_api`, `schema`, `erpseed schema apply`, migration, JSON Schema, API, client TS, UI, campi custom per tenant. Questa pagina **non** dichiara che `erpseed schema apply`, `backend/schema`, nuovo `@2`, migrazioni automatiche o client TS siano già implementati.
+**Fase 7.4 completata.** `backend.schema`, `erpseed schema apply`, `apply_schema`, `CodeGenerator` canonico, scaffold + Builder + Dynamic API adapters, runtime/build-time, migration + JSON Schema + TS + UI, custom per-tenant. Non c'è un secondo compilatore. Scaffold Fase 6 resta compatibilità. [ADR 0003](adr/0003-schema-fonte-unica.md).
 
-La verità attuale per modulo scaffold è [DEVELOPER_GUIDE](DEVELOPER_GUIDE.md#creare-un-nuovo-modulo-e-scaffolding). La verità roadmap è [ROADMAP](ROADMAP.md#fase-7-fondamenta-di-disaccoppiamento-q1-q2-2027).
+Questa pagina conserva la storia Fase 6, non il piano esecutivo corrente. Verità scaffold: [DEVELOPER_GUIDE](DEVELOPER_GUIDE.md#creare-un-nuovo-modulo-e-scaffolding); roadmap Fase 7.4: [ROADMAP](ROADMAP.md#fase-7-fondamenta-di-disaccoppiamento-q1-q2-2027).
 
 ## Contratti verificati Fase 6 / 7.3
 

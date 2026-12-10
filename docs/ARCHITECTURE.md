@@ -9,7 +9,7 @@ ERPSeed è un **monolite modulare** con backend Flask e frontend React. La Fase 
 Funzioni principali:
 - Multi-tenancy e RBAC / field-level permissions (RLS database tracciata in Fase 8)
 - CQRS per moduli; repository infrastrutturali proprietari; query sincrone e eventi per scritture
-- Builder low-code, scaffolding e Dynamic API; Fase 7.4 valuta la fonte schema unica
+- Builder low-code, scaffolding e Dynamic API; `backend.schema` + `erpseed schema apply`, Fase 7.4, shared renderer, custom per-tenant
 - Bus eventi unico + outbox transazionale + consumer idempotenti
 - Workflow, webhook, audit, cache invalidation, AI / AgentMesh
 - Moduli ERP standard; plugin di modulo opzionale; marketplace senza secondo meccanismo di estensione

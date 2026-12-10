@@ -6,8 +6,9 @@ from backend.modules.builder.infrastructure.models import SysModel, SysField
 from backend.core.models.audit import AuditLog
 from backend.extensions import db
 from flask_smorest import abort
-from backend.core.utils.utils import log_audit, generate_schema_diff_sql, generate_create_table_sql, get_table_object, serialize_value
+from backend.core.utils.utils import log_audit, generate_create_table_sql, get_table_object, serialize_value
 from backend.core.events.triggers import on_model_created, on_model_updated, on_model_deleted
+from backend.schema import generate_schema_diff_sql
 
 class BuilderCommandHandler:
     def handle_create_model(self, cmd):

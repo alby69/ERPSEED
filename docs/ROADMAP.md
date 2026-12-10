@@ -105,9 +105,11 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - **Decisione:** [ADR 0004](adr/0004-domain-events-single-bus.md); verifica **254 passed**, boundary **0**, `openapi.json` ripristinato. I conteggi storici per blocco sono in `CHANGELOG`; non duplicati qui.
 
 **7.4 Fonte unica dello schema** (SPEC-04)
-- Unificare `scaffold`, `builder` e `dynamic_api` in `backend/schema/`: un compilatore puro `schema → artefatti`, due modalità (build-time / runtime).
-- `erpseed schema apply`: modello, API, migrazione, JSON Schema, client TS e UI da un solo file.
-- Campi custom per-tenant su colonne JSONB indicizzate o tabelle di estensione tipizzate.
+- [x] Unificare `scaffold`, `builder` e `dynamic_api` in `backend/schema/`: compilatore puro `schema → artefatti`, modalità **build-time / runtime**; `CodeGenerator` canonico, `backend.core.scaffold.generator` shim, `Builder.CodeGenerator` adapter, `generate_schema_diff_sql` re-export/collegamento Dynamic API.
+- [x] `erpseed schema apply` + `python -m backend.cli schema apply` + `python erpseed schema apply`; `apply_schema`; output modello, migration, JSON Schema, client TypeScript, UI, backend/frontend scaffolding, runtime registration. CLI root `erpseed`, `erpseed.cmd`.
+- [x] Campi custom per-tenant: `custom_per_tenant`, JSONB `custom_fields`, GIN `jsonb_path_ops`, `tenant_id`, documentazione per typed extension tables.
+- [x] Contratti + test `backend/tests/test_schema_compiler.py`. Verifica **263 passed**, boundary **0**. ADR [0003](adr/0003-schema-fonte-unica.md).
+- Compatibilità `scaffold_from_yaml`, `scaffold_module`, `POST /api/v1/builder/scaffold`, `BuilderService`, Dynamic API restano adapter; nessun secondo compilatore.
 
 **7.5 Frontend senza logica di dominio** (SPEC-10)
 - Client TypeScript generato da OpenAPI; totali documento calcolati dal backend (endpoint di anteprima).

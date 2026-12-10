@@ -12,7 +12,11 @@ from backend.app import ModuleRegistry
 from pathlib import Path
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "modules":
+    if len(sys.argv) > 1 and sys.argv[1] == "schema":
+        from backend.schema.cli import main as schema_main
+
+        schema_main(sys.argv[2:])
+    elif len(sys.argv) > 1 and sys.argv[1] == "modules":
         default_state_path = (
             Path(__file__).resolve().parents[1] / "instance" / "modules.yaml"
         )

@@ -53,6 +53,7 @@
 ## Architetture Decision Records (ADR)
 
 [docs/adr/](adr) contiene decisioni accettate. Attualmente:
+- [ADR 0003 — Fonte unica dello schema](adr/0003-schema-fonte-unica.md)
 - [ADR 0004 — Eventi di dominio su un unico bus + outbox + consumer](adr/0004-domain-events-single-bus.md)
 
 Per aggiungere ADR: contesto, decisione, alternative, conseguenze, verifica; numero progressivo; aggiornare questo indice quando la navigazione cambia.
