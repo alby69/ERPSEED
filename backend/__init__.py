@@ -307,6 +307,10 @@ def create_app(db_url=None):
 
     register_core_consumers(event_bus)
 
+    from backend.modules.outbox.cli import register_outbox_cli
+
+    register_outbox_cli(app)
+
     container.register("event_bus", lambda: event_bus, singleton=True)
     container.register("db", lambda: db, singleton=True)
 
