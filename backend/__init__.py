@@ -25,7 +25,7 @@ from .core.services.query_filter import TenantQueryFilter, SoftDeleteFilter
 
 # Import new architectural components
 from backend.core.container import ServiceContainer
-from .shared.events.event_bus import EventBus
+from .shared.events.event_bus import get_event_bus
 from .app.plugin_registry import PluginRegistry, create_plugin_manager
 from .app import CompositionRoot
 
@@ -282,7 +282,7 @@ def create_app(db_url=None):
     container = ServiceContainer()
     app.container = container  # Attach to app for global access
 
-    event_bus = EventBus()
+    event_bus = get_event_bus()
     modules_dir = Path(__file__).resolve().parent / "modules"
     default_module_state = Path(app.instance_path) / "modules.yaml"
     module_state_path = Path(

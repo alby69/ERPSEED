@@ -52,6 +52,8 @@ def app():
     from backend.app.plugin_registry import PluginRegistry
     PluginRegistry._plugins = {}
     PluginRegistry._enabled_plugins = []
+    from backend.shared.events.event_bus import reset_event_bus
+    reset_event_bus()
     from backend.extensions import cache
     cache.clear()
     # Clear cache after each test to prevent interference

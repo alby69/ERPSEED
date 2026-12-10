@@ -29,7 +29,7 @@ from backend.modules.products.application.handlers import (
     UpdateStockHandler,
 )
 from backend.modules.products.infrastructure.repository import ProductRepository
-from backend.shared.events.event_bus import EventBus
+from backend.shared.events.event_bus import EventBus, get_event_bus
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +93,7 @@ class ProductService:
         """Lazy-load event bus."""
         if self._event_bus is None:
             try:
-                self._event_bus = EventBus()
+                self._event_bus = get_event_bus()
             except Exception as e:
                 logger.warning(f"Could not initialize EventBus: {e}")
         return self._event_bus

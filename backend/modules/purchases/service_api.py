@@ -11,7 +11,7 @@ from backend.modules.purchases.application.handlers import (CreatePurchaseOrderH
     DeletePurchaseOrderHandler, ConfirmPurchaseOrderHandler, ReceivePurchaseOrderHandler, CancelPurchaseOrderHandler,
     GetPurchaseOrderHandler, ListPurchaseOrdersHandler)
 from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
-from backend.shared.events.event_bus import EventBus
+from backend.shared.events.event_bus import EventBus, get_event_bus
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ class PurchaseService:
     @property
     def event_bus(self) -> Optional[EventBus]:
         if self._event_bus is None:
-            try: self._event_bus = EventBus()
+            try: self._event_bus = get_event_bus()
             except Exception as e: logger.warning(f"Could not initialize EventBus: {e}")
         return self._event_bus
 

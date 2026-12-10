@@ -91,6 +91,8 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - Webhook, Workflow, Audit e invalidazione cache diventano *consumer* dello stesso bus; rimozione dei bus paralleli.
 - Catalogo eventi versionati in `contracts/events/` + test di contratto.
 
+**Avanzamento 7.3 (primo blocco):** unificati i tre `EventBus` concorrenti (`kernel`, `shared.events`, `core`) su un'unica implementazione in `backend/kernel/event_bus.py`, con envelope `DomainEvent` versionato (`event_id`, `version`, `tenant_id`, `occurred_at`, `correlation_id`, `causation_id`, `actor`, `payload`). `backend.shared.events.event`/`event_bus` e `backend.core.event_bus` restano shim di compatibilità; il singleton è esposto da `get_event_bus()`. Corretto il wiring: `create_app`, `CompositionRoot` e i service API di `products`/`sales`/`purchases` non creano più bus locali, quindi gli eventi dei command handler raggiungono i listener registrati. Decisione registrata in `docs/adr/0004-domain-events-single-bus.md`. Restano per i blocchi successivi: tabella `outbox_event` + relay, consumer unificati (webhook/workflow/audit/cache), catalogo `contracts/events/` e test di contratto.
+
 **7.4 Fonte unica dello schema** (SPEC-04)
 - Unificare `scaffold`, `builder` e `dynamic_api` in `backend/schema/`: un compilatore puro `schema → artefatti`, due modalità (build-time / runtime).
 - `erpseed schema apply`: modello, API, migrazione, JSON Schema, client TS e UI da un solo file.

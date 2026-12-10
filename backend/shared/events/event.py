@@ -1,10 +1,5 @@
-from dataclasses import dataclass
-from typing import Any
+"""Compatibility re-export of the canonical :class:`backend.kernel.DomainEvent`."""
 
-@dataclass
-class DomainEvent:
-    """
-    Rappresenta un evento di dominio all'interno del sistema.
-    """
-    event_type: str
-    payload: Any
+from backend.kernel.event_bus import DomainEvent
+
+__all__ = ["DomainEvent"]
