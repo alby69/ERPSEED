@@ -14,11 +14,12 @@ so existing domain event subclasses that only provide ``event_type`` and
 ``payload`` keep working unchanged.
 """
 
-from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
 import logging
-from typing import Any, Callable, Dict, List, Optional
+from collections import defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
 
 from .ids import new_id
 
@@ -26,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass
@@ -37,13 +38,13 @@ class DomainEvent:
     payload: Any
     event_id: str = field(default_factory=new_id)
     version: int = 1
-    tenant_id: Optional[Any] = None
+    tenant_id: Any | None = None
     occurred_at: datetime = field(default_factory=_utcnow)
-    correlation_id: Optional[str] = None
-    causation_id: Optional[str] = None
-    actor: Optional[Dict[str, Any]] = None
+    correlation_id: str | None = None
+    causation_id: str | None = None
+    actor: dict[str, Any] | None = None
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         """Return the serializable envelope (used by webhooks and the outbox)."""
         return {
             "id": self.event_id,
@@ -58,6 +59,9 @@ class DomainEvent:
         }
 
 
+EventHandler = Callable[[DomainEvent], object]
+
+
 class EventBus:
     """Synchronous in-process event bus.
 
@@ -67,15 +71,15 @@ class EventBus:
     this bus is the in-process dispatcher that the outbox relay feeds.
     """
 
-    def __init__(self):
-        self._handlers: Dict[str, List[Callable]] = defaultdict(list)
+    def __init__(self) -> None:
+        self._handlers: dict[str, list[EventHandler]] = defaultdict(list)
 
-    def subscribe(self, event_type: str, handler: Callable) -> None:
+    def subscribe(self, event_type: str, handler: EventHandler) -> None:
         self._handlers[event_type].append(handler)
         handler_name = getattr(handler, "__name__", handler.__class__.__name__)
         logger.debug("Handler %s subscribed to event '%s'", handler_name, event_type)
 
-    def unsubscribe(self, event_type: str, handler: Callable) -> None:
+    def unsubscribe(self, event_type: str, handler: EventHandler) -> None:
         if handler in self._handlers.get(event_type, ()):
             self._handlers[event_type].remove(handler)
             handler_name = getattr(handler, "__name__", handler.__class__.__name__)
@@ -102,7 +106,7 @@ class EventBus:
                 logger.debug(
                     "Handler %s executed for event '%s'", handler_name, event_type
                 )
-            except Exception:  # noqa: BLE001 - handlers must not break the publisher
+            except Exception:
                 logger.exception(
                     "Error executing handler %s for event '%s'",
                     handler_name,

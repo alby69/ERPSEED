@@ -12,12 +12,12 @@ class Money:
         self.amount = value
         self.currency = currency.upper()
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, Money)
             and self.amount == other.amount
             and self.currency == other.currency
         )
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Money({self.amount!r}, {self.currency!r})"

@@ -10,7 +10,13 @@ from typing import Any
 from backend.schema.code_generator import CodeGenerator
 
 from .models import SchemaSpec
-from .render import render_json_schema, render_migration, render_runtime_registration, render_typescript, render_ui
+from .render import (
+    render_json_schema,
+    render_migration,
+    render_runtime_registration,
+    render_typescript,
+    render_ui,
+)
 
 SCHEMA_MODES = ("build-time", "runtime")
 

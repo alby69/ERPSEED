@@ -84,9 +84,7 @@ def json_schema_type(field: SchemaField) -> dict[str, Any]:
         schema["format"] = "date"
     elif field.type == "datetime":
         schema["format"] = "date-time"
-    elif field.type == "multiSelect":
-        schema["items"] = {"type": "string"}
-    elif field.type == "multi_select":
+    elif field.type == "multiSelect" or field.type == "multi_select":
         schema["items"] = {"type": "string"}
     if field.options:
         if schema["type"] == "array":
@@ -177,7 +175,7 @@ def render_migration(spec: SchemaSpec) -> str:
 
 def render_typescript(spec: SchemaSpec, client: bool = True) -> str:
     type_name = spec.entity
-    fields = [f"    id?: number;", f"    tenant_id?: number;"]
+    fields = ["    id?: number;", "    tenant_id?: number;"]
     for field in spec.fields:
         optional = "" if field.required else "?"
         fields.append(f"    {field.name}{optional}: {TS_TYPE_MAP.get(field.type, 'string')};")

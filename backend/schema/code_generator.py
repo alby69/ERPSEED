@@ -4,7 +4,8 @@ Renders Jinja2 backend and frontend code templates from scaffold commands.
 """
 import os
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from jinja2 import Environment, FileSystemLoader
 
 # Map DSL field types to SQLAlchemy column definitions
@@ -45,7 +46,7 @@ class CodeGenerator:
     Renders Jinja2 templates to materialize full-stack Python/React source files.
     """
 
-    def __init__(self, template_dir: Optional[str] = None):
+    def __init__(self, template_dir: str | None = None):
         if template_dir is None:
             base_dir = os.path.dirname(os.path.abspath(__file__))
             template_dir = os.path.join(
@@ -63,10 +64,10 @@ class CodeGenerator:
         self,
         module_name: str,
         entity_name: str,
-        fields: List[Dict[str, Any]],
-        relations: List[Dict[str, Any]],
-        metadata: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        fields: list[dict[str, Any]],
+        relations: list[dict[str, Any]],
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         table_name = camel_to_snake(entity_name)
         endpoint_slug = table_name.replace("_", "-")
 
@@ -127,10 +128,10 @@ class CodeGenerator:
         self,
         module_name: str,
         entity_name: str,
-        fields: List[Dict[str, Any]],
-        relations: List[Dict[str, Any]],
-        metadata: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, str]:
+        fields: list[dict[str, Any]],
+        relations: list[dict[str, Any]],
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, str]:
         """
         Generates backend code files dictionary (filename -> content).
         """
@@ -154,10 +155,10 @@ class CodeGenerator:
         self,
         module_name: str,
         entity_name: str,
-        fields: List[Dict[str, Any]],
-        relations: List[Dict[str, Any]],
-        metadata: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, str]:
+        fields: list[dict[str, Any]],
+        relations: list[dict[str, Any]],
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, str]:
         """
         Generates frontend React files dictionary (filename -> content).
         """

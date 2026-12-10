@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from typing import Generic, TypeVar
 
-
 T = TypeVar("T")
 
 
@@ -17,13 +16,13 @@ class Result(Generic[T]):
     error: Error | None = None
 
     @classmethod
-    def ok(cls, value: T):
+    def ok(cls, value: T) -> "Result[T]":
         return cls(value=value)
 
     @classmethod
-    def fail(cls, code: str, message: str):
+    def fail(cls, code: str, message: str) -> "Result[T]":
         return cls(error=Error(code=code, message=message))
 
     @property
-    def is_ok(self):
+    def is_ok(self) -> bool:
         return self.error is None

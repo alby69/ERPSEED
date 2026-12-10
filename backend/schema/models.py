@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-import re
 
 import yaml
 
@@ -64,7 +64,7 @@ class SchemaField:
             raise ValueError(f"Unsupported field type {self.type!r} for {self.name!r}")
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "SchemaField":
+    def from_dict(cls, data: dict[str, Any]) -> SchemaField:
         name = data.get("name") or data.get("technical_name") or data.get("field_name")
         if not name:
             raise ValueError("Field is missing 'name'")
@@ -93,7 +93,7 @@ class SchemaRelation:
     ui: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "SchemaRelation":
+    def from_dict(cls, data: dict[str, Any]) -> SchemaRelation:
         return cls(
             name=str(data.get("name", "")),
             target=str(data.get("target", "")),
@@ -167,7 +167,7 @@ class SchemaSpec:
         ]
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any], mode: str | None = None) -> "SchemaSpec":
+    def from_dict(cls, data: dict[str, Any], mode: str | None = None) -> SchemaSpec:
         if not isinstance(data, dict):
             raise ValueError("Schema root must be a mapping")
         entity = data.get("entity") or data.get("name")
@@ -190,24 +190,24 @@ class SchemaSpec:
         )
 
     @classmethod
-    def from_yaml_file(cls, path: str | Path, mode: str | None = None) -> "SchemaSpec":
+    def from_yaml_file(cls, path: str | Path, mode: str | None = None) -> SchemaSpec:
         content = Path(path).read_text(encoding="utf-8")
         data = yaml.safe_load(content)
         return cls.from_dict(data, mode=mode)
 
     @classmethod
-    def from_sys_model(cls, model: Any, mode: str = "runtime") -> "SchemaSpec":
+    def from_sys_model(cls, model: Any, mode: str = "runtime") -> SchemaSpec:
         fields = []
-        for field in sorted(getattr(model, "fields", []), key=lambda item: getattr(item, "order", 0)):
+        for model_field in sorted(getattr(model, "fields", []), key=lambda item: getattr(item, "order", 0)):
             fields.append(
                 SchemaField(
-                    name=field.name,
-                    type=getattr(field, "type", "string"),
-                    required=bool(getattr(field, "required", False)),
-                    unique=bool(getattr(field, "is_unique", False)),
-                    title=getattr(field, "title", None),
-                    default=getattr(field, "default_value", None),
-                    options=list(getattr(field, "options", None) or []),
+                    name=model_field.name,
+                    type=getattr(model_field, "type", "string"),
+                    required=bool(getattr(model_field, "required", False)),
+                    unique=bool(getattr(model_field, "is_unique", False)),
+                    title=getattr(model_field, "title", None),
+                    default=getattr(model_field, "default_value", None),
+                    options=list(getattr(model_field, "options", None) or []),
                 )
             )
         return cls(
