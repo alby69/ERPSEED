@@ -46,6 +46,7 @@ from backend.modules.outbox.infrastructure.models import OutboxEvent, ProcessedE
 
 # Import Core API blueprints
 from .core.api.auth import auth_bp as core_auth_bp
+from .core.api.document_totals import document_totals_bp
 from .modules.users.api.rest_api import blp as users_bp
 from .modules.projects.api.rest_api import blp as projects_bp
 from .modules.analytics.api.dashboard_api import blp as dashboard_bp
@@ -468,6 +469,7 @@ def create_app(db_url=None):
 
     # Core API
     api.register_blueprint(core_auth_bp, url_prefix=f"{API_V1_PREFIX}/auth")
+    api.register_blueprint(document_totals_bp)
     api.register_blueprint(tenant_bp, url_prefix=f"{API_V1_PREFIX}/tenant")
     api.register_blueprint(modules_bp, url_prefix=f"{API_V1_PREFIX}/modules")
     api.register_blueprint(system_bp, url_prefix=f"{API_V1_PREFIX}/system")

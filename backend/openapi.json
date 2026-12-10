@@ -1,5 +1,18 @@
 {
   "paths": {
+    "/api/v1/documents/preview-totals": {
+      "post": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "POST `{lines: [...]}`; return canonical totals + per-line breakdown.",
+        "tags": [
+          "document_totals"
+        ]
+      }
+    },
     "/api/v1/inventory/locations": {
       "get": {
         "responses": {

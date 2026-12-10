@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import ProductLookupInput from './ProductLookupInput';
+import useDocumentTotals, { formatMoney } from '../../hooks/useDocumentTotals';
 
 const { Text } = Typography;
 
@@ -66,6 +67,7 @@ const InlineEditableTable = ({
   }, [value, reset]);
 
   const watchedLines = watch('lines') || [];
+  const { totals: documentTotals } = useDocumentTotals(watchedLines);
 
   const notifyChange = (updatedLines) => {
     isLocalChangeRef.current = true;
@@ -77,14 +79,6 @@ const InlineEditableTable = ({
   const handleLineFieldChange = (index, field, newVal) => {
     const currentLine = watchedLines[index] || {};
     const updatedLine = { ...currentLine, [field]: newVal };
-
-    if (['quantity', 'unit_price', 'discount_percent'].includes(field)) {
-      const qty = Number(updatedLine.quantity || 0);
-      const price = Number(updatedLine.unit_price || 0);
-      const discount = Number(updatedLine.discount_percent || 0);
-      const discountFactor = Math.max(0, 1 - discount / 100);
-      updatedLine.total_price = Number((qty * price * discountFactor).toFixed(2));
-    }
 
     const newLines = watchedLines.map((line, i) => (i === index ? updatedLine : line));
     setValue(`lines.${index}`, updatedLine);
@@ -100,22 +94,18 @@ const InlineEditableTable = ({
         ...currentLine,
         product_id: null,
         description: '',
-        unit_price: 0,
-        total_price: 0
+        unit_price: 0
       };
     } else {
       const qty = Number(currentLine.quantity || 1);
       const price = Number(product.price || product.unit_price || 0);
-      const discount = Number(currentLine.discount_percent || 0);
-      const discountFactor = Math.max(0, 1 - discount / 100);
 
       updatedLine = {
         ...currentLine,
         product_id: product.id,
         description: currentLine.description || product.name || product.description || '',
         quantity: qty,
-        unit_price: price,
-        total_price: Number((qty * price * discountFactor).toFixed(2))
+        unit_price: price
       };
     }
 
@@ -132,8 +122,7 @@ const InlineEditableTable = ({
       quantity: 1,
       unit_price: 0,
       discount_percent: 0,
-      tax_id: null,
-      total_price: 0
+      tax_id: null
     };
     append(newLine);
     const updated = [...watchedLines, newLine];
@@ -146,9 +135,7 @@ const InlineEditableTable = ({
     notifyChange(updated);
   };
 
-  const subtotal = watchedLines.reduce((acc, l) => acc + (Number(l?.quantity || 0) * Number(l?.unit_price || 0)), 0);
-  const grandTotal = watchedLines.reduce((acc, l) => acc + Number(l?.total_price || 0), 0);
-  const totalDiscountAmount = subtotal - grandTotal;
+  // Canonical totals come from backend `/documents/preview-totals`; render only.
 
   // Use fields from useFieldArray for stable key identity
   const dataSource = fields.map((fieldItem, index) => ({
@@ -304,10 +291,10 @@ const InlineEditableTable = ({
       key: 'total_price',
       width: '12%',
       render: (val, record, index) => {
-        const total = watchedLines[index]?.total_price ?? val;
+        const total = documentTotals.line_totals?.[index]?.total_price ?? val;
         return (
           <Text strong style={{ color: '#1890ff' }}>
-            € {(Number(total) || 0).toFixed(2)}
+            € {formatMoney(total)}
           </Text>
         );
       }
@@ -341,12 +328,14 @@ const InlineEditableTable = ({
               </Button>
             ) : <div />}
             <Space size="large">
-              <Text type="secondary">Subtotale: € {subtotal.toFixed(2)}</Text>
-              {totalDiscountAmount > 0 && (
-                <Text type="danger">Sconto Totale: -€ {totalDiscountAmount.toFixed(2)}</Text>
+              <Text type="secondary">Subtotale: € {formatMoney(documentTotals.subtotal)}</Text>
+              {documentTotals.total_discount_amount > 0 && (
+                <Text type="danger">Sconto Totale: -€ {formatMoney(documentTotals.total_discount_amount)}</Text>
               )}
+              <Text type="secondary">Imponibile: € {formatMoney(documentTotals.taxable)}</Text>
+              <Text type="secondary">IVA: € {formatMoney(documentTotals.vat)}</Text>
               <Text strong style={{ fontSize: 16 }}>
-                Totale Ordine ({currency}): € {grandTotal.toFixed(2)}
+                Totale Ordine ({currency}): € {formatMoney(documentTotals.total)}
               </Text>
             </Space>
           </div>

@@ -20,7 +20,7 @@ npm run dev
 
 `VITE_API_URL` base backend, default `http://localhost:5000`. Sono usate anche `VITE_API_BASE_URL` / `VITE_BACKEND_URL` in punti specifici; per nuovo codice preferire `VITE_API_URL`. Non inserire segreti con prefisso `VITE_`, vengono esposti al client.
 
-Scripts: `npm run dev`, `npm run build`, `npm run lint`, `npm run test:run`, `npm run test:e2e`, `npm run preview`. E2E Playwright va dalla radice `frontend`, non da `frontend/src`.
+Scripts: `npm run dev`, `npm run build`, `npm run lint`, `npm run test:run`, `npm run test:e2e`, `npm run preview`, `npm run generate:api`. E2E Playwright va dalla radice `frontend`, non da `frontend/src`.
 
 ## Struttura
 
@@ -36,7 +36,7 @@ frontend/src/
 │   └── ...              # GenericCrudPage, DataTable, Sidebar, AppHeader
 ├── context/
 ├── hooks/               # useCommandPalette, useColumnManager, useResponsive, useCrudData
-├── lib/cashrec/         # CashRec client-side esistente
+├── lib/                  # shim legacy; CashRec canonico @erpseed/cashrec
 ├── locales/
 ├── pages/               # 50+ pagine ERP, VisualBuilder, CashRec...
 ├── stores/
@@ -46,7 +46,7 @@ frontend/src/
 └── utils.js             # apiFetch + formattatori
 ```
 
-Design tokens `frontend/src/theme/tokens.js` + `ConfigProvider`. **Non** duplicare palette/spacing/radius ad hoc in nuovi componenti. Nuovi componenti React seguono pattern esistenti; props esplicite; accessibilità keyboard + ARIA + contrasti; label i18n. **Nessuna logica di dominio nel frontend** per rendering/totali quando backend offre calcolo; CashRec client-side è un caso storico, Fase 7.5 propone estrazione, non modello per nuovo lavoro.
+Design tokens `frontend/src/theme/tokens.js` + `ConfigProvider`. **Non** duplicare palette/spacing/radius ad hoc in nuovi componenti. Nuovi componenti React seguono pattern esistenti; props esplicite; accessibilità keyboard + ARIA + contrasti; label i18n. **Nessuna logica di dominio nel frontend** per rendering/totali quando backend offre calcolo; totali documento Fase 7.5 sono backend + rendering; CashRec vive nel pacchetto `@erpseed/cashrec`.
 
 ## Componenti e UX
 
@@ -58,7 +58,7 @@ Design tokens `frontend/src/theme/tokens.js` + `ConfigProvider`. **Non** duplica
 - `InlineEditableTable`: righe ordine/preventivo, sconti, imponibile, IVA, totale
 - `ProductLookupInput`: prodotto debounced, SKU, barcode, prezzi listino
 
-**Decisione documentale:** `InlineEditableTable` è in `frontend/src/components/core`, non `components/ui`. **Calcolo totali** per Fase 7.5 va backend, non nuove formule in tabella.
+**Decisione documentale:** `InlineEditableTable` è in `frontend/src/components/ui`, non `components/core`. **Calcolo totali** Fase 7.5 va backend `/api/v1/documents/preview-totals`, non nuove formule in tabella.
 
 ### Field-Level RBAC e colonne
 `GenericCrudPage` interroga `/api/v1/users/permissions`, `hidden_fields`, permessi ruolo; nasconde/maschera colonne e campi. **Nascondersi nel client non sostituisce** autorizzazione server. `ColumnSettingsButton` / `useColumnManager` per colonne; preferenze local storage; reset.

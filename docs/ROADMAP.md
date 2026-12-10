@@ -112,9 +112,11 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - Compatibilità `scaffold_from_yaml`, `scaffold_module`, `POST /api/v1/builder/scaffold`, `BuilderService`, Dynamic API restano adapter; nessun secondo compilatore.
 
 **7.5 Frontend senza logica di dominio** (SPEC-10)
-- Client TypeScript generato da OpenAPI; totali documento calcolati dal backend (endpoint di anteprima).
-- Estrazione di `cashrec` in pacchetto autonomo o modulo backend.
-- `GenericCrudPage` pilotata dallo schema condiviso.
+- [x] Client TypeScript generato da OpenAPI: `frontend/src/api/generated/openapi.ts`, `client.ts`, `npm run generate:api`, `openapi-typescript`, `openapi-fetch`, `backend/openapi.json`.
+- [x] Totali documento calcolati dal backend: `POST /api/v1/documents/preview-totals`, `calculate_document_totals`, `Decimal`, discount + imponibile + IVA + totale per riga/documento, rounding `ROUND_HALF_UP`, `tax_id`, `tax_rate`, no calcoli `InlineEditableTable`; hook `useDocumentTotals`, rendering `subtotal`, `discount`, `taxable`, `vat`, `total`.
+- [x] `cashrec` estratto in pacchetto autonomo `frontend/packages/cashrec`, `@erpseed/cashrec`, engine/parser/report/history/worker, `xlsx`, `exceljs`; `frontend/src/lib/cashrec` shim; app usa package; `CashRecTool`; test + build.
+- [x] `GenericCrudPage` `schemaDriven`, `schemaFields`, columns/formFields, rendering schema-driven emesso da `backend.schema.render_ui`.
+- [x] Verifica backend **271 passed** + document totals; frontend **37 passed**; build verde; boundary **0**.
 
 **7.6 Igiene del codice (KISS/DRY)** (SPEC-02, SPEC-13)
 - `ruff` + `mypy --strict` su `kernel`/`domain`, `vulture` (codice morto), `jscpd` (duplicazioni), complessità ≤ 10.

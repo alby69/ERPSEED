@@ -75,7 +75,20 @@ const TagInput = ({ value = [], onChange, disabled }) => {
 /**
  * GenericCrudPage Component
  */
-function GenericCrudPage({ pageTitle, apiPath, columns: rawColumns, formFields: rawFormFields, filterTabs, defaultView = 'table', defaultSort, enableDateFilter = false, kanbanConfig, embedded = false }) {
+function GenericCrudPage({
+    pageTitle,
+    apiPath,
+    columns: rawColumns,
+    formFields: rawFormFields,
+    filterTabs,
+    defaultView = 'table',
+    defaultSort,
+    enableDateFilter = false,
+    kanbanConfig,
+    embedded = false,
+    schemaDriven = false,
+    schemaFields = []
+}) {
   const navigate = useNavigate();
   const location = useLocation();
   const outletContext = useOutletContext() || {};
@@ -102,19 +115,38 @@ function GenericCrudPage({ pageTitle, apiPath, columns: rawColumns, formFields: 
     return matchedKey ? userPermissions.hidden_fields[matchedKey] : [];
   }, [userPermissions, apiPath]);
 
+  // Shared-schema mode: render generated columns/forms; allow `schemaFields`
+  // to pilot output when explicit `columns` / `formFields` are not supplied.
+  const effectiveRawColumns = schemaDriven && (!rawColumns || rawColumns.length === 0)
+    ? schemaFields.map((field) => ({
+      accessor: field.name,
+      header: field.title || field.label || field.name,
+      type: field.type
+    }))
+    : (rawColumns || []);
+  const effectiveRawFormFields = schemaDriven && (!rawFormFields || rawFormFields.length === 0)
+    ? schemaFields.map((field) => ({
+      name: field.name,
+      label: field.title || field.label || field.name,
+      type: field.type,
+      required: field.required,
+      ...(field.ui || {})
+    }))
+    : (rawFormFields || []);
+
   // Filter columns and form fields based on hiddenFields
   const columns = useMemo(() => {
-    if (!hiddenFields || hiddenFields.length === 0) return rawColumns;
-    return rawColumns.filter(col => {
+    if (!hiddenFields || hiddenFields.length === 0) return effectiveRawColumns;
+    return effectiveRawColumns.filter(col => {
       const key = col.accessor || col.dataIndex || col.key;
       return !hiddenFields.includes(key);
     });
-  }, [rawColumns, hiddenFields]);
+  }, [effectiveRawColumns, hiddenFields]);
 
   const formFields = useMemo(() => {
-    if (!hiddenFields || hiddenFields.length === 0) return rawFormFields;
-    return rawFormFields.filter(field => !hiddenFields.includes(field.name));
-  }, [rawFormFields, hiddenFields]);
+    if (!hiddenFields || hiddenFields.length === 0) return effectiveRawFormFields;
+    return effectiveRawFormFields.filter(field => !hiddenFields.includes(field.name));
+  }, [effectiveRawFormFields, hiddenFields]);
 
   // Build breadcrumbs
   const breadcrumbs = [

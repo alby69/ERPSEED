@@ -74,12 +74,12 @@ Questa pagina conserva la storia Fase 6, non il piano esecutivo corrente. Verit√
 - [x] Frontend scaffolding + template Jinja2
 - [x] CLI + API `/api/v1/builder/scaffold`
 - [x] Test integrazione + contratto eventi Fase 7.3; **non** test `event_bus` legacy
-- [x] Frontend `GenericCrudPage`, `InlineEditableTable`, `ProductLookupInput`, Command Palette; **totale backend Fase 7.5**, non assunto
+- [x] Frontend `GenericCrudPage`, `InlineEditableTable`, `ProductLookupInput`, Command Palette; totali documento backend Fase 7.5
 - [x] Bus eventi Fase 7.3, **non** `backend.core.event_bus` con dispatch legacy
 
 ## Componenti `InlineEditableTable`
 
-Path reale `frontend/src/components/core/InlineEditableTable.jsx`. Supporta righe, aggiunta/rimozione, sconti, IVA, recalcolo client storico; per totali canonici preferire backend / Fase 7.5. `ProductLookupInput` path reale `frontend/src/components/core/ProductLookupInput.jsx`, non `components/ui`.
+Path reale `frontend/src/components/ui/InlineEditableTable.jsx`. Supporta righe, aggiunta/rimozione, sconti, IVA, totali canonici backend + render; nessun recalcolo di dominio in frontend. `ProductLookupInput` path reale `frontend/src/components/ui/ProductLookupInput.jsx`.
 
 ---
 

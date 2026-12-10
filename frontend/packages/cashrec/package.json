@@ -1,0 +1,23 @@
+{
+  "name": "@erpseed/cashrec",
+  "version": "1.0.0",
+  "description": "Reusable reconciliation engine, parsers, reporter, history and web worker extracted from ERPSeed CashRec.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./config": "./src/config.js",
+    "./engine": "./src/engine.js",
+    "./history": "./src/history.js",
+    "./parser": "./src/parser.js",
+    "./reporter": "./src/reporter.js",
+    "./worker": "./src/worker.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "xlsx": "^0.18.5"
+  },
+  "files": [
+    "src"
+  ]
+}

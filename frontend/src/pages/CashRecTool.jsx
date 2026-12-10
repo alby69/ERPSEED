@@ -28,7 +28,7 @@ import {
   BarChartOutlined,
   FileExcelOutlined
 } from '@ant-design/icons';
-import { DEFAULT_PROFILES } from '../lib/cashrec/config';
+import { DEFAULT_PROFILES } from '@erpseed/cashrec/config';
 
 const { Title, Text, Paragraph } = Typography;
 const { Dragger } = Upload;
@@ -67,7 +67,7 @@ export default function CashRecTool() {
       const fileData = await file.arrayBuffer();
 
       // Create Web Worker
-      const worker = new Worker(new URL('../lib/cashrec/worker.js', import.meta.url), { type: 'module' });
+      const worker = new Worker(new URL('@erpseed/cashrec/worker', import.meta.url), { type: 'module' });
       workerRef.current = worker;
 
       worker.onmessage = (e) => {
