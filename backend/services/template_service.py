@@ -9,7 +9,7 @@ from typing import List, Dict, Any
 
 from backend.extensions import db
 from backend.services.builder_service import BuilderService
-from backend.models import SysView, SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysView, SysModel, SysField
 
 class TemplateService:
     """Service per caricare e installare template predefiniti."""

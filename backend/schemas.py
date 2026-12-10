@@ -1,22 +1,12 @@
 from marshmallow import fields as mm_fields
 from .extensions import ma
-from .models import (
-    User,
-    Project,
-    SysModel,
-    SysField,
-    SysView,
-    SysComponent,
-    SysAction,
-    Product,
-    SalesOrder,
-    SalesOrderLine,
-    PurchaseOrder,
-    PurchaseOrderLine,
-    SysChart,
-    SysDashboard,
-    ChartLibraryConfig,
-)
+from backend.modules.users.infrastructure.models import User
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.builder.infrastructure.models import SysModel, SysField, SysView, SysComponent, SysAction, SysChart, SysDashboard
+from backend.modules.products.infrastructure.models import Product
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
+from backend.modules.purchases.infrastructure.models import PurchaseOrder, PurchaseOrderLine
+from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
 
 # Import new AuditLog if available
 try:

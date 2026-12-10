@@ -83,7 +83,7 @@ class ImportExportService:
         self, config: Dict[str, Any], projectId: int
     ) -> Dict[str, Any]:
         """Importa la configurazione di un SysModel."""
-        from backend.models import SysModel, SysField
+        from backend.modules.builder.infrastructure.models import SysModel, SysField
         from backend.extensions import db
 
         data = config.get("config", config)
@@ -284,7 +284,7 @@ class ImportExportService:
         self, config: Dict[str, Any], projectId: int
     ) -> Dict[str, Any]:
         """Importa la configurazione di un Workflow."""
-        from backend.models import Workflow
+        from backend.modules.automation.infrastructure.models import Workflow
         from backend.extensions import db
 
         data = config.get("config", config)
@@ -415,7 +415,7 @@ class ImportExportService:
 
     def export_sysmodels_project(self, projectId: int) -> Dict[str, Any]:
         """Esporta tutti i SysModel di un progetto."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         models = SysModel.query.filter_by(projectId=projectId).all()
 
@@ -429,7 +429,9 @@ class ImportExportService:
 
     def export_project_full(self, projectId: int) -> Dict[str, Any]:
         """Esporta l'intero progetto."""
-        from backend.models import Project, SysModel, Workflow
+        from backend.modules.projects.infrastructure.models import Project
+        from backend.modules.builder.infrastructure.models import SysModel
+        from backend.modules.automation.infrastructure.models import Workflow
         from backend.modules.builder.models import Block
 
         project = Project.query.get(projectId)

@@ -44,7 +44,7 @@ class DynamicApiService(BaseService):
             action: Action to check (read, write, etc.).
             project_id: Optional project ID to verify.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
         from flask_smorest import abort
 
         if project_id is not None and sys_model.project_id != project_id:
@@ -88,7 +88,7 @@ class DynamicApiService(BaseService):
         Returns:
             SysModel instance or None
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from flask_smorest import abort
 
         query = SysModel.query.filter_by(project_id=project_id, name=model_name)
@@ -455,7 +455,7 @@ class DynamicApiService(BaseService):
     def evaluate_default_value(self, default_val, field_type):
         """Evaluate placeholders in default values."""
         from flask_jwt_extended import get_jwt_identity
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
 
         if not isinstance(default_val, str):
             return default_val

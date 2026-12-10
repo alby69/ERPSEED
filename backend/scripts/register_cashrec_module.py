@@ -4,7 +4,7 @@ Script to register or replace CashRec module in ERPSEED database.
 
 from backend.__init__ import create_app
 from backend.extensions import db
-from backend.models import Module  # adjust if Module model exists or raw insert is used
+
 
 def register_cashrec():
     app = create_app()

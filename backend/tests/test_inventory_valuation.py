@@ -1,11 +1,11 @@
 import datetime
 import pytest
-from backend.models.product import Product, StockValuationLayer
+from backend.modules.products.infrastructure.models import Product, StockValuationLayer
 from backend.modules.products.infrastructure.models import Product as OwnedProduct
-from backend.models.sales import SalesOrder
-from backend.models.purchase import PurchaseOrder
-from backend.models.logistics import Incoterm, Carrier
-from backend.models.crm import Lead
+from backend.modules.sales.infrastructure.models import SalesOrder
+from backend.modules.purchases.infrastructure.models import PurchaseOrder
+from backend.modules.logistics.infrastructure.models import Incoterm, Carrier
+from backend.modules.crm.infrastructure.models import Lead
 from backend.modules.crm.services import calculate_lead_score
 
 

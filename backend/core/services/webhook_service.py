@@ -11,7 +11,7 @@ from typing import Dict, Any, Optional
 from flask import current_app
 from sqlalchemy import desc
 
-from backend.models.webhook import WebhookEndpoint, WebhookDelivery, WebhookEvent
+from backend.modules.automation.infrastructure.models import WebhookEndpoint, WebhookDelivery, WebhookEvent
 
 
 class WebhookService:

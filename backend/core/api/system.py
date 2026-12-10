@@ -7,7 +7,8 @@ from flask.views import MethodView
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_smorest import Blueprint
 
-from backend.models import User, SysModel
+from backend.modules.users.infrastructure.models import User
+from backend.modules.builder.infrastructure.models import SysModel
 from backend.core.services.module_service import ModuleService
 from backend.core.services.tenant_module_service import TenantModuleService
 from backend.plugins.registry import ModuleRegistry
@@ -117,7 +118,9 @@ class GlobalSearch(MethodView):
         Restituisce un array di risultati tipizzati.
         """
         from flask import request
-        from backend.models import Product, SalesOrder, Soggetto
+        from backend.modules.products.infrastructure.models import Product
+        from backend.modules.sales.infrastructure.models import SalesOrder
+        from backend.modules.entities.soggetto import Soggetto
         try:
             from backend.modules.accounting.infrastructure.models import Invoice
         except ImportError:

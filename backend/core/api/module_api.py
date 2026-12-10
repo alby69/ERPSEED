@@ -27,7 +27,7 @@ class ModuleApiService:
     def get_module_by_name(self, module_name, projectId):
         """Trova un modulo pubblicato per nome."""
         from backend.core.models.module import Module
-        from backend.models import Project
+        from backend.modules.projects.infrastructure.models import Project
 
         module = Module.query.filter(
             Module.name == module_name,
@@ -60,7 +60,7 @@ class ModuleApiRoot(MethodView):
     def get(self, module_name):
         """Info sul modulo e modelli disponibili."""
         userId = int(get_jwt_identity())
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = db.session.get(User, userId)
 
@@ -108,7 +108,7 @@ class ModuleModelList(MethodView):
     def get(self, module_name, model_name):
         """Lista record del modello."""
         userId = int(get_jwt_identity())
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = db.session.get(User, userId)
 
@@ -143,7 +143,7 @@ class ModuleModelList(MethodView):
     def post(self, module_name, model_name):
         """Crea un nuovo record nel modello."""
         userId = int(get_jwt_identity())
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = db.session.get(User, userId)
 
@@ -183,7 +183,7 @@ class ModuleModelDetail(MethodView):
     def get(self, module_name, model_name, itemId):
         """Leggi un record."""
         userId = int(get_jwt_identity())
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = db.session.get(User, userId)
 
@@ -214,7 +214,7 @@ class ModuleModelDetail(MethodView):
     def put(self, module_name, model_name, itemId):
         """Aggiorna un record."""
         userId = int(get_jwt_identity())
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = db.session.get(User, userId)
 
@@ -247,7 +247,7 @@ class ModuleModelDetail(MethodView):
     def delete(self, module_name, model_name, itemId):
         """Elimina un record."""
         userId = int(get_jwt_identity())
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = db.session.get(User, userId)
 

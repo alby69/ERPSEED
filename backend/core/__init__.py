@@ -8,7 +8,7 @@ Provides:
 - Audit logging
 """
 from backend.core.models import BaseModel, TimestampMixin, Tenant, AuditLog
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.services import (
     TenantContext,
     AuthService,

@@ -3,7 +3,7 @@
 Verifica CRUD listini e gestione voci di listino.
 """
 from backend.extensions import db
-from backend.models import Product
+from backend.modules.products.infrastructure.models import Product
 
 
 def _create_product(app):

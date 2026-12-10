@@ -5,7 +5,7 @@ from functools import wraps
 from flask import abort, g, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.services.permission_service import PermissionService, FIELD_PERMISSIONS_BY_ROLE
 
 

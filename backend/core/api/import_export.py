@@ -30,7 +30,7 @@ class SysModelExportConfig(MethodView):
     @blp.response(200)
     def get(self, modelId):
         """Esporta configurazione SysModel."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         sys_model = db.session.get(SysModel, modelId)
         if not sys_model:
@@ -49,7 +49,7 @@ class SysModelExportData(MethodView):
     @blp.response(200)
     def get(self, modelId):
         """Esporta dati SysModel."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         sys_model = db.session.get(SysModel, modelId)
         if not sys_model:
@@ -147,7 +147,7 @@ class WorkflowExportConfig(MethodView):
     @blp.response(200)
     def get(self, workflowId):
         """Esporta configurazione Workflow."""
-        from backend.models.workflow import Workflow
+        from backend.modules.automation.infrastructure.models import Workflow
 
         workflow = db.session.get(Workflow, workflowId)
         if not workflow:

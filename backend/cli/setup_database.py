@@ -6,7 +6,9 @@ from sqlalchemy import text
 # posizione effettiva dei modelli dopo il refactoring.
 try:
     # I modelli User e Project sono definiti nel file models.py principale.
-    from backend.models import User, Project, SysModel, SysField
+    from backend.modules.users.infrastructure.models import User
+    from backend.modules.projects.infrastructure.models import Project
+    from backend.modules.builder.infrastructure.models import SysModel, SysField
     from backend.core.utils.utils import generate_create_table_sql
     # Le funzioni di seeding per altri moduli.
     # NOTA: L'associazione utente-progetto viene gestita tramite la relazione 'members' del modello Project.

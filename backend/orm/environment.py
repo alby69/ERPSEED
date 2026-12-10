@@ -76,7 +76,7 @@ class Environment:
 
     def get_model_definition(self, model_name: str) -> Optional[Dict]:
         """Get the full definition of a model from SysModel."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         sys_model = SysModel.query.filter(
             SysModel.technical_name == model_name,
@@ -179,7 +179,7 @@ class DynamicModelProxy:
         Returns:
             ID of the created record
         """
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from backend.extensions import db
 
         # Get the SysModel definition
@@ -218,7 +218,7 @@ class DynamicModelProxy:
         Returns:
             True if successful
         """
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from backend.extensions import db
 
         sys_model = SysModel.query.filter(
@@ -250,7 +250,7 @@ class DynamicModelProxy:
         Returns:
             True if successful
         """
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from backend.extensions import db
 
         sys_model = SysModel.query.filter(
@@ -280,7 +280,7 @@ class DynamicModelProxy:
         Returns:
             List of record dictionaries
         """
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from backend.extensions import db
 
         sys_model = SysModel.query.filter(

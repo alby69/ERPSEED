@@ -23,7 +23,8 @@ class ProjectService(BaseService):
         Returns:
             Query of projects the user can access.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         user = self.db.session.get(User, user_id)
         if not user:
@@ -51,7 +52,8 @@ class ProjectService(BaseService):
             403: If user doesn't have access.
             404: If project not found.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -82,7 +84,8 @@ class ProjectService(BaseService):
         Raises:
             409: If project name already exists.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         existing = Project.query.filter_by(name=name).first()
         if existing:
@@ -132,7 +135,8 @@ class ProjectService(BaseService):
         Raises:
             403: If user is not authorized.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -168,7 +172,8 @@ class ProjectService(BaseService):
         Raises:
             403: If user is not authorized.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -209,7 +214,8 @@ class ProjectService(BaseService):
             403: If user is not authorized.
             409: If user is already a member.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -246,7 +252,8 @@ class ProjectService(BaseService):
             400: If trying to remove the owner.
             404: If user is not a member.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -284,7 +291,8 @@ class ProjectService(BaseService):
         Raises:
             403: If user is not authorized.
         """
-        from ..models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -310,7 +318,7 @@ class ProjectService(BaseService):
             Dictionary containing the template data.
         """
         import json
-        from ..models import Project
+        from backend.modules.projects.infrastructure.models import Project
 
         project = self.db.session.get(Project, project_id)
         if not project:
@@ -364,7 +372,8 @@ class ProjectService(BaseService):
         Returns:
             Tuple of (message, project_id).
         """
-        from ..models import Project, SysModel, SysField
+        from backend.modules.projects.infrastructure.models import Project
+        from backend.modules.builder.infrastructure.models import SysModel, SysField
 
         if template_data.get('template_version') != '1.0':
             abort(400, message="Template version not supported or missing.")

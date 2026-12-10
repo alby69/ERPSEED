@@ -7,7 +7,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from flask_smorest import Blueprint, abort
 from marshmallow import Schema, fields
 
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.services.module_service import (
     ModuleService,
     ModuleNotFoundError,

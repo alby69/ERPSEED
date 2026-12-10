@@ -4,7 +4,7 @@ Verifica CRUD Distinte Base (BOM), Cicli di Lavoro e Ordini di Produzione
 con transizioni di stato.
 """
 from backend.extensions import db
-from backend.models import Product
+from backend.modules.products.infrastructure.models import Product
 
 
 def _create_product(app):

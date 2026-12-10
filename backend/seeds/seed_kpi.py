@@ -1,6 +1,8 @@
 from backend import create_app
 from backend.extensions import db
-from backend.models import SysModel, SysField, Project, User
+from backend.modules.builder.infrastructure.models import SysModel, SysField
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.users.infrastructure.models import User
 from backend.core.utils.utils import generate_create_table_sql
 from sqlalchemy import text
 

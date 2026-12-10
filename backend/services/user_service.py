@@ -27,7 +27,7 @@ class UserService(BaseService):
         Raises:
             409: If email already exists.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
 
         email = email.lower()
 
@@ -65,7 +65,7 @@ class UserService(BaseService):
         Returns:
             Tuple of (users, pagination_headers).
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
         from ..utils import apply_filters, apply_sorting, paginate
 
         query = User.query
@@ -87,7 +87,7 @@ class UserService(BaseService):
         Returns:
             User instance or 404.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
         return self.db.session.get(User, user_id)
 
     def update(self, user_id, data):
@@ -104,7 +104,7 @@ class UserService(BaseService):
         Raises:
             409: If email is already in use.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = self.db.session.get(User, user_id)
         if not user:
@@ -145,7 +145,7 @@ class UserService(BaseService):
         Raises:
             403: If trying to delete own account.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
 
         if int(current_user_id) == user_id:
             from flask_smorest import abort
@@ -170,7 +170,7 @@ class UserService(BaseService):
         Returns:
             Success message.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = self.db.session.get(User, user_id)
         if not user:
@@ -195,7 +195,7 @@ class UserService(BaseService):
         Raises:
             401: If current password is incorrect.
         """
-        from ..models import User
+        from backend.modules.users.infrastructure.models import User
 
         user = self.db.session.get(User, user_id)
         if not user:

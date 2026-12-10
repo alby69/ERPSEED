@@ -1,6 +1,6 @@
 from backend import create_app
 from backend.extensions import db
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 import sys
 
 def create_admin(email, password, app=None):

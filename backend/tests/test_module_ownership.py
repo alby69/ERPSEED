@@ -1,24 +1,11 @@
 """Module ownership tests for the Phase 7.2 model migration.
 
-Models must be defined by the module that owns them. The legacy
-``backend.models`` package only re-exports them so existing imports keep
-working while the migration is in progress.
+Every model must be defined by the module that owns it, and the legacy
+``backend.models`` package must no longer exist.
 """
 
-from backend.models import SalesOrder as LegacySalesOrder
-from backend.models import SalesOrderLine as LegacySalesOrderLine
-from backend.models import PurchaseOrder as LegacyPurchaseOrder
-from backend.models import PurchaseOrderLine as LegacyPurchaseOrderLine
-from backend.models import Invoice as LegacyInvoice
-from backend.models import Maturity as LegacyMaturity
-from backend.models import GoodsReceipt as LegacyGoodsReceipt
-from backend.models import GoodsReceiptLine as LegacyGoodsReceiptLine
-from backend.models import Lot as LegacyLot
-from backend.models import SerialNumber as LegacySerialNumber
-from backend.models import BillOfMaterial as LegacyBillOfMaterial
-from backend.models import ProductionOrder as LegacyProductionOrder
-from backend.models import MRPRun as LegacyMRPRun
-from backend.models import MRPSuggestion as LegacyMRPSuggestion
+from pathlib import Path
+
 from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
 from backend.modules.goods_receipt.infrastructure.models import (
     GoodsReceipt,
@@ -40,7 +27,6 @@ from backend.modules.purchases.infrastructure.models import (
     PurchaseOrderLine,
 )
 from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
-import backend.plugins.accounting.models as accounting_plugin_models
 
 
 def test_sales_models_are_owned_by_sales_module():
@@ -59,24 +45,13 @@ def test_purchase_models_are_owned_by_purchases_module():
     )
 
 
-def test_legacy_paths_re_export_the_owned_classes():
-    assert LegacySalesOrder is SalesOrder
-    assert LegacySalesOrderLine is SalesOrderLine
-    assert LegacyPurchaseOrder is PurchaseOrder
-    assert LegacyPurchaseOrderLine is PurchaseOrderLine
-    assert LegacyInvoice is Invoice
-
-
 def test_accounting_models_are_owned_by_accounting_module():
     assert Invoice.__module__ == "backend.modules.accounting.infrastructure.models"
     assert InvoiceLine.__module__ == "backend.modules.accounting.infrastructure.models"
-    assert accounting_plugin_models.Invoice is Invoice
-    assert accounting_plugin_models.InvoiceLine is InvoiceLine
 
 
 def test_maturity_model_is_owned_by_maturities_module():
     assert Maturity.__module__ == "backend.modules.maturities.infrastructure.models"
-    assert LegacyMaturity is Maturity
 
 
 def test_goods_receipt_models_are_owned_by_goods_receipt_module():
@@ -88,15 +63,11 @@ def test_goods_receipt_models_are_owned_by_goods_receipt_module():
         GoodsReceiptLine.__module__
         == "backend.modules.goods_receipt.infrastructure.models"
     )
-    assert LegacyGoodsReceipt is GoodsReceipt
-    assert LegacyGoodsReceiptLine is GoodsReceiptLine
 
 
 def test_lot_models_are_owned_by_lot_module():
     assert Lot.__module__ == "backend.modules.lot.infrastructure.models"
     assert SerialNumber.__module__ == "backend.modules.lot.infrastructure.models"
-    assert LegacyLot is Lot
-    assert LegacySerialNumber is SerialNumber
 
 
 def test_manufacturing_models_are_owned_by_manufacturing_module():
@@ -109,15 +80,11 @@ def test_manufacturing_models_are_owned_by_manufacturing_module():
         ProductionOrderMaterial,
     ):
         assert model.__module__ == "backend.modules.manufacturing.infrastructure.models"
-    assert LegacyBillOfMaterial is BillOfMaterial
-    assert LegacyProductionOrder is ProductionOrder
 
 
 def test_mrp_models_are_owned_by_mrp_module():
     assert MRPRun.__module__ == "backend.modules.mrp.infrastructure.models"
     assert MRPSuggestion.__module__ == "backend.modules.mrp.infrastructure.models"
-    assert LegacyMRPRun is MRPRun
-    assert LegacyMRPSuggestion is MRPSuggestion
 
 
 MIGRATED_MODELS = {
@@ -270,17 +237,11 @@ MIGRATED_MODELS = {
 def test_every_migrated_model_is_owned_by_its_module():
     import importlib
 
-    import backend.models as legacy
-
     for name, (owner, table) in MIGRATED_MODELS.items():
         module = importlib.import_module(owner)
         model = getattr(module, name)
         assert model.__module__ == owner, f"{name} moved to {model.__module__}"
         assert model.__tablename__ == table, f"{name} table changed"
-        # When the legacy package still re-exports it, it must be the same object.
-        legacy_model = getattr(legacy, name, None)
-        if legacy_model is not None:
-            assert legacy_model is model
 
 
 def test_webhook_event_constants_are_owned_by_automation():
@@ -292,16 +253,17 @@ def test_webhook_event_constants_are_owned_by_automation():
     assert "user.created" in WebhookEvent.get_all_events()
 
 
-def test_no_model_class_is_still_defined_in_legacy_package():
-    import backend.models as legacy
-
-    offenders = []
-    for name in legacy.__all__:
-        obj = getattr(legacy, name)
-        owner = getattr(obj, "__module__", None)
-        if owner and (owner == "backend.models" or owner.startswith("backend.models.")):
-            offenders.append((name, owner))
-    assert offenders == [], f"models still defined in backend.models: {offenders}"
+def test_legacy_models_package_has_been_removed():
+    legacy_package = Path(__file__).resolve().parents[1] / "models"
+    assert not legacy_package.exists(), (
+        "backend/models/ must be removed now that every model is owned by a module"
+    )
+    try:
+        import backend.models  # noqa: F401
+    except ModuleNotFoundError:
+        pass
+    else:
+        raise AssertionError("backend.models is still importable")
 
 
 def test_model_tables_are_unchanged():

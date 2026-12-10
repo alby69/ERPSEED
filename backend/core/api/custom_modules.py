@@ -74,7 +74,8 @@ class ModuleList(MethodView):
     @jwt_required()
     def get(self):
         """Get all modules with filters."""
-        from backend.models import User, Project
+        from backend.modules.users.infrastructure.models import User
+        from backend.modules.projects.infrastructure.models import Project
         from backend.core.models import TenantMember
 
         userId = int(get_jwt_identity())
@@ -152,7 +153,7 @@ class ModuleList(MethodView):
     @blp.response(201, ModuleSchema)
     def post(self, data):
         """Create a new module."""
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)
@@ -187,7 +188,7 @@ class ModuleList(MethodView):
         # Handle project assignments
         projectIds = data.get("projectIds", [])
         if projectIds:
-            from backend.models import Project
+            from backend.modules.projects.infrastructure.models import Project
 
             for pid in projectIds:
                 project = db.session.get(Project, pid)
@@ -255,7 +256,7 @@ class ModuleDetail(MethodView):
         # Handle contained modules (for packages)
         if "contained_module_ids" in data and module.type == "package":
             module.contained_modules = [] # type: ignore
-            from backend.models import Project
+            from backend.modules.projects.infrastructure.models import Project
 
             for mid in data["contained_module_ids"]:
                 contained = db.session.get(Module, mid)
@@ -271,7 +272,7 @@ class ModuleDetail(MethodView):
     @blp.response(200)
     def delete(self, module_id):
         """Delete module with mandatory backup."""
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)
@@ -317,7 +318,7 @@ class ModuleBackup(MethodView):
     @blp.response(200)
     def get(self, module_id):
         """Export module data as JSON for backup before deletion."""
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
         from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
         import json
 
@@ -428,7 +429,7 @@ class ModuleProjects(MethodView):
         if not module:
             abort(404, message="Module not found")
 
-        from backend.models import Project
+        from backend.modules.projects.infrastructure.models import Project
 
         project = db.session.get(Project, projectId)
         if not project:
@@ -458,7 +459,7 @@ class ModuleProjects(MethodView):
         if not module:
             abort(404, message="Module not found")
 
-        from backend.models import Project
+        from backend.modules.projects.infrastructure.models import Project
 
         project = db.session.get(Project, projectId)
         if project and project in module.projects: # type: ignore
@@ -518,7 +519,7 @@ class ModuleAddModel(MethodView):
     @blp.response(200, ModuleSchema)
     def post(self, module_id, modelId):
         """Add a model to the module."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         module = db.session.get(Module, module_id)
         if not module:
@@ -544,7 +545,7 @@ class ModuleAddModel(MethodView):
     @blp.response(200, ModuleSchema)
     def delete(self, module_id, modelId):
         """Remove a model from the module."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         module = db.session.get(Module, module_id)
         if not module:
@@ -630,7 +631,7 @@ class ModulePublish(MethodView):
         - All tests must pass (if test suite exists)
         - Quality score >= 80% (if tests exist)
         """
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)
@@ -694,7 +695,7 @@ class ModuleUnpublish(MethodView):
     @blp.response(200, ModuleSchema)
     def post(self, module_id):
         """Unpublish a module (make it draft again)."""
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)
@@ -720,7 +721,7 @@ class ModuleTest(MethodView):
     @blp.response(200, ModuleSchema)
     def post(self, module_id):
         """Run advanced tests for a module and update results."""
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
         from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
         import time
 

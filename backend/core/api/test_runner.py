@@ -259,7 +259,7 @@ class TestSuiteRun(MethodView):
 
         suite = TestSuite.query.get_or_404(suite_id)
 
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
         user = User.query.get(userId)
         tenant_id = user.tenant_id if user else None
 

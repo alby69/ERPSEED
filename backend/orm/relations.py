@@ -28,7 +28,7 @@ class RelationHandler:
         Returns:
             Dict mapping record_id -> related record dict
         """
-        from backend.models import SysField, SysModel
+        from backend.modules.builder.infrastructure.models import SysField, SysModel
 
         # Get the field definition
         sys_field = (
@@ -103,7 +103,7 @@ class RelationHandler:
         Returns:
             Dict mapping parent_id -> list of related records
         """
-        from backend.models import SysField, SysModel
+        from backend.modules.builder.infrastructure.models import SysField, SysModel
         from backend.extensions import db
 
         # Get the field definition
@@ -167,7 +167,7 @@ class RelationHandler:
         Returns:
             Dict mapping record_id -> list of related records
         """
-        from backend.models import SysField, SysModel
+        from backend.modules.builder.infrastructure.models import SysField, SysModel
         from backend.extensions import db
         from sqlalchemy import table as sa_table, column, select, join
 

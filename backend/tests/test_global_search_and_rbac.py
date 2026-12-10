@@ -2,7 +2,7 @@
 Tests for Global Search API and Field-Level RBAC endpoints.
 """
 import pytest
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.middleware.permission import get_user_permissions_summary, FIELD_PERMISSIONS_BY_ROLE
 
 

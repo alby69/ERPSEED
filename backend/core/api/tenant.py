@@ -4,7 +4,7 @@ Tenant management API endpoints.
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.models import Tenant
 from backend.core.services import TenantContext, PermissionService, Permission
 from backend.core.api.tenant_schemas import (

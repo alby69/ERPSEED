@@ -1,5 +1,5 @@
 import logging
-from backend.models.system import SysReadModel
+from backend.modules.builder.infrastructure.models import SysReadModel
 from backend.extensions import db
 from sqlalchemy.dialects.postgresql import insert
 

@@ -30,30 +30,17 @@ from .plugins.registry import PluginRegistry, create_plugin_manager
 from .app import CompositionRoot
 
 # Import Models from organized models package
-from .models import (
-    User,
-    Project,
-    Product,
-    ProductStock,
-    SalesOrder,
-    SalesOrderLine,
-    PurchaseOrder,
-    PurchaseOrderLine,
-    AIConversation,
-    ChartLibraryConfig,
-    UserRole,
-    SysModel,
-    SysField,
-    SysView,
-    SysComponent,
-    SysAction,
-    SysChart,
-    SysDashboard,
-    SysModelVersion,
-    Tenant,
-    TenantMember,
-    Soggetto,
-)
+from backend.modules.users.infrastructure.models import User, UserRole
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.products.infrastructure.models import Product, ProductStockModel as ProductStock
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
+from backend.modules.purchases.infrastructure.models import PurchaseOrder, PurchaseOrderLine
+from backend.modules.ai.infrastructure.models import AIConversation
+from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
+from backend.modules.builder.infrastructure.models import SysModel, SysField, SysView, SysComponent, SysAction, SysChart, SysDashboard, SysModelVersion
+from backend.core.models.tenant import Tenant
+from backend.core.models.tenant_member import TenantMember
+from backend.modules.entities.soggetto import Soggetto
 
 # Import Core API blueprints
 from .core.api.auth import auth_bp as core_auth_bp

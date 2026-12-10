@@ -27,7 +27,7 @@ class BuilderService(BaseService):
         Returns:
             Tuple of (models, pagination_headers).
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from ..utils import apply_filters, apply_sorting, paginate
 
         query = SysModel.query
@@ -58,7 +58,7 @@ class BuilderService(BaseService):
         Returns:
             SysModel instance with fields loaded.
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from sqlalchemy.orm import joinedload
 
         # Eagerly load the fields relationship
@@ -85,7 +85,7 @@ class BuilderService(BaseService):
         Raises:
             409: If model name already exists in project.
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         existing = SysModel.query.filter_by(
             project_id=project_id,
@@ -137,7 +137,7 @@ class BuilderService(BaseService):
         Raises:
             409: If new name conflicts with existing model.
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         model = self.db.session.get(SysModel, model_id)
         if not model:
@@ -179,7 +179,7 @@ class BuilderService(BaseService):
         Args:
             model_id: ID of the model to delete.
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         model = self.db.session.get(SysModel, model_id)
         if not model:
@@ -217,7 +217,7 @@ class BuilderService(BaseService):
         Raises:
             409: If field name already exists.
         """
-        from ..models import SysField
+        from backend.modules.builder.infrastructure.models import SysField
 
         existing = SysField.query.filter_by(
             model_id=model_id,
@@ -259,7 +259,7 @@ class BuilderService(BaseService):
         Returns:
             Updated SysField.
         """
-        from ..models import SysField
+        from backend.modules.builder.infrastructure.models import SysField
 
         field = self.db.session.get(SysField, field_id)
         if not field:
@@ -294,7 +294,7 @@ class BuilderService(BaseService):
         Args:
             field_id: ID of the field to delete.
         """
-        from ..models import SysField
+        from backend.modules.builder.infrastructure.models import SysField
 
         field = self.db.session.get(SysField, field_id)
         if not field:
@@ -318,7 +318,7 @@ class BuilderService(BaseService):
         Returns:
             List of SQL commands executed.
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from ..utils import generate_schema_diff_sql, log_audit
 
         model = self.db.session.get(SysModel, model_id)
@@ -362,7 +362,7 @@ class BuilderService(BaseService):
         Warning:
             This will delete all data in the table!
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
         from ..utils import get_table_object, serialize_value, log_audit
         from flask import current_app
         import os
@@ -437,7 +437,7 @@ class BuilderService(BaseService):
         Returns:
             Newly created SysModel.
         """
-        from ..models import SysModel, SysField
+        from backend.modules.builder.infrastructure.models import SysModel, SysField
         from ..utils import log_audit
 
         source_model = self.db.session.get(SysModel, model_id)
@@ -500,7 +500,7 @@ class BuilderService(BaseService):
         Returns:
             List of backup filenames.
         """
-        from ..models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         model = self.db.session.get(SysModel, model_id)
         if not model:
@@ -534,7 +534,7 @@ class BuilderService(BaseService):
         Returns:
             Tuple of (logs, total_count).
         """
-        from ..models import AuditLog
+        from backend.core.models.audit import AuditLog
 
         query = AuditLog.query.order_by(desc(AuditLog.timestamp))
         pagination = query.paginate(page=page, per_page=per_page, error_out=False)

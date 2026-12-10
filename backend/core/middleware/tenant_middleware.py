@@ -77,7 +77,7 @@ class TenantMiddleware:
                 userId = get_jwt_identity()
                 if userId:
                     # Lazy import to avoid circular dependency
-                    from backend.models import User
+                    from backend.modules.users.infrastructure.models import User
                     user = User.query.get(int(userId))
                     if user:
                         if user.tenant:
@@ -102,7 +102,7 @@ class TenantMiddleware:
             userId = get_jwt_identity()
             if userId:
                 # Lazy import to avoid circular dependency
-                from backend.models import User
+                from backend.modules.users.infrastructure.models import User
                 return User.query.get(int(userId))
         except Exception:
             pass

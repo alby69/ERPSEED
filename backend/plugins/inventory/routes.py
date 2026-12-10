@@ -497,7 +497,7 @@ class StockSummary(MethodView):
     def get(self, tenant_id):
         """Get stock summary (all products with total stock levels)."""
 
-        from backend.models import Product
+        from backend.modules.products.infrastructure.models import Product
         from sqlalchemy import func
 
         # Get total stock per product
@@ -538,7 +538,7 @@ class LowStockReport(MethodView):
         """Get products below reorder level."""
 
         # Products where available stock <= reorder level
-        from backend.models import Product
+        from backend.modules.products.infrastructure.models import Product
         from sqlalchemy import func, case
 
         results = db.session.query(

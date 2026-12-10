@@ -44,7 +44,7 @@ class QueryBuilder:
 
     def _get_table(self):
         """Get the SQLAlchemy table for this model."""
-        from backend.models import SysModel
+        from backend.modules.builder.infrastructure.models import SysModel
 
         sys_model = SysModel.query.filter(
             SysModel.technical_name == self.model_name,

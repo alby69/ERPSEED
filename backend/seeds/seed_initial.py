@@ -4,7 +4,7 @@ Crea l'utente owner e il primo tenant.
 """
 from backend import create_app
 from backend.extensions import db
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 from backend.core.models import Tenant, TenantMember
 from backend.core.models.modulo import Modulo, ModuloAttivato
 from backend.modules.entities import Soggetto, Ruolo, Indirizzo, Contatto

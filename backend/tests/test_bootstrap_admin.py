@@ -2,7 +2,7 @@ import pytest
 
 from backend.create_admin import bootstrap_admin, validate_bootstrap_credentials
 from backend.extensions import db
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 
 
 def test_validate_bootstrap_credentials():

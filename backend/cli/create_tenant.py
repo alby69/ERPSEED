@@ -4,7 +4,7 @@ Create initial tenant and admin user.
 import click
 from backend.extensions import db
 from backend.core.models import Tenant
-from backend.models import User
+from backend.modules.users.infrastructure.models import User
 
 
 @click.command('create-tenant')

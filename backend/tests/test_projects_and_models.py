@@ -1,6 +1,6 @@
 """Test per Progetti e Modelli Dinamici (pre-esistente, aggiornato)."""
 from backend.extensions import db
-from backend.models import SysModel
+from backend.modules.builder.infrastructure.models import SysModel
 
 
 def test_project_crud(client, auth_headers):

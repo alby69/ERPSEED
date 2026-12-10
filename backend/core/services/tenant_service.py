@@ -148,7 +148,7 @@ class TenantService:
         user_count = tenant.users.count()
 
         # Count projects
-        from backend.models import Project
+        from backend.modules.projects.infrastructure.models import Project
 
         project_count = Project.query.filter_by(tenant_id=tenant_id).count()
 

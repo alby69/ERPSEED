@@ -5,7 +5,8 @@ os.environ["JWT_SECRET_KEY"] = "this-is-a-32-character-long-secret-key-for-testi
 
 from backend import create_app
 from backend.extensions import db
-from backend.models import Project, SysModel
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.builder.infrastructure.models import SysModel
 from backend.modules.wizard.services import domain_analysis_service, wizard_provisioning_service
 
 
@@ -18,7 +19,7 @@ class WizardTestCase(unittest.TestCase):
         self.app_context.push()
         db.create_all()
 
-        from backend.models import User
+        from backend.modules.users.infrastructure.models import User
         user = User(email='admin@example.com', role='admin')
         db.session.add(user)
         db.session.flush()

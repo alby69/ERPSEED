@@ -4,7 +4,7 @@ Verifica CRUD, gestione righe, completamento con aggiornamento scorte
 e vincoli su DDT già completati.
 """
 from backend.extensions import db
-from backend.models import Product
+from backend.modules.products.infrastructure.models import Product
 
 
 def _create_product(app):
