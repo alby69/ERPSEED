@@ -1,0 +1,12 @@
+name: outbox
+version: 1.0.0
+api_version: 1
+requires: []
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

@@ -28,14 +28,24 @@ from backend.modules.sales.domain import (
 )
 from backend.modules.sales.infrastructure.repository import SalesOrderRepository
 from backend.modules.entities.soggetto import Soggetto
+from backend.modules.outbox.application.service import get_outbox_service
 
 logger = logging.getLogger(__name__)
 
 
+def _commit_with_events(handler, *events_with_aggregate):
+    """Stage the events in the current transaction, commit, then relay."""
+    for event, aggregate in events_with_aggregate:
+        handler.outbox.record(event, aggregate)
+    handler.repository.db.session.commit()
+    handler.outbox.publish_pending()
+
+
 class CreateSalesOrderHandler(CreateHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -53,26 +63,27 @@ class CreateSalesOrderHandler(CreateHandler):
             result = self.repository.create({
                 **command.to_payload(),
                 "tenant_id": command.tenant_id
-            })
+            }, commit=False)
 
-            if self.event_bus:
-                event = SalesOrderCreatedEvent(
-                    order_id=result["id"],
-                    order_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = SalesOrderCreatedEvent(
+                order_id=result["id"],
+                order_data=result,
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "sales_order"))
 
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error creating sales order: {e}")
             return CommandResult.error(f"Failed to create order: {str(e)}")
 
 
 class UpdateSalesOrderHandler(UpdateHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -93,28 +104,30 @@ class UpdateSalesOrderHandler(UpdateHandler):
             result = self.repository.update(
                 command.entity_id,
                 command.tenant_id,
-                command.to_payload()
+                command.to_payload(),
+                commit=False,
             )
 
-            if self.event_bus and result:
-                event = SalesOrderUpdatedEvent(
-                    order_id=command.entity_id,
-                    old_data=result["old"],
-                    new_data=result["new"],
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = SalesOrderUpdatedEvent(
+                order_id=command.entity_id,
+                old_data=result["old"],
+                new_data=result["new"],
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "sales_order"))
 
             return CommandResult.ok(result["new"])
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error updating sales order: {e}")
             return CommandResult.error(f"Failed to update order: {str(e)}")
 
 
 class DeleteSalesOrderHandler(DeleteHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -132,26 +145,27 @@ class DeleteSalesOrderHandler(DeleteHandler):
             return CommandResult.error(check["reason"])
 
         try:
-            result = self.repository.delete(command.entity_id, command.tenant_id)
+            result = self.repository.delete(command.entity_id, command.tenant_id, commit=False)
 
-            if self.event_bus and result:
-                event = SalesOrderDeletedEvent(
-                    order_id=command.entity_id,
-                    order_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = SalesOrderDeletedEvent(
+                order_id=command.entity_id,
+                order_data=result,
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "sales_order"))
 
             return CommandResult.ok({"deleted": True, "order_id": command.entity_id})
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error deleting sales order: {e}")
             return CommandResult.error(f"Failed to delete order: {str(e)}")
 
 
 class ConfirmSalesOrderHandler(CommandHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -169,32 +183,36 @@ class ConfirmSalesOrderHandler(CommandHandler):
             return CommandResult.error("Only draft orders can be confirmed")
 
         try:
-            result = self.repository.confirm(command.entity_id, command.tenant_id)
+            result = self.repository.confirm(command.entity_id, command.tenant_id, commit=False)
 
-            if self.event_bus and result:
-                event = SalesOrderConfirmedEvent(
-                    order_id=command.entity_id,
-                    order_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
-                order_confirmed_event = OrderConfirmedEvent(
-                    order_id=command.entity_id,
-                    order_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(order_confirmed_event)
+            confirmed_event = SalesOrderConfirmedEvent(
+                order_id=command.entity_id,
+                order_data=result,
+                tenant_id=command.tenant_id
+            )
+            order_confirmed_event = OrderConfirmedEvent(
+                order_id=command.entity_id,
+                order_data=result,
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(
+                self,
+                (confirmed_event, "sales_order"),
+                (order_confirmed_event, "sales_order"),
+            )
 
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error confirming sales order: {e}")
             return CommandResult.error(f"Failed to confirm order: {str(e)}")
 
 
 class CancelSalesOrderHandler(CommandHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
+        self.outbox = outbox or get_outbox_service()
 
     @property
     def command_type(self) -> str:
@@ -212,24 +230,24 @@ class CancelSalesOrderHandler(CommandHandler):
             return CommandResult.error("Order cannot be cancelled in current status")
 
         try:
-            result = self.repository.cancel(command.entity_id, command.tenant_id)
+            result = self.repository.cancel(command.entity_id, command.tenant_id, commit=False)
 
-            if self.event_bus and result:
-                event = SalesOrderCancelledEvent(
-                    order_id=command.entity_id,
-                    order_data=result,
-                    tenant_id=command.tenant_id
-                )
-                self.event_bus.publish(event)
+            event = SalesOrderCancelledEvent(
+                order_id=command.entity_id,
+                order_data=result,
+                tenant_id=command.tenant_id
+            )
+            _commit_with_events(self, (event, "sales_order"))
 
             return CommandResult.ok(result)
         except Exception as e:
+            self.repository.db.session.rollback()
             logger.error(f"Error cancelling sales order: {e}")
             return CommandResult.error(f"Failed to cancel order: {str(e)}")
 
 
 class GetSalesOrderHandler(QueryHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
 
@@ -252,7 +270,7 @@ class GetSalesOrderHandler(QueryHandler):
 
 
 class ListSalesOrdersHandler(QueryHandler):
-    def __init__(self, repository: SalesOrderRepository, event_bus=None):
+    def __init__(self, repository: SalesOrderRepository, event_bus=None, outbox=None):
         self.repository = repository
         self.event_bus = event_bus
 

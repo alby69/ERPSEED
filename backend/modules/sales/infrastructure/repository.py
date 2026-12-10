@@ -26,7 +26,13 @@ class SalesOrderRepository:
         from backend.modules.entities.soggetto import Soggetto
         return Soggetto
 
-    def create(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _finish(self, commit: bool = True) -> None:
+        if commit:
+            self.db.session.commit()
+        else:
+            self.db.session.flush()
+
+    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
         SalesOrder = self._get_order_class()
         SalesOrderLine = self._get_line_class()
 
@@ -80,7 +86,7 @@ class SalesOrderRepository:
         order.total_amount = total
 
         self.db.session.add(order)
-        self.db.session.commit()
+        self._finish(commit)
 
         return self._to_dict(order)
 
@@ -136,7 +142,7 @@ class SalesOrderRepository:
             "per_page": per_page,
         }
 
-    def update(self, order_id: int, tenant_id: int, changes: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def update(self, order_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
         SalesOrder = self._get_order_class()
 
         order = SalesOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
@@ -153,13 +159,13 @@ class SalesOrderRepository:
             if hasattr(order, key) and key != "lines":
                 setattr(order, key, value)
 
-        self.db.session.commit()
+        self._finish(commit)
 
         new_data = self._to_dict(order)
 
         return {"old": old_data, "new": new_data}
 
-    def delete(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def delete(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
         SalesOrder = self._get_order_class()
 
         order = SalesOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
@@ -169,15 +175,15 @@ class SalesOrderRepository:
         order_data = self._to_dict(order)
 
         self.db.session.delete(order)
-        self.db.session.commit()
+        self._finish(commit)
 
         return order_data
 
-    def confirm(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
-        return self.update(order_id, tenant_id, {"status": "confirmed"})
+    def confirm(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+        return self.update(order_id, tenant_id, {"status": "confirmed"}, commit=commit)
 
-    def cancel(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
-        return self.update(order_id, tenant_id, {"status": "cancelled"})
+    def cancel(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+        return self.update(order_id, tenant_id, {"status": "cancelled"}, commit=commit)
 
     def check_can_delete(self, order_id: int, tenant_id: int) -> Dict[str, Any]:
         SalesOrder = self._get_order_class()

@@ -41,6 +41,8 @@ from backend.modules.builder.infrastructure.models import SysModel, SysField, Sy
 from backend.core.models.tenant import Tenant
 from backend.core.models.tenant_member import TenantMember
 from backend.modules.entities.soggetto import Soggetto
+from backend.modules.logistics.infrastructure.models import Carrier, Incoterm
+from backend.modules.outbox.infrastructure.models import OutboxEvent
 
 # Import Core API blueprints
 from .core.api.auth import auth_bp as core_auth_bp

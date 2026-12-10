@@ -108,12 +108,15 @@ class DeleteSalesOrderCommand(DeleteCommand):
 class ConfirmSalesOrderCommand(Command):
     """Command to confirm a sales order."""
 
+    entity_id: int = 0
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "ConfirmSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
             metadata=data.get("metadata", {}),
+            entity_id=data.get("entity_id", data.get("id", 0)),
         )
 
 
@@ -121,18 +124,23 @@ class ConfirmSalesOrderCommand(Command):
 class CancelSalesOrderCommand(Command):
     """Command to cancel a sales order."""
 
+    entity_id: int = 0
+
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "CancelSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
             metadata=data.get("metadata", {}),
+            entity_id=data.get("entity_id", data.get("id", 0)),
         )
 
 
 @dataclass
 class GetSalesOrderCommand(QueryCommand):
     """Command to get a single sales order."""
+
+    entity_id: int = 0
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "GetSalesOrderCommand":

@@ -63,6 +63,12 @@ class SalesService:
                 logger.warning(f"Could not initialize EventBus: {e}")
         return self._event_bus
 
+    @property
+    def outbox(self):
+        from backend.modules.outbox.application.service import get_outbox_service
+
+        return get_outbox_service()
+
     def _get_handler(self, command_name: str):
         if command_name not in self._handlers:
             handler_class = self.COMMAND_HANDLERS.get(command_name)
@@ -70,7 +76,8 @@ class SalesService:
                 return None
             self._handlers[command_name] = handler_class(
                 repository=self.repository,
-                event_bus=self.event_bus
+                event_bus=self.event_bus,
+                outbox=self.outbox,
             )
         return self._handlers[command_name]
 
@@ -113,12 +120,7 @@ class SalesService:
             return CommandResult.error(f"Unknown command: {command_name}")
 
         try:
-            cmd = command_class.from_dict(data)
-            if hasattr(cmd, 'entity_id') and not hasattr(cmd, 'entity_id'):
-                cmd.entity_id = data.get("entity_id", data.get("id", 0))
-            elif hasattr(cmd, 'entity_id'):
-                cmd.entity_id = data.get("entity_id", data.get("id", 0))
-            return cmd
+            return command_class.from_dict(data)
         except Exception as e:
             logger.error(f"Error parsing command {command_name}: {e}")
             return CommandResult.error(f"Invalid command data: {str(e)}")
