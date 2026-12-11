@@ -1,0 +1,17 @@
+name: projects
+version: 1.0.0
+api_version: 1
+requires:
+- builder@^1.0.0
+- users@^1.0.0
+optional: []
+provides:
+  ports: []
+  events:
+  - project.created@1
+  - project.updated@1
+  - project.deleted@1
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

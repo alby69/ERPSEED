@@ -1,0 +1,14 @@
+name: vat
+version: 1.0.0
+api_version: 1
+requires:
+- accounting@^1.0.0
+- tax@^1.0.0
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

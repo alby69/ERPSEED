@@ -4,15 +4,16 @@ Domain Models for Sales Service.
 Pure Python dataclasses representing sales concepts.
 """
 from dataclasses import dataclass, field
-from datetime import datetime, date
-from typing import Optional, Dict, Any, List
+from datetime import date as Date
+from datetime import datetime
+from typing import Any
 
 
 @dataclass
 class SalesOrderLine:
     """Domain model for sales order line."""
 
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     order_id: int = 0
     product_id: int = 0
@@ -20,8 +21,8 @@ class SalesOrderLine:
     quantity: float = 0.0
     unit_price: float = 0.0
     discount_percent: float = 0.0
-    tax_id: Optional[int] = None
-    uom_id: Optional[int] = None
+    tax_id: int | None = None
+    uom_id: int | None = None
     total_price: float = 0.0
 
     def calculate_total(self) -> float:
@@ -30,7 +31,7 @@ class SalesOrderLine:
         self.total_price = self.quantity * self.unit_price * discount_factor
         return self.total_price
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "tenant_id": self.tenant_id,
@@ -46,7 +47,7 @@ class SalesOrderLine:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "SalesOrderLine":
+    def from_dict(cls, data: dict[str, Any]) -> "SalesOrderLine":
         line = cls(
             id=data.get("id"),
             tenant_id=data.get("tenant_id", 0),
@@ -69,25 +70,25 @@ class SalesOrderLine:
 class SalesOrder:
     """Domain model for sales order."""
 
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     number: str = ""
-    date: date = field(default_factory=date.today)
+    date: Date = field(default_factory=Date.today)
     customer_id: int = 0
-    pricelist_id: Optional[int] = None
+    pricelist_id: int | None = None
     currency_id: str = "EUR"
-    payment_term_id: Optional[int] = None
-    billing_address_id: Optional[int] = None
-    shipping_address_id: Optional[int] = None
-    salesperson_id: Optional[int] = None
+    payment_term_id: int | None = None
+    billing_address_id: int | None = None
+    shipping_address_id: int | None = None
+    salesperson_id: int | None = None
     customer_reference: str = ""
-    warehouse_id: Optional[int] = None
+    warehouse_id: int | None = None
     status: str = "draft"
     type: str = "order"  # order, quote, delivery_note
-    expiry_date: Optional[date] = None  # for quotes
+    expiry_date: Date | None = None  # for quotes
     total_amount: float = 0.0
     notes: str = ""
-    lines: List[SalesOrderLine] = field(default_factory=list)
+    lines: list[SalesOrderLine] = field(default_factory=list)
 
     created_at: datetime = field(default_factory=datetime.utcnow)
     updated_at: datetime = field(default_factory=datetime.utcnow)
@@ -97,7 +98,7 @@ class SalesOrder:
         self.total_amount = sum(line.calculate_total() for line in self.lines)
         return self.total_amount
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "tenant_id": self.tenant_id,
@@ -123,16 +124,16 @@ class SalesOrder:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "SalesOrder":
-        lines = [SalesOrderLine.from_dict(l) for l in data.get("lines", [])]
+    def from_dict(cls, data: dict[str, Any]) -> "SalesOrder":
+        lines = [SalesOrderLine.from_dict(line) for line in data.get("lines", [])]
         ed = data.get("expiry_date")
         if ed and isinstance(ed, str):
-            ed = date.fromisoformat(ed)
+            ed = Date.fromisoformat(ed)
         d_val = data.get("date")
         if d_val and isinstance(d_val, str):
-            d_val = date.fromisoformat(d_val)
+            d_val = Date.fromisoformat(d_val)
         elif not d_val:
-            d_val = date.today()
+            d_val = Date.today()
 
         return cls(
             id=data.get("id"),
@@ -156,7 +157,7 @@ class SalesOrder:
             lines=lines,
         )
 
-    def validate(self) -> tuple[bool, List[str]]:
+    def validate(self) -> tuple[bool, list[str]]:
         errors = []
         if not self.number:
             errors.append("Order number is required")
@@ -173,12 +174,12 @@ class SalesOrder:
 class SalesOrderList:
     """Paginated list of sales orders."""
 
-    items: List[SalesOrder] = field(default_factory=list)
+    items: list[SalesOrder] = field(default_factory=list)
     total: int = 0
     page: int = 1
     per_page: int = 20
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "items": [o.to_dict() for o in self.items],
             "total": self.total,

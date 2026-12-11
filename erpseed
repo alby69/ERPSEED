@@ -19,7 +19,16 @@ def main(argv: list[str] | None = None) -> int:
         from backend.cli.__main__ import main as backend_main  # type: ignore[attr-defined]
 
         return backend_main(args)
-    print("Usage: erpseed schema apply <schema.yaml> [options]", file=sys.stderr)
+    if args and args[0] == "bootstrap":
+        from backend.cli.__main__ import main as backend_main  # type: ignore[attr-defined]
+
+        return backend_main(args)
+    print(
+        "Usage: erpseed schema apply <schema.yaml> [options]\n"
+        "       erpseed modules list|enable|disable|graph [--format text|mermaid]\n"
+        "       erpseed bootstrap [--email ... --password ...]",
+        file=sys.stderr,
+    )
     return 2
 
 

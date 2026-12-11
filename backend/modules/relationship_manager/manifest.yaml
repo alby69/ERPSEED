@@ -1,0 +1,15 @@
+name: relationship_manager
+version: 1.0.0
+api_version: 1
+requires:
+- builder@^1.0.0
+- projects@^1.0.0
+- users@^1.0.0
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

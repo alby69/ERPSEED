@@ -2,15 +2,15 @@
 Domain Package - Domain models and events for Sales Service.
 """
 
-from .models import SalesOrder, SalesOrderLine, SalesOrderList
 from .events import (
-    SalesOrderCreatedEvent,
-    SalesOrderUpdatedEvent,
-    SalesOrderConfirmedEvent,
     OrderConfirmedEvent,
     SalesOrderCancelledEvent,
+    SalesOrderConfirmedEvent,
+    SalesOrderCreatedEvent,
     SalesOrderDeletedEvent,
+    SalesOrderUpdatedEvent,
 )
+from .models import SalesOrder, SalesOrderLine, SalesOrderList
 
 __all__ = [
     "SalesOrder",

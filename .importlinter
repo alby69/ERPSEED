@@ -1,11 +1,53 @@
 [importlinter]
 root_package = backend
+include_external_packages = True
 
-[importlinter:contract:modules-independent]
-name = Moduli backend indipendenti dai modelli legacy
+[importlinter:contract:kernel-independent]
+name = Il kernel non dipende da app o moduli
 type = forbidden
 source_modules =
-    backend.modules.*
+    backend.kernel
 forbidden_modules =
-    backend.models
-    backend.plugins
+    backend.app
+    backend.modules
+
+[importlinter:contract:domain-pure]
+name = Il dominio non dipende da framework
+type = forbidden
+source_modules =
+    backend.modules.sales.domain
+    backend.modules.purchases.domain
+    backend.modules.products.domain
+    backend.modules.invoicing.domain
+    backend.modules.tax.domain
+forbidden_modules =
+    flask
+    sqlalchemy
+    redis
+
+[importlinter:contract:schema-compiler-pure]
+name = Il compilatore di schema non dipende da framework
+type = forbidden
+source_modules =
+    backend.schema.compiler
+    backend.schema.models
+    backend.schema.render
+    backend.schema.code_generator
+forbidden_modules =
+    flask
+    sqlalchemy
+    redis
+
+[importlinter:contract:leaf-modules-independent]
+name = I moduli foglia non si importano a vicenda
+type = independence
+modules =
+    backend.modules.accounting
+    backend.modules.contracts
+    backend.modules.crm
+    backend.modules.hr
+    backend.modules.pricing
+    backend.modules.project_management
+    backend.modules.report_designer
+    backend.modules.riba
+    backend.modules.uom

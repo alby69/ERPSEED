@@ -1,0 +1,29 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 99
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C90"]
+ignore = ["E501", "B008", "SIM108"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+python_version = "3.12"
+files = ["backend/kernel", "backend/modules/*/domain"]
+strict = true
+follow_imports = "silent"
+ignore_missing_imports = true
+warn_unused_ignores = false
+
+[tool.vulture]
+min_confidence = 80
+
+[tool.coverage.run]
+source = ["backend"]
+omit = ["*/tests/*", "*/__pycache__/*"]
+
+[tool.coverage.report]
+skip_empty = true

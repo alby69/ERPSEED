@@ -1,7 +1,4 @@
 from dataclasses import dataclass
-from typing import Generic, TypeVar
-
-T = TypeVar("T")
 
 
 @dataclass(frozen=True)
@@ -11,7 +8,7 @@ class Error:
 
 
 @dataclass(frozen=True)
-class Result(Generic[T]):
+class Result[T]:
     value: T | None = None
     error: Error | None = None
 

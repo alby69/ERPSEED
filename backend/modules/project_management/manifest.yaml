@@ -1,0 +1,14 @@
+name: project_management
+version: 1.0.0
+api_version: 1
+requires:
+- projects@^1.0.0
+- users@^1.0.0
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

@@ -1,11 +1,12 @@
 from dataclasses import dataclass
-from typing import Any, Dict
+from typing import Any
+
 from backend.shared.events.event import DomainEvent
 
 
 @dataclass
 class TaxRateCreatedEvent(DomainEvent):
-    def __init__(self, tax_rate_id: int, tax_rate_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, tax_rate_id: int, tax_rate_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="tax_rate.created",
             payload={
@@ -20,7 +21,7 @@ class TaxRateCreatedEvent(DomainEvent):
 
 @dataclass
 class TaxRateUpdatedEvent(DomainEvent):
-    def __init__(self, tax_rate_id: int, old_data: Dict[str, Any], new_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, tax_rate_id: int, old_data: dict[str, Any], new_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="tax_rate.updated",
             payload={
@@ -34,7 +35,7 @@ class TaxRateUpdatedEvent(DomainEvent):
 
 @dataclass
 class TaxRateDeletedEvent(DomainEvent):
-    def __init__(self, tax_rate_id: int, tax_rate_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, tax_rate_id: int, tax_rate_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="tax_rate.deleted",
             payload={

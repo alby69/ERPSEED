@@ -301,9 +301,23 @@ class ModuleRegistry:
     def is_enabled(self, name: str):
         return name in self._enabled
 
-    def graph(self):
-        lines = []
-        for manifest in self.resolve_order():
-            dependencies = ", ".join(manifest.requires) or "-"
-            lines.append(f"{manifest.name}@{manifest.version} -> {dependencies}")
-        return "\n".join(lines)
+    def graph(self, fmt: str = "text"):
+        if fmt == "text":
+            lines = []
+            for manifest in self.resolve_order():
+                dependencies = ", ".join(manifest.requires) or "-"
+                lines.append(f"{manifest.name}@{manifest.version} -> {dependencies}")
+            return "\n".join(lines)
+        if fmt == "mermaid":
+            ordered = self.resolve_order()
+            lines = ["flowchart TD"]
+            for manifest in ordered:
+                lines.append(
+                    f'    {manifest.name}["{manifest.name}@{manifest.version}"]'
+                )
+            for manifest in ordered:
+                for dependency in manifest.requires:
+                    required_name, _ = self._dependency_parts(dependency)
+                    lines.append(f"    {required_name} --> {manifest.name}")
+            return "\n".join(lines)
+        raise ValueError(f"Unsupported graph format '{fmt}'")

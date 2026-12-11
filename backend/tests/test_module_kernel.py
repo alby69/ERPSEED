@@ -1,12 +1,12 @@
-from pathlib import Path
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from backend.app import ModuleManifest, ModuleRegistry
-from backend.kernel import Money, Result, CommandBus
+from backend.kernel import CommandBus, Money, Result
 
 
 def test_money_uses_decimal_value():
@@ -30,12 +30,14 @@ def test_command_bus_dispatches_registered_handler():
 
 
 def test_registry_rejects_cycle():
-    registry = lambda: ModuleRegistry(
-        (
-            ModuleManifest("a", "1.0.0", requires=("b@^1.0.0",)),
-            ModuleManifest("b", "1.0.0", requires=("a@^1.0.0",)),
+    def registry():
+        return ModuleRegistry(
+            (
+                ModuleManifest("a", "1.0.0", requires=("b@^1.0.0",)),
+                ModuleManifest("b", "1.0.0", requires=("a@^1.0.0",)),
+            )
         )
-    )
+
     with pytest.raises(ValueError, match="Cyclic"):
         registry()
 
@@ -205,3 +207,60 @@ def test_repository_manifests_resolve():
     assert "lot@1.0.0" in registry.graph()
     assert "manufacturing@1.0.0" in registry.graph()
     assert "mrp@1.0.0" in registry.graph()
+
+
+def test_every_module_directory_declares_a_manifest():
+    root = Path(__file__).resolve().parents[2]
+    modules_dir = root / "backend" / "modules"
+    module_names = {
+        path.name
+        for path in modules_dir.iterdir()
+        if path.is_dir() and not path.name.startswith("_")
+    }
+    manifest_names = {
+        path.parent.name for path in modules_dir.glob("*/manifest.yaml")
+    }
+    assert module_names == manifest_names
+
+    registry = ModuleRegistry.scan(modules_dir)
+    for manifest in registry.list():
+        assert manifest.version == "1.0.0"
+        assert manifest.api_version == 1
+
+
+def test_module_graph_supports_mermaid_output():
+    root = Path(__file__).resolve().parents[2]
+    registry = ModuleRegistry.scan(root / "backend" / "modules")
+    mermaid = registry.graph(fmt="mermaid")
+
+    assert mermaid.startswith("flowchart TD")
+    assert 'sales["sales@1.0.0"]' in mermaid
+    assert "products --> sales" in mermaid
+    with pytest.raises(ValueError, match="Unsupported graph format"):
+        registry.graph(fmt="dot")
+
+
+def test_module_cli_outputs_mermaid_graph():
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        [sys.executable, "-m", "backend.cli", "modules", "graph", "--format", "mermaid"],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=root,
+    )
+    assert result.stdout.startswith("flowchart TD")
+    assert "products --> sales" in result.stdout
+
+
+def test_root_launcher_forwards_modules_command():
+    root = Path(__file__).resolve().parents[2]
+    result = subprocess.run(
+        [sys.executable, "erpseed", "modules", "graph", "--format", "mermaid"],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=root,
+    )
+    assert result.stdout.startswith("flowchart TD")
+    assert "products --> sales" in result.stdout

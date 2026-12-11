@@ -1,0 +1,14 @@
+name: purchase_returns
+version: 1.0.0
+api_version: 1
+requires:
+- inventory@^1.0.0
+- purchases@^1.0.0
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

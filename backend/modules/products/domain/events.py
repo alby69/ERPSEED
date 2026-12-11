@@ -5,7 +5,7 @@ Events are published when significant domain actions occur.
 Other services can subscribe to these events to react accordingly.
 """
 from dataclasses import dataclass
-from typing import Any, Dict
+from typing import Any
 
 from backend.shared.events.event import DomainEvent
 
@@ -14,7 +14,7 @@ from backend.shared.events.event import DomainEvent
 class ProductCreatedEvent(DomainEvent):
     """Published when a new product is created."""
 
-    def __init__(self, product_id: int, product_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, product_id: int, product_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="product.created",
             payload={
@@ -30,7 +30,7 @@ class ProductCreatedEvent(DomainEvent):
 class ProductUpdatedEvent(DomainEvent):
     """Published when a product is updated."""
 
-    def __init__(self, product_id: int, old_data: Dict[str, Any], new_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, product_id: int, old_data: dict[str, Any], new_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="product.updated",
             payload={
@@ -46,7 +46,7 @@ class ProductUpdatedEvent(DomainEvent):
 class ProductDeletedEvent(DomainEvent):
     """Published when a product is deleted."""
 
-    def __init__(self, product_id: int, product_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, product_id: int, product_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="product.deleted",
             payload={

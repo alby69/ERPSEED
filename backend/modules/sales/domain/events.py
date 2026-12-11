@@ -2,14 +2,14 @@
 Domain Events for Sales Service.
 """
 from dataclasses import dataclass
-from typing import Any, Dict
+from typing import Any
 
 from backend.shared.events.event import DomainEvent
 
 
 @dataclass
 class SalesOrderCreatedEvent(DomainEvent):
-    def __init__(self, order_id: int, order_data: Dict[str, Any], tenant_id: int):
+    def __init__(self, order_id: int, order_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="sales_order.created",
             payload={
@@ -24,7 +24,7 @@ class SalesOrderCreatedEvent(DomainEvent):
 
 @dataclass
 class SalesOrderUpdatedEvent(DomainEvent):
-    def __init__(self, order_id: int, old_data: Dict, new_data: Dict, tenant_id: int):
+    def __init__(self, order_id: int, old_data: dict[str, Any], new_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="sales_order.updated",
             payload={
@@ -38,7 +38,7 @@ class SalesOrderUpdatedEvent(DomainEvent):
 
 @dataclass
 class SalesOrderConfirmedEvent(DomainEvent):
-    def __init__(self, order_id: int, order_data: Dict, tenant_id: int):
+    def __init__(self, order_id: int, order_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="sales_order.confirmed",
             payload={
@@ -52,7 +52,7 @@ class SalesOrderConfirmedEvent(DomainEvent):
 
 @dataclass
 class OrderConfirmedEvent(DomainEvent):
-    def __init__(self, order_id: int, order_data: Dict, tenant_id: int):
+    def __init__(self, order_id: int, order_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="order.confirmed",
             payload={
@@ -66,7 +66,7 @@ class OrderConfirmedEvent(DomainEvent):
 
 @dataclass
 class SalesOrderCancelledEvent(DomainEvent):
-    def __init__(self, order_id: int, order_data: Dict, tenant_id: int):
+    def __init__(self, order_id: int, order_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="sales_order.cancelled",
             payload={
@@ -79,7 +79,7 @@ class SalesOrderCancelledEvent(DomainEvent):
 
 @dataclass
 class SalesOrderDeletedEvent(DomainEvent):
-    def __init__(self, order_id: int, order_data: Dict, tenant_id: int):
+    def __init__(self, order_id: int, order_data: dict[str, Any], tenant_id: int):
         super().__init__(
             event_type="sales_order.deleted",
             payload={

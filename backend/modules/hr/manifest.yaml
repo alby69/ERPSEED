@@ -1,0 +1,16 @@
+name: hr
+version: 1.0.0
+api_version: 1
+requires:
+- entities@^1.0.0
+optional: []
+provides:
+  ports: []
+  events:
+  - employee.created@1
+  - leave.requested@1
+  - leave.approved@1
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

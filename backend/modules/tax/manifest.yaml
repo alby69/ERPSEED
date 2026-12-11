@@ -1,0 +1,16 @@
+name: tax
+version: 1.0.0
+api_version: 1
+requires:
+- outbox@^1.0.0
+optional: []
+provides:
+  ports: []
+  events:
+  - tax_rate.created@1
+  - tax_rate.updated@1
+  - tax_rate.deleted@1
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

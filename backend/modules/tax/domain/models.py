@@ -1,23 +1,23 @@
 from dataclasses import dataclass, field
-from datetime import datetime, date
-from typing import Optional
+from datetime import date, datetime
+from typing import Any
 
 
 @dataclass
 class TaxRate:
-    id: Optional[int] = None
-    tenant_id: Optional[int] = None
+    id: int | None = None
+    tenant_id: int | None = None
     code: str = ""
     name: str = ""
     rate: float = 0.0
     description: str = ""
     is_active: bool = True
-    valid_from: Optional[date] = None
-    valid_to: Optional[date] = None
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
+    valid_from: date | None = None
+    valid_to: date | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
-    def validate(self) -> list:
+    def validate(self) -> list[str]:
         errors = []
         if not self.code:
             errors.append("code is required")
@@ -29,7 +29,7 @@ class TaxRate:
             errors.append("valid_from must be before valid_to")
         return errors
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "tenant_id": self.tenant_id,
@@ -45,7 +45,7 @@ class TaxRate:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "TaxRate":
+    def from_dict(cls, data: dict[str, Any]) -> "TaxRate":
         valid_from = data.get("valid_from")
         valid_to = data.get("valid_to")
         if isinstance(valid_from, str):
@@ -67,7 +67,7 @@ class TaxRate:
 
 @dataclass
 class TaxRateList:
-    items: list = field(default_factory=list)
+    items: list[TaxRate] = field(default_factory=list)
     total: int = 0
     page: int = 1
     per_page: int = 20

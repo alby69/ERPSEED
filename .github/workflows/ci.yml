@@ -22,7 +22,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   import-boundary:
-    name: Import Boundary Baseline
+    name: Import Boundary & Quality Gate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -33,11 +33,29 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install import-linter
-        run: pip install "import-linter>=2.0"
+      - name: Install quality tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install "import-linter>=2.0" "ruff>=0.6" "mypy>=1.12" "vulture>=2.11"
 
       - name: Check import boundary baseline
         run: python scripts/check_import_boundaries.py
+
+      - name: Check architectural contracts
+        env:
+          PYTHONPATH: "."
+        run: lint-imports
+
+      - name: Ruff (kernel, schema, domain)
+        run: |
+          ruff check backend/kernel backend/schema backend/modules/*/domain
+
+      - name: Mypy strict (kernel, domain)
+        run: mypy
+
+      - name: Vulture (kernel, schema, domain)
+        run: |
+          vulture backend/kernel backend/schema backend/modules/*/domain
 
   backend-test:
     name: Backend Tests (Pytest)

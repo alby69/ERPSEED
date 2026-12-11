@@ -1,11 +1,11 @@
 from dataclasses import dataclass, field
-from datetime import datetime, date
-from typing import Optional, List
+from datetime import date as Date
+from typing import Any
 
 
 @dataclass
 class SalesInvoiceLine:
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     invoice_id: int = 0
     product_id: int = 0
@@ -14,7 +14,7 @@ class SalesInvoiceLine:
     unit_price: float = 0.0
     discount_percent: float = 0.0
     tax_percent: float = 0.0
-    tax_id: Optional[int] = None
+    tax_id: int | None = None
     total: float = 0.0
 
     def calculate_total(self) -> float:
@@ -25,7 +25,7 @@ class SalesInvoiceLine:
         self.total = taxable + tax
         return self.total
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id, "tenant_id": self.tenant_id, "invoice_id": self.invoice_id,
             "product_id": self.product_id, "description": self.description,
@@ -35,40 +35,42 @@ class SalesInvoiceLine:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "SalesInvoiceLine":
+    def from_dict(cls, data: dict[str, Any]) -> "SalesInvoiceLine":
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
 
 @dataclass
 class SalesInvoice:
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     invoice_number: str = ""
     invoice_type: str = "AR"
     party_id: int = 0
-    sales_order_id: Optional[int] = None
-    date: date = field(default_factory=date.today)
-    due_date: Optional[date] = None
+    sales_order_id: int | None = None
+    date: Date = field(default_factory=Date.today)
+    due_date: Date | None = None
     description: str = ""
     notes: str = ""
     subtotal: float = 0.0
     tax_amount: float = 0.0
     total: float = 0.0
     status: str = "draft"
-    journal_entry_id: Optional[int] = None
-    created_by: Optional[int] = None
-    lines: List[SalesInvoiceLine] = field(default_factory=list)
+    journal_entry_id: int | None = None
+    created_by: int | None = None
+    lines: list[SalesInvoiceLine] = field(default_factory=list)
 
-    def calculate_totals(self):
-        self.subtotal = sum(line.calculate_total() for line in self.lines)
-        self.tax_amount = sum(
-            (line.quantity * line.unit_price * (1 - line.discount_percent / 100)) * (line.tax_percent / 100)
-            for line in self.lines if line.tax_percent > 0
-        )
+    def calculate_totals(self) -> float:
+        self.subtotal = 0.0
+        self.tax_amount = 0.0
+        for line in self.lines:
+            line.calculate_total()
+            taxable = line.quantity * line.unit_price * (1 - line.discount_percent / 100)
+            self.subtotal += taxable
+            self.tax_amount += taxable * (line.tax_percent / 100)
         self.total = self.subtotal + self.tax_amount
         return self.total
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id, "tenant_id": self.tenant_id, "invoice_number": self.invoice_number,
             "invoice_type": self.invoice_type, "party_id": self.party_id,
@@ -79,12 +81,21 @@ class SalesInvoice:
             "subtotal": self.subtotal, "tax_amount": self.tax_amount, "total": self.total,
             "status": self.status, "journal_entry_id": self.journal_entry_id,
             "created_by": self.created_by,
-            "lines": [l.to_dict() for l in self.lines],
+            "lines": [line.to_dict() for line in self.lines],
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> "SalesInvoice":
-        lines = [SalesInvoiceLine.from_dict(l) for l in data.get("lines", [])]
-        instance = cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__ and k != "lines"})
+    def from_dict(cls, data: dict[str, Any]) -> "SalesInvoice":
+        lines = [SalesInvoiceLine.from_dict(line) for line in data.get("lines", [])]
+        payload = {
+            key: value
+            for key, value in data.items()
+            if key in cls.__dataclass_fields__ and key != "lines"
+        }
+        for key in ("date", "due_date"):
+            value = payload.get(key)
+            if isinstance(value, str) and value:
+                payload[key] = Date.fromisoformat(value)
+        instance = cls(**payload)
         instance.lines = lines
         return instance

@@ -1,0 +1,14 @@
+name: automation
+version: 1.0.0
+api_version: 1
+requires:
+- dynamic_api@^1.0.0
+optional: []
+provides:
+  ports: []
+  events:
+  - webhook.triggered@1
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

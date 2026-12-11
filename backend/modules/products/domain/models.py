@@ -6,14 +6,14 @@ They are independent from SQLAlchemy models (infrastructure layer).
 """
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional, Dict, Any
+from typing import Any
 
 
 @dataclass
 class Product:
     """Domain model for Product entity."""
 
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     name: str = ""
     code: str = ""
@@ -27,13 +27,13 @@ class Product:
     current_stock: float = 0.0
     reorder_level: float = 0.0
     unit_of_measure: str = "pcs"
-    weight: Optional[float] = None
-    dimensions: Optional[str] = None
+    weight: float | None = None
+    dimensions: str | None = None
 
     created_at: datetime = field(default_factory=datetime.utcnow)
     updated_at: datetime = field(default_factory=datetime.utcnow)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
         return {
             "id": self.id,
@@ -57,7 +57,7 @@ class Product:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "Product":
+    def from_dict(cls, data: dict[str, Any]) -> "Product":
         """Create from dictionary."""
         return cls(
             id=data.get("id"),
@@ -106,7 +106,7 @@ class ProductList:
     page: int = 1
     per_page: int = 20
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "items": [p.to_dict() for p in self.items],
             "total": self.total,

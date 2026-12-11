@@ -2,13 +2,14 @@
 Domain Models for Purchases Service.
 """
 from dataclasses import dataclass, field
-from datetime import datetime, date
-from typing import Optional, Dict, Any, List
+from datetime import date as Date
+from datetime import datetime
+from typing import Any
 
 
 @dataclass
 class PurchaseOrderLine:
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     order_id: int = 0
     product_id: int = 0
@@ -16,9 +17,9 @@ class PurchaseOrderLine:
     quantity: float = 0.0
     unit_price: float = 0.0
     discount_percent: float = 0.0
-    tax_id: Optional[int] = None
-    uom_id: Optional[int] = None
-    expected_delivery_date: Optional[date] = None
+    tax_id: int | None = None
+    uom_id: int | None = None
+    expected_delivery_date: Date | None = None
     total_price: float = 0.0
     quantity_received: float = 0.0
 
@@ -27,7 +28,7 @@ class PurchaseOrderLine:
         self.total_price = self.quantity * self.unit_price * discount_factor
         return self.total_price
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "tenant_id": self.tenant_id,
@@ -45,10 +46,10 @@ class PurchaseOrderLine:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "PurchaseOrderLine":
+    def from_dict(cls, data: dict[str, Any]) -> "PurchaseOrderLine":
         edd = data.get("expected_delivery_date")
         if edd and isinstance(edd, str):
-            edd = date.fromisoformat(edd)
+            edd = Date.fromisoformat(edd)
         line = cls(
             id=data.get("id"),
             tenant_id=data.get("tenant_id", 0),
@@ -71,21 +72,21 @@ class PurchaseOrderLine:
 
 @dataclass
 class PurchaseOrder:
-    id: Optional[int] = None
+    id: int | None = None
     tenant_id: int = 0
     number: str = ""
-    date: date = field(default_factory=date.today)
+    date: Date = field(default_factory=Date.today)
     supplier_id: int = 0
     currency_id: str = "EUR"
-    payment_term_id: Optional[int] = None
-    buyer_id: Optional[int] = None
+    payment_term_id: int | None = None
+    buyer_id: int | None = None
     supplier_reference: str = ""
     landing_costs: float = 0.0
     status: str = "draft"
     total_amount: float = 0.0
-    expected_date: Optional[date] = None
+    expected_date: Date | None = None
     notes: str = ""
-    lines: List[PurchaseOrderLine] = field(default_factory=list)
+    lines: list[PurchaseOrderLine] = field(default_factory=list)
 
     created_at: datetime = field(default_factory=datetime.utcnow)
     updated_at: datetime = field(default_factory=datetime.utcnow)
@@ -94,7 +95,7 @@ class PurchaseOrder:
         self.total_amount = sum(line.calculate_total() for line in self.lines) + float(self.landing_costs or 0.0)
         return self.total_amount
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "tenant_id": self.tenant_id,
@@ -116,16 +117,16 @@ class PurchaseOrder:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "PurchaseOrder":
-        lines = [PurchaseOrderLine.from_dict(l) for l in data.get("lines", [])]
+    def from_dict(cls, data: dict[str, Any]) -> "PurchaseOrder":
+        lines = [PurchaseOrderLine.from_dict(line) for line in data.get("lines", [])]
         exp_d = data.get("expected_date")
         if exp_d and isinstance(exp_d, str):
-            exp_d = date.fromisoformat(exp_d)
+            exp_d = Date.fromisoformat(exp_d)
         d_val = data.get("date")
         if d_val and isinstance(d_val, str):
-            d_val = date.fromisoformat(d_val)
+            d_val = Date.fromisoformat(d_val)
         elif not d_val:
-            d_val = date.today()
+            d_val = Date.today()
 
         return cls(
             id=data.get("id"),
@@ -145,7 +146,7 @@ class PurchaseOrder:
             lines=lines,
         )
 
-    def validate(self) -> tuple[bool, List[str]]:
+    def validate(self) -> tuple[bool, list[str]]:
         errors = []
         if not self.number:
             errors.append("Order number is required")

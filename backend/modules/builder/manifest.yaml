@@ -1,0 +1,15 @@
+name: builder
+version: 1.0.0
+api_version: 1
+requires: []
+optional: []
+provides:
+  ports: []
+  events:
+  - model.created@1
+  - model.updated@1
+  - model.deleted@1
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

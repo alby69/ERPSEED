@@ -77,6 +77,8 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - Introdurre `manifest.yaml` e il **registro moduli** con risoluzione delle dipendenze e fallimento all'avvio su cicli o versioni incompatibili.
 - CLI: `erpseed modules list|enable|disable|graph`.
 
+**Avanzamento 7.1:** `backend/kernel/` e `backend/app/` sono presenti e usati dalla composition root. Tutti i **39** moduli sotto `backend/modules/` dichiarano `manifest.yaml` (nome, versione, `api_version`, dipendenze `requires`/`optional`, porte/eventi, migrazioni); `ModuleRegistry.scan` valida dipendenze, versioni e cicli e risolve l'ordine. `erpseed modules list|enable|disable|graph` è operativo; `graph` supporta `--format text|mermaid`. Il test `test_every_module_directory_declares_a_manifest` impedisce l'aggiunta di moduli senza manifesto. Le dipendenze dichiarate sono concettuali e prive di cicli: gli import reali tra moduli restano da rifattorizzare secondo SPEC-01.
+
 **7.2 Consolidamento strutturale** (SPEC-03)
 - Eliminare `backend/models/`: ogni modello nel modulo proprietario.
 - **Abolire `backend/plugins/`**: Accounting, HR, Inventory diventano moduli standard.
@@ -84,7 +86,7 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - Layout uniforme dei moduli (`domain/ application/ adapters/ migrations/ tests/`).
 - Ordine di migrazione: foglie del grafo → centro (`products`, `entities` → `inventory` → `sales`/`purchases` → `invoicing`).
 
-**Avanzamento 7.2:** ogni modello SQLAlchemy applicativo appartiene al modulo proprietario sotto `<modulo>/infrastructure/models.py`. `backend/models/`, `backend/models.py`, `backend/plugins/` sono stati rimossi; i consumer interni puntano ai moduli proprietari. `inventory` è un modulo unico; consolidamento **Module + inventory**, layout uniforme e manifest per i moduli conformi sono in lavorazione. Consolidamento `Module`/`Modulo` resta aperto. Lifecycle opzionale in `backend/app/plugin_registry.py`, discovery `backend/modules/<nome>/plugin.py`. Verifica `backend.models` / `backend.plugins` imports **0**; directory `backend/models/`, `backend/models.py`, `backend/plugins/` rimosse. Stampa reale + comandi CLI in [ARCHITECTURE](ARCHITECTURE.md) e [CHANGELOG](../CHANGELOG.md).
+**Avanzamento 7.2:** ogni modello SQLAlchemy applicativo appartiene al modulo proprietario sotto `<modulo>/infrastructure/models.py`. `backend/models/`, `backend/models.py`, `backend/plugins/` sono stati rimossi; i consumer interni puntano ai moduli proprietari. `inventory` è un modulo unico; il consolidamento **Module + inventory** e il layout uniforme sono in lavorazione; tutti i moduli hanno ora un `manifest.yaml` (vedi 7.1). Consolidamento `Module`/`Modulo` resta aperto. Lifecycle opzionale in `backend/app/plugin_registry.py`, discovery `backend/modules/<nome>/plugin.py`. Verifica `backend.models` / `backend.plugins` imports **0**; directory `backend/models/`, `backend/models.py`, `backend/plugins/` rimosse. Stampa reale + comandi CLI in [ARCHITECTURE](ARCHITECTURE.md) e [CHANGELOG](../CHANGELOG.md).
 
 **7.3 Comunicazione tra moduli** (SPEC-05)
 - [x] Porte (`Protocol`) per le letture sincrone; **eventi di dominio + outbox transazionale** per le scritture.
@@ -122,13 +124,15 @@ Le date sono indicative e vanno ricalibrate al termine della Fase 7.0 con i dati
 - `ruff` + `mypy --strict` su `kernel`/`domain`, `vulture` (codice morto), `jscpd` (duplicazioni), complessità ≤ 10.
 - *Characterization test* prima di ogni modulo toccato.
 
+**Avanzamento 7.6 (parziale):** configurazione unica in `pyproject.toml` (`ruff` con complessità mccabe ≤ 10, `mypy --strict` su `backend/kernel` e `backend/modules/*/domain`, `vulture`); nuovi contratti import-linter per kernel, purezza del dominio e del compilatore di schema, indipendenza dei moduli foglia. La CI esegue `ruff`, `mypy`, `vulture`, `lint-imports` e il controllo della baseline dei confini. Sul perimetro `kernel`/`domain` i gate sono verdi; `jscpd` full-repo, `ruff`/`mypy` full-repo e la riduzione LOC restano aperti. Aggiunti *characterization test* per i domini `sales`, `purchases`, `products`, `invoicing`, `tax` (copertura domain **98 %**), che hanno anche corretto due difetti reali: il doppio conteggio IVA in `SalesInvoice.calculate_totals` e il parsing delle date in `SalesInvoice.from_dict`.
+
 **Definition of Done Fase 7**
-- [ ] 0 violazioni `import-linter` (baseline azzerata)
+- [x] 0 violazioni `import-linter` (baseline azzerata; 4 contratti architetturali attivi)
 - [x] `backend/models/` rimosso
 - [x] `backend/plugins/` rimosso
 - [ ] 1 solo bus eventi, 1 solo compilatore di schema
 - [ ] Duplicazione `jscpd` < 3 %; righe backend −15 % a parità di funzioni
-- [ ] Copertura `domain/` ≥ 90 % sui moduli migrati
+- [x] Copertura `domain/` ≥ 90 % sui moduli migrati (98 % sui domini con codice)
 
 ---
 

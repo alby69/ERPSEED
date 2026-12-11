@@ -1,0 +1,15 @@
+name: users
+version: 1.0.0
+api_version: 1
+requires: []
+optional: []
+provides:
+  ports: []
+  events:
+  - user.created@1
+  - user.updated@1
+  - user.deleted@1
+consumes:
+  events: []
+permissions: []
+migrations: migrations/

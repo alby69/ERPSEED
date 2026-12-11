@@ -24,8 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Capabilities API discovery endpoint documentation (`/api/v1/ai/capabilities`) and Purchase Returns endpoints (`/api/v1/purchase-returns`) in `docs/API.md`.
 - Comprehensive business user operational guides for all 24 ERP modules in `docs/USER_MANUAL.md`.
 - Column customization code examples (`useColumnManagerWithDrawer` and `ColumnSettingsButton`) in `docs/FRONTEND_GUIDE.md`.
+- **Manifest per tutti i moduli:** i 39 moduli sotto `backend/modules/` dichiarano ora `manifest.yaml` con dipendenze concettuali, porte/eventi e migrazioni; `ModuleRegistry.scan` li valida senza cicli. Test di copertura manifest aggiunto.
+- **Grafo moduli Mermaid:** `erpseed modules graph --format mermaid` (oltre a `text`) per documentare e verificare il grafo delle dipendenze.
+- **Quality gate (Fase 7.6):** `pyproject.toml` con `ruff` (complessità ≤ 10), `mypy --strict` su kernel/domain e `vulture`; `.importlinter` con contratti per kernel, dominio puro, compilatore schema e moduli foglia; job CI dedicato a `ruff`, `mypy`, `vulture` e `lint-imports`.
+- **Characterization test dei domini** `sales`, `purchases`, `products`, `invoicing`, `tax` in `backend/tests/test_domain_models.py`.
 
 ### Changed
+- **Fase 7.1 avanzata:** kernel e composition root collegati a un registro che conosce tutti i 39 moduli; CLI `modules` con formato Mermaid. Le dipendenze nei manifest sono concettuali e acicliche; la rimozione degli import diretti tra moduli resta lavoro di rifattorizzazione.
+- **Fase 7.6 (quality gate, nuovo incremento):** `ruff`, `mypy --strict` e `vulture` verdi su `kernel`/`schema`/`domain`, complessità ≤ 10, 4 contratti import-linter verdi, baseline confini **0**; copertura domain **98 %**. `jscpd` full-repo, `ruff`/`mypy` full-repo e riduzione LOC restano aperti. Verifica **283 passed**.
 - **Fase 7.6 parziale:** `ruff --fix` scoped su `kernel`/`schema`, `mypy --strict` su `backend.kernel` verde; `vulture`, `jscpd` scoped eseguiti; `jscpd` scoped **1.98 %**; `ruff`/`mypy` full repo + checklist globali non ancora chiusi. Fix root `requirements.txt`: `-r backend/requirements.txt`. Verifica **271 passed**, boundary **0**, frontend **37 passed**, build verde.
 - **Fase 7.5 completata:** client TypeScript generato da OpenAPI `frontend/src/api/generated/openapi.ts`, `client.ts`, `npm run generate:api`, `openapi-typescript`, `openapi-fetch`; `backend/openapi.json` aggiunta `POST /api/v1/documents/preview-totals`. Totali canonici backend `calculate_document_totals`, `Decimal`, rounding `ROUND_HALF_UP`, gross/discount/imponibile/IVA/totale per riga e documento, `tax_id`, `tax_rate`, policy per-line document sum; `useDocumentTotals`; `InlineEditableTable` non calcola più `total_price`, `subtotal`, discount, IVA, grand total; rendering `subtotal`, `discount`, `taxable`, `vat`, `total`. `cashrec` estratto in `frontend/packages/cashrec`, `@erpseed/cashrec`, `frontend/src/lib/cashrec` shim; `CashRecTool`. `GenericCrudPage` `schemaDriven` + `schemaFields`, `backend.schema.render_ui`. Frontend **37 passed**, build verde; backend **271 passed**, boundary **0**.
 - **Fase 7.4 completata:** nuovo `backend/schema`, compilatore canonico puro `SchemaSpec → CompiledArtifacts`, `compile_schema`, `apply_schema`, `apply_runtime`, mode build-time/runtime; `CodeGenerator` spostato in `backend/schema/code_generator.py`; `core.scaffold` shim; Builder adapter; `generate_schema_diff_sql`; scaffold + `scaffold_from_yaml` + Builder convergono. Output modello/API/scaffolding, migration SQL, JSON Schema, TypeScript, UI; `erpseed schema apply`, `python -m backend.cli schema`, root `erpseed`, `erpseed.cmd`; custom per-tenant JSONB + GIN `custom_fields`, `tenant_id`, typed extension. Test `test_schema_compiler`. Full suite 263 passed; boundary 0. ADR [0003](docs/adr/0003-schema-fonte-unica.md).
@@ -59,6 +65,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `docs/DEVELOPER_GUIDE.md` tutorial for creating new modules to enforce the CQRS pattern.
 - Converted core architecture and dependency diagrams in `docs/ARCHITECTURE.md` and `docs/IMPLEMENTATION_PLAN.md` to GitHub-native Mermaid syntax.
 - Standardized documentation metadata footers across `docs/`.
+
+### Fixed
+- `SalesInvoice.calculate_totals` non somma più due volte l'IVA: `subtotal` è al netto dell'imposta, `tax_amount` calcolato per riga, `total = subtotal + tax_amount`.
+- `SalesInvoice.from_dict` converte `date`/`due_date` ISO in oggetti `date`, evitando `AttributeError` in `to_dict`.
+- Rimossi import inutilizzati e modernizzati tipi/import nei domini `sales`, `purchases`, `products`, `invoicing`, `tax`; `Result` usa la sintassi generica PEP 695.
 
 ### Documentation history
 

@@ -1,0 +1,14 @@
+name: wizard
+version: 1.0.0
+api_version: 1
+requires:
+- ai@^1.0.0
+- builder@^1.0.0
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/
