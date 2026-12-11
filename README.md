@@ -82,6 +82,12 @@ I modelli SQLAlchemy appartengono ai moduli proprietari; **non esiste un model l
 PYTHONPATH=. JWT_SECRET_KEY=test-secret-key-very-long-and-secure-enough python -m pytest backend/tests backend/shared/events
 python scripts/check_import_boundaries.py
 
+# Quality gate Fase 7.6 (kernel, schema, domain)
+ruff check backend/kernel backend/schema backend/modules/*/domain
+mypy
+vulture backend/kernel backend/schema backend/modules/*/domain
+PYTHONPATH=. lint-imports
+
 # Frontend
 cd frontend
 npm install
@@ -94,6 +100,12 @@ CI esegue backend, frontend, controlli di repository e documentazione. Dettagli 
 
 Ingresso unico: [docs/INDEX.md](docs/INDEX.md).
 
+### Roadmap corrente
+
+**Feature freeze Fase 7.** Completati: Fase 7.0 (tranne metadati GitHub esterni), 7.3, 7.4, 7.5; **7.1 parziale**; **7.2 parziale**; **7.6 parziale**; Fasi 8–12 pendenti.
+
+Dettaglio sintetico in [Roadmap](docs/ROADMAP.md); specifica in [TECHNICAL_SPEC_ENTERPRISE](docs/TECHNICAL_SPEC_ENTERPRISE.md); decisioni e verifiche in [CHANGELOG](CHANGELOG.md). **39 moduli** hanno `manifest.yaml`; `ModuleRegistry` risolve grafo `text` / `mermaid`. Modelli legacy `backend/models`, `backend/plugins`, `Modulo`, `ModuloAttivato` sono rimossi.
+
 Scelte rapide:
 - [Avviare](docs/GETTING_STARTED.md)
 - [Architettura](docs/ARCHITECTURE.md)
@@ -102,7 +114,6 @@ Scelte rapide:
 - [Manuale utente](docs/USER_MANUAL.md)
 - [API](docs/API.md)
 - [AgentMesh](docs/AGENTMESH.md)
-- [Roadmap Fase 7+](docs/ROADMAP.md) e [specifica enterprise](docs/TECHNICAL_SPEC_ENTERPRISE.md)
 - [Changelog](CHANGELOG.md)
 
 ---

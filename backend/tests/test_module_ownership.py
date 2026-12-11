@@ -266,6 +266,21 @@ def test_legacy_models_package_has_been_removed():
         raise AssertionError("backend.models is still importable")
 
 
+def test_legacy_modulo_catalog_models_have_been_removed():
+    import importlib
+
+    legacy_file = (
+        Path(__file__).resolve().parents[1] / "core" / "models" / "modulo.py"
+    )
+    assert not legacy_file.exists()
+    try:
+        importlib.import_module("backend.core.models.modulo")
+    except ModuleNotFoundError:
+        pass
+    else:
+        raise AssertionError("backend.core.models.modulo is still importable")
+
+
 def test_legacy_plugins_package_has_been_removed():
     legacy_package = Path(__file__).resolve().parents[1] / "plugins"
     assert not legacy_package.exists(), (

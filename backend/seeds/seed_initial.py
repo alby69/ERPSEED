@@ -2,12 +2,15 @@
 Seed iniziale per il database.
 Crea l'utente owner e il primo tenant.
 """
+from datetime import datetime
+
 from backend import create_app
-from backend.extensions import db
-from backend.modules.users.infrastructure.models import User
 from backend.core.models import Tenant, TenantMember
-from backend.core.models.modulo import Modulo, ModuloAttivato
-from backend.modules.entities import Soggetto, Ruolo, Indirizzo, Contatto
+from backend.core.models.module_definition import ModuleDefinition
+from backend.core.models.tenant_module import TenantModule
+from backend.extensions import db
+from backend.modules.entities import Contatto, Indirizzo, Ruolo, Soggetto
+from backend.modules.users.infrastructure.models import User
 
 
 def init_db():
@@ -60,35 +63,47 @@ def init_db():
         # Create core modules
         print("Creating core modules...")
 
-        # Core module
-        core_modulo = Modulo.query.filter_by(nome='core').first()
-        if not core_modulo:
-            core_modulo = Modulo(
-                nome='core',
-                versione='1.0.0_20260219',
-                titolo='Core Entities',
-                descrizione='Entità core del sistema: Soggetto, Ruolo, Indirizzo, Contatto',
-                autore='ERPSeed',
-                tipo='core',
-                stato='attivo',
-                dipendenze=[],
-                config_schema={},
-                definizione='{}'
+        # Core module (canonical catalog + tenant activation)
+        core_module = ModuleDefinition.query.filter_by(module_id='core').first()
+        if not core_module:
+            core_module = ModuleDefinition(
+                module_id='core',
+                name='Core Entities',
+                description='Entità core del sistema: Soggetto, Ruolo, Indirizzo, Contatto',
+                category='core',
+                version='1.0.0',
+                is_free=True,
+                price=None,
+                plan_required='starter',
+                dependencies=[],
+                core_version_min='1.0.0',
+                icon='box',
+                menu_position=100,
+                is_active=True,
             )
-            db.session.add(core_modulo)
+            db.session.add(core_module)
             db.session.flush()
         else:
             print("Core module already exists, reusing.")
 
         # Activate core module for the tenant
-        attivazione = ModuloAttivato(
+        activation = TenantModule.query.filter_by(
             tenant_id=tenant.id,
-            modulo_id=core_modulo.id,
-            config_tenant={},
-            attivato_da_id=owner.id,
-            stato='attivo'
-        )
-        db.session.add(attivazione)
+            module_id='core',
+        ).first()
+        if activation:
+            activation.is_enabled = True
+            activation.enabled_at = datetime.utcnow()
+            activation.disabled_at = None
+            activation.config = {}
+        else:
+            db.session.add(TenantModule(
+                tenant_id=tenant.id,
+                module_id='core',
+                is_enabled=True,
+                enabled_at=datetime.utcnow(),
+                config={},
+            ))
 
         # Create default roles for the tenant
         print("Creating default roles...")

@@ -15,7 +15,7 @@
 
 - **Fase 7.0:** audit baseline, controlli confini, documentazione, no credenziali admin, PostgreSQL CI; punti residui in roadmap (es. GitHub metadata).
 - **Fase 7.1:** `backend/kernel`, `backend/app`, `ModuleRegistry`, manifest, CLI moduli, composition root; Fase 7.2 ha rimosso modelli/plugin legacy.
-- **Fase 7.2:** modelli proprietari per modulo, `backend/models*` / `backend/plugins` rimossi, `backend.plugins` / `backend.models` vietati; `inventory` unico; consolidamento `Module`/`Modulo`, layout e manifest resta in lavorazione.
+- **Fase 7.2:** modelli proprietari per modulo, `backend/models*` / `backend/plugins` rimossi, `backend.plugins` / `backend.models` vietati; `inventory` unico; `Modulo`/`ModuloAttivato` legacy rimossi e seed su `ModuleDefinition` + `TenantModule`; consolidamento `Module`, `ModuleDefinition`, `TenantModule`, layout e manifest resta in lavorazione.
 - **Fase 7.3:** porte `Protocol`, outbox transazionale, eventi Sales/Products/Purchases/Tax, `outbox_event`, `processed_event`, consumer unici + idempotenza, relay schedulato, contratti eventi versionati, policy tenant, scaffold CQRS. [ADR 0004](adr/0004-domain-events-single-bus.md).
 - **Non ancora completate:** Fase 7.4 fonte schema unica; Fase 7.5 frontend senza logica di dominio; Fase 7.6 igiene codice; Fasi 8-12. In particolare **no claim** RLS, `Money` ovunque, ledger immutabile, `contracts/events` per migrazione automatica client, relay exactly-once: consegna outbox at-least-once + consumer idempotenti.
 - Contratto eventi corrente non richiede nuovi eventi temporanei di test; i contratti `@1` pubblici vivono in `contracts/events/`, breaking change `@2`.
@@ -78,7 +78,7 @@ Severità: 🔴 alta · 🟡 media · 🟢 bassa. Confidenza: [OSS] / [IPO].
 | ID | Severità | Rilievo | Conf. | Violazione |
 | --- | --- | --- | --- | --- |
 | **F-01** [Chiuso Fase 7.2] | 🔴 | Baseline storica; `backend/models/`, `backend/models.py`, `backend/plugins/` rimossi Fase 7.2; modelli nel modulo proprietario. Rischio mitigato; verifica `backend.models` / `backend.plugins`. | [OSS] struttura / [IPO] duplicazione | DRY |
-| **F-02** [Parziale Fase 7.2] | 🔴 | `backend.models`, `backend.plugins`, `backend/models/`, `backend/models.py`, `backend/plugins/` rimossi/vietati; `backend.plugin_system` non usato; estensione = **module**; `backend.app.plugin_registry` + `plugin.py` opzionale. `inventory` è un modulo unico; consolidamento `Module`/`Modulo`, `ModuleDefinition`, `TenantModule`, `Modulo` resta aperto. | [OSS] struttura | KISS, DRY |
+| **F-02** [Parziale Fase 7.2] | 🔴 | `backend.models`, `backend.plugins`, `backend/models/`, `backend/models.py`, `backend/plugins/` rimossi/vietati; `backend.plugin_system` non usato; estensione = **module**; `backend.app.plugin_registry` + `plugin.py` opzionale. `inventory` è un modulo unico; `Modulo`/`ModuloAttivato` legacy rimossi, seed ora usa `ModuleDefinition` + `TenantModule`; consolidamento `Module`, `ModuleDefinition`, `TenantModule` resta aperto. | [OSS] struttura | KISS, DRY |
 | **F-03** | 🔴 | Tre generatori: `dynamic_api`, `builder`, scaffold YAML. Senza un'unica fonte di metadati si moltiplicano schemi, validazioni e UI. | [OSS] struttura / [IPO] sovrapposizione | DRY, Unix |
 | **F-04** | 🔴 | Isolamento tenant dichiarato a livello di middleware; il tenant può arrivare da header o sottodominio. Se non vincolato al claim JWT e non imposto dal DB, è superficie di data leak. | [OSS] README / [IPO] debolezza | Sicurezza |
 | **F-05** [Chiuso Fase 7.0] | 🔴 | Credenziali amministrative predefinite nel README e nei seed. | [OSS] | Sicurezza |
@@ -269,7 +269,7 @@ forbidden_modules =
 | --- | --- |
 | Eliminare `backend/models/` | Ogni modello migra nel modulo proprietario (`adapters/persistence/`). Nessun modello "globale". |
 | Unificare `plugins/` e `modules/` | `plugins/` viene **abolito**: Accounting, HR, Inventory diventano moduli standard con manifest. |
-| Un solo concetto "Modulo" | Fondere `Module` e `Modulo` (core/models) in `ModuleRecord` (stato di abilitazione per tenant); nomenclatura solo inglese. |
+| Un solo concetto "Modulo" | Fondere `Module` e `Modulo` (core/models) in `ModuleRecord` (stato di abilitazione per tenant); nomenclatura solo inglese. `Modulo` legacy rimosso; `ModuleDefinition` + `TenantModule` oggi separati. |
 | Un solo `inventory` | Eliminare la duplicazione modulo/plugin. |
 | Marketplace | Diventa un **canale di distribuzione** dello stesso formato di modulo (SPEC-12), non un secondo meccanismo. |
 
