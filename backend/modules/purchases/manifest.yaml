@@ -6,6 +6,7 @@ requires:
   - entities@^1.0.0
 optional:
   - inventory@^1.0.0
+  - outbox@^1.0.0
 provides:
   ports:
     - PurchaseOrderReadPort@1

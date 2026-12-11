@@ -22,9 +22,6 @@ class SalesOrderRepository:
         from backend.modules.sales.infrastructure.models import SalesOrderLine
         return SalesOrderLine
 
-    def _get_soggetto_class(self):
-        from backend.modules.entities.soggetto import Soggetto
-        return Soggetto
 
     def _finish(self, commit: bool = True) -> None:
         if commit:

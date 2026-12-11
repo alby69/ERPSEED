@@ -9,7 +9,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import datetime
 from backend.extensions import db
 from backend.core.models.base import BaseModel
-from backend.modules.projects.infrastructure.models import project_members
 
 
 class User(BaseModel):
@@ -46,7 +45,10 @@ class User(BaseModel):
         "Tenant", backref=db.backref("tenant_users", lazy="dynamic")
     )
     projects = db.relationship(
-        "Project", secondary=project_members, back_populates="members", lazy="dynamic"
+        "Project",
+        secondary="project_members",
+        back_populates="members",
+        lazy="dynamic",
     )
     tenant_members = db.relationship(
         "TenantMember",
@@ -56,7 +58,7 @@ class User(BaseModel):
     )
     project_memberships = db.relationship(
         "TenantMember",
-        secondary=project_members,
+        secondary="project_members",
         primaryjoin="User.id == project_members.c.userId",
         secondaryjoin="TenantMember.userId == project_members.c.userId",
         viewonly=True,

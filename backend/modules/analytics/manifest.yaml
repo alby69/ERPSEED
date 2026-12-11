@@ -7,7 +7,8 @@ requires:
 - products@^1.0.0
 - purchases@^1.0.0
 - sales@^1.0.0
-optional: []
+optional:
+- dynamic_api@^1.0.0
 provides:
   ports: []
   events: []

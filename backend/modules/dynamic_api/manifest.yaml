@@ -3,7 +3,8 @@ version: 1.0.0
 api_version: 1
 requires:
 - builder@^1.0.0
-optional: []
+optional:
+- users@^1.0.0
 provides:
   ports: []
   events: []

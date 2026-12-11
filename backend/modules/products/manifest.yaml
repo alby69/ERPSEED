@@ -3,7 +3,10 @@ version: 1.0.0
 api_version: 1
 requires:
   - entities@^1.0.0
-optional: []
+optional:
+- outbox@^1.0.0
+- purchases@^1.0.0
+- sales@^1.0.0
 provides:
   ports:
     - ProductsProductReadPort@1

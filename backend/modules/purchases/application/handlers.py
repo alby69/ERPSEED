@@ -10,10 +10,16 @@ from backend.modules.purchases.application.commands import (CreatePurchaseOrderC
 from backend.modules.purchases.domain.events import (PurchaseOrderCreatedEvent, PurchaseOrderUpdatedEvent,
     PurchaseOrderConfirmedEvent, PurchaseOrderReceivedEvent, PurchaseOrderCancelledEvent, PurchaseOrderDeletedEvent)
 from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
-from backend.modules.entities.soggetto import Soggetto
+from backend.modules.purchases.application.ports import SupplierReadPort
 from backend.modules.outbox.application.service import get_outbox_service
 
 logger = logging.getLogger(__name__)
+
+
+def _get_default_supplier_reader() -> SupplierReadPort:
+    from backend.app.customer_adapters import SoggettoSupplierReader
+
+    return SoggettoSupplierReader()
 
 
 def _commit_with_events(handler, *events_with_aggregate):
@@ -25,10 +31,11 @@ def _commit_with_events(handler, *events_with_aggregate):
 
 
 class CreatePurchaseOrderHandler(CreateHandler):
-    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None):
+    def __init__(self, repository: PurchaseOrderRepository, event_bus=None, outbox=None, supplier_reader: SupplierReadPort | None = None):
         self.repository = repository
         self.event_bus = event_bus
         self.outbox = outbox or get_outbox_service()
+        self.supplier_reader = supplier_reader or _get_default_supplier_reader()
 
     @property
     def command_type(self) -> str: return "CreatePurchaseOrder"
@@ -37,8 +44,8 @@ class CreatePurchaseOrderHandler(CreateHandler):
         if not isinstance(command, CreatePurchaseOrderCommand):
             return CommandResult.error(f"Invalid command type: {type(command)}")
 
-        supplier = Soggetto.query.filter_by(id=command.supplier_id, tenant_id=command.tenant_id).first()
-        if not supplier: return CommandResult.error("Supplier not found")
+        supplier_exists = self.supplier_reader.supplier_exists(command.supplier_id, command.tenant_id)
+        if not supplier_exists: return CommandResult.error("Supplier not found")
 
         try:
             result = self.repository.create({**command.to_payload(), "tenant_id": command.tenant_id}, commit=False)

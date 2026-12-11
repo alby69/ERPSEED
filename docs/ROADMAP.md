@@ -63,8 +63,13 @@ Fase 7.0 prepara baseline e sicurezza minime. Date indicative, ricalibrate con i
 - [x] `backend/kernel/`: eventi, comandi, `Money`, `Result`, errori, clock, ID; `backend/app/` composition root.
 - [x] `manifest.yaml` per tutti i **39** moduli; dipendenze, versioni, cicli; registro `ModuleRegistry`.
 - [x] CLI `erpseed modules list|enable|disable|graph`; grafo `text` e `mermaid`.
+- [x] `erpseed modules list|enable|disable|graph`; grafo `text` e `mermaid`.
 - [x] Test che impediscono moduli senza manifesto.
-- [ ] Dipendenze reali tra moduli e cicli sono ancora concettuali/indiretti; rifattorizzazione secondo SPEC-01.
+- [x] **Grafo reale aciclico:** test scansiona import `backend.modules`; il `ModuleRegistry` rifiuta cicli di `requires`.
+- [x] Test verifica che ogni import cross-modulo di produzione sia dichiarato in `requires` / `optional`.
+- [x] Cicli rotti senza schema breaking: `entities ↔ sales`, `entities ↔ purchases`, `projects ↔ users`; adapter sales/purchases spostati fuori dai moduli di origine; `project_members` resta di proprietà di `projects`.
+- [ ] Caricamento esclusivamente tramite registro: blueprint legacy ancora registrati in `backend/__init__.py`.
+- [ ] `enable` / `disable` ancora non pilota il caricamento selettivo dei moduli.
 
 ### 7.2 Consolidamento strutturale (SPEC-03)
 
@@ -118,11 +123,11 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - [x] 4 contratti attivi: kernel independent, domain pure, schema compiler pure, leaf modules independent; boundary **0**.
 - [x] Characterization test; domini `sales`, `purchases`, `products`, `invoicing`, `tax`; domain **98 %**.
 - [x] Bugfix emersi: IVA doppia in `SalesInvoice.calculate_totals`; parsing date `SalesInvoice.from_dict`.
-- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; **284 `backend.tests` verdi; 291 con `backend.shared.events`.**
+- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; **286 `backend.tests` verdi; 293 con `backend.shared.events`.**
 
 **Aperto**
 
-- [ ] `jscpd` full-repo **< 3 %** (baseline scoped precedente **1.98 %**).
+- [ ] `jscpd` full-repo **< 3 %**; situazione misurata: **5.04 %**, soglia non raggiunta. Rimosse duplicazioni legacy sicure, ma resta refactoring mirato.
 - [ ] `ruff` + `mypy` full-repo.
 - [ ] Riduzione LOC backend **−15 %** a parità di funzioni.
 - [ ] `vulture`, complessità, coverage applicati modulo per modulo oltre al perimetro kernel/domain.
@@ -136,7 +141,8 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - [x] 1 solo bus eventi; 1 solo compilatore di schema
 - [ ] Duplicazione `jscpd` < 3 %; righe backend −15 % a parità di funzioni
 - [x] Copertura `domain/` ≥ 90 % sui moduli migrati
-- [ ] Consolidamento `Module` / `Modulo`, layout uniforme, dipendenze reali acicliche
+- [x] Dipendenze reali acicliche; import cross-modulo dichiarati in `requires` / `optional`
+- [ ] Consolidamento `Module` / `Modulo`, layout uniforme
 
 ---
 
