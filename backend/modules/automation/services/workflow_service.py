@@ -89,30 +89,20 @@ class WorkflowService(BaseService):
 
         field_value = data.get(field)
 
-        result = False
+        operators = {
+            "equals": lambda f, v: str(f) == str(v),
+            "not_equals": lambda f, v: str(f) != str(v),
+            "contains": lambda f, v: str(v) in str(f) if f is not None else False,
+            "greater_than": lambda f, v: float(f or 0) > float(v or 0) if f is not None else False,
+            "less_than": lambda f, v: float(f or 0) < float(v or 0) if f is not None else False,
+            "is_empty": lambda f, v: f is None or f == "",
+            "is_not_empty": lambda f, v: f is not None and f != "",
+        }
 
-        if operator == "equals":
-            result = str(field_value) == str(value)
-        elif operator == "not_equals":
-            result = str(field_value) != str(value)
-        elif operator == "contains":
-            result = (
-                str(value) in str(field_value) if field_value is not None else False
-            )
-        elif operator == "greater_than":
-            try:
-                result = float(field_value or 0) > float(value or 0)
-            except (ValueError, TypeError):
-                result = False
-        elif operator == "less_than":
-            try:
-                result = float(field_value or 0) < float(value or 0)
-            except (ValueError, TypeError):
-                result = False
-        elif operator == "is_empty":
-            result = field_value is None or field_value == ""
-        elif operator == "is_not_empty":
-            result = field_value is not None and field_value != ""
+        if operator not in operators:
+            return {"error": f"Unknown operator: {operator}"}
+
+        result = operators[operator](field_value, value)
 
         return {"output": {"condition_met": result}, "skip": not result}
 

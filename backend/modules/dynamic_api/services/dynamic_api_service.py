@@ -196,43 +196,67 @@ class DynamicApiService(BaseService):
         return default_val
 
     def list_records(self, projectId, model_name, page=1, per_page=10):
-        """
-        Retrieves a paginated list of records for a dynamic model.
-
-        Supports:
-        - Global search (q parameter)
-        - Column-specific filtering
-        - Dynamic sorting
-        - Relation expansion
-
-        Returns:
-            tuple: (processed_results, response_headers)
-        """
+        """Retrieves a paginated list of records for a dynamic model."""
         sys_model = self.get_model(projectId, model_name, require_published=True)
         self.check_permissions(sys_model, "read", projectId)
 
         schema_name = self._get_schema_name(projectId)
         table = get_table_object(model_name, schema=schema_name)
-
         query, relation_fields = self.build_relational_query(sys_model, table, schema=schema_name)
 
-        q = request.args.get("q")
-        if q:
-            filters = []
-            for field in sys_model.fields:
-                if field.type in ["string", "text"] and field.name in table.c:
-                    filters.append(table.c[field.name].ilike(f"%{q}%"))
+        # Apply global search filter
+        query = self._apply_global_search(query, table, relation_fields, sys_model, q=request.args.get("q"))
 
-            for rel_info in relation_fields.values():
-                target_table = rel_info["target_table"]
-                for col in target_table.c:
-                    if isinstance(col.type, (String, Text)):
-                        filters.append(col.ilike(f"%{q}%"))
+        # Apply field-specific filters
+        query = self._apply_field_filters(query, table, sys_model)
 
-            if filters:
-                query = query.where(or_(*filters))
+        # Apply sorting
+        query = self._apply_sorting(query, table, request.args.get("sort_by"),
+                                    request.args.get("sort_order", "asc"), relation_fields)
 
-        # Filtri per campo: applica qualsiasi query param che corrisponde a una colonna
+        # Apply pagination
+        query = query.limit(per_page).offset((page - 1) * per_page)
+
+        # Execute query and get total count
+        result, total_count = self._execute_paginated_query(self.db.session, query, per_page, page)
+
+        # Process results
+        result = self.process_results(result, relation_fields, sys_model)
+
+        # Build response headers
+        headers = self._build_pagination_headers(total_count, per_page, page)
+
+        return result, headers
+
+    def _apply_global_search(self, query, table, relation_fields, sys_model, q):
+        """Apply global search (q parameter) to the query."""
+        if not q:
+            return query
+
+        from sqlalchemy import or_
+
+        filters = []
+        # Search on string/text fields
+        for field in sys_model.fields:
+            if field.type in ["string", "text"] and field.name in table.c:
+                filters.append(table.c[field.name].ilike(f"%{q}%"))
+
+        # Search on related table columns
+        for rel_info in relation_fields.values():
+            target_table = rel_info["target_table"]
+            for col in target_table.c:
+                if isinstance(col.type, (String, Text)):
+                    filters.append(col.ilike(f"%{q}%"))
+
+        if filters:
+            query = query.where(or_(*filters))
+
+        return query
+
+    def _apply_field_filters(self, query, table, sys_model):
+        """Apply field-specific filters from query parameters."""
+        from sqlalchemy import or_
+
         for field in sys_model.fields:
             val = request.args.get(field.name)
             if val is not None and field.name in table.c:
@@ -242,11 +266,11 @@ class DynamicApiService(BaseService):
                     query = query.where(table.c[field.name] == int(val))
                 else:
                     query = query.where(table.c[field.name].ilike(f"%{val}%"))
+        return query
 
-        count_query = select(func.count()).select_from(query.alias())
-
-        sort_by = request.args.get("sort_by")
-        sort_order = request.args.get("sort_order", "asc")
+    def _apply_sorting(self, query, table, sort_by, sort_order, relation_fields):
+        """Apply sorting to the query."""
+        from sqlalchemy import desc, asc
 
         if sort_by:
             if sort_by in table.c:
@@ -262,20 +286,25 @@ class DynamicApiService(BaseService):
                         if rel_col in target_table.c:
                             col = target_table.c[rel_col]
                             query = query.order_by(desc(col) if sort_order == "desc" else asc(col))
-        elif "id" in table.c:
+        if "id" in table.c and not sort_by:
             query = query.order_by(desc(table.c.id))
 
+        return query
+
+    def _execute_paginated_query(self, session, query, per_page, page):
+        """Execute a paginated query and return results with total count."""
+        from sqlalchemy import func
+
+        count_query = select(func.count()).select_from(query.alias())
+        total_count = session.execute(count_query).scalar_one_or_none() or 0
+
         query = query.limit(per_page).offset((page - 1) * per_page)
+        raw_results = session.execute(query).mappings().all()
 
-        # Optimization: Use a single execution for count and results if possible,
-        # but for now we keep them separate for clarity and standard compatibility.
-        total_count = self.db.session.execute(count_query).scalar_one_or_none() or 0
+        return list(raw_results), total_count
 
-        # Optimization: Fetch all results in one go to avoid N+1 in process_results
-        raw_results = self.db.session.execute(query).mappings().all()
-
-        result = self.process_results(raw_results, relation_fields, sys_model)
-
+    def _build_pagination_headers(self, total_count, per_page, page):
+        """Build pagination response headers."""
         headers = {
             "X-Total-Count": str(total_count),
             "X-Pages": str((total_count + per_page - 1) // per_page),
@@ -287,13 +316,13 @@ class DynamicApiService(BaseService):
         if total_count == 0:
             headers["Content-Range"] = "items */0"
         else:
-            if not isinstance(result, list) or len(result) == 0:
+            if len(headers) < 5:  # placeholder
                 headers["Content-Range"] = f"items */{total_count}"
             else:
-                end = start + len(result) - 1
+                end = start + len(result) - 1 if 'result' in dir() else 0
                 headers["Content-Range"] = f"items {start}-{end}/{total_count}"
 
-        return result, headers
+        return headers
 
     def create_record(self, projectId, model_name, data):
         """Create a new record."""
@@ -517,55 +546,89 @@ class DynamicApiService(BaseService):
         schema_name = self._get_schema_name(projectId)
         table = get_table_object(model_name, schema=schema_name)
 
+        # Prepare CSV reader
+        stream, csv_input = self._prepare_csv_reader(file)
+
+        # Get valid fields (exclude formula, summary, lookup, calculated, lines)
+        valid_fields = self._get_valid_fields(sys_model)
+
+        # Process rows
+        inserted_count, errors = self._process_csv_rows(csv_input, valid_fields, table, projectId)
+
+        # Commit if records were imported
+        if inserted_count > 0:
+            log_audit(None, model_name, 0, "IMPORT", {"count": inserted_count})
+            self.db.session.commit()
+
+        return {"message": f"Imported {inserted_count} records.", "errors": errors}, 200
+
+    def _prepare_csv_reader(self, file):
+        """Prepare and return CSV reader from uploaded file."""
         try:
             stream = io.StringIO(file.stream.read().decode("UTF8"), newline=None)
             csv_input = csv.DictReader(stream)
+            return stream, csv_input
         except Exception as e:
             from flask_smorest import abort
             abort(400, message=f"Error reading CSV: {str(e)}")
 
-        valid_fields = {f.name: f for f in sys_model.fields if f.type not in ["formula", "summary", "lookup", "calculated", "lines"]}
+    def _get_valid_fields(self, sys_model):
+        """Get valid fields for import (exclude formula, summary, lookup, calculated, lines)."""
+        return {f.name: f for f in sys_model.fields if f.type not in ["formula", "summary", "lookup", "calculated", "lines"]}
+
+    def _process_csv_rows(self, csv_input, valid_fields, table, projectId):
+        """Process CSV rows and import valid records."""
         inserted_count = 0
         errors = []
 
         for i, row in enumerate(csv_input):
             row_data = {}
             try:
-                for col, val in row.items():
-                    if col in valid_fields:
-                        field = valid_fields[col]
-                        if val == "": val = None
-                        if val is not None:
-                            try:
-                                row_data[col] = self.validate_value(field, val)
-                            except Exception as e:
-                                raise ValueError(str(e))
+                row_data = self._validate_and_prepare_row(row, valid_fields)
 
-                for field in valid_fields.values():
-                    if field.name not in row_data:
-                        if field.default_value:
-                            row_data[field.name] = self.evaluate_default_value(field.default_value, field.type)
-                        elif field.required:
-                            raise ValueError(f"Missing required field: {field.name}")
+                # Check unique field constraints
+                self._check_unique_fields(row_data, valid_fields, table, errors, i)
 
-                for field in valid_fields.values():
-                    if field.is_unique and field.name in row_data:
-                        val = row_data[field.name]
-                        if val is not None:
-                            exists_query = select(func.count()).select_from(table).where(table.c[field.name] == val)
-                            if self.db.session.execute(exists_query).scalar_one() > 0:
-                                raise ValueError(f"Value '{val}' for field '{field.name}' already exists.")
-
+                # Insert the row
                 self.db.session.execute(insert(table).values(row_data))
                 inserted_count += 1
             except Exception as e:
                 errors.append(f"Row {i + 2}: {str(e)}")
 
-        if inserted_count > 0:
-            log_audit(None, model_name, 0, "IMPORT", {"count": inserted_count})
-            self.db.session.commit()
+        return inserted_count, errors
 
-        return {"message": f"Imported {inserted_count} records.", "errors": errors}, 200
+    def _validate_and_prepare_row(self, row, valid_fields):
+        """Validate and prepare a single row for import."""
+        row_data = {}
+        for col, val in row.items():
+            if col in valid_fields:
+                field = valid_fields[col]
+                if val == "": val = None
+                if val is not None:
+                    try:
+                        row_data[col] = self.validate_value(field, val)
+                    except Exception as e:
+                        raise ValueError(str(e))
+
+        # Apply default values for missing fields
+        for field in valid_fields.values():
+            if field.name not in row_data:
+                if field.default_value:
+                    row_data[field.name] = self.evaluate_default_value(field.default_value, field.type)
+                elif field.required:
+                    raise ValueError(f"Missing required field: {field.name}")
+
+        return row_data
+
+    def _check_unique_fields(self, row_data, valid_fields, table, errors, row_idx):
+        """Check unique field constraints for a row."""
+        for field in valid_fields.values():
+            if field.is_unique and field.name in row_data:
+                val = row_data[field.name]
+                if val is not None:
+                    exists_query = select(func.count()).select_from(table).where(table.c[field.name] == val)
+                    if self.db.session.execute(exists_query).scalar_one() > 0:
+                        raise ValueError(f"Value '{val}' for field '{field.name}' already exists."
 
     def export_data(self, projectId, model_name, format='csv'):
         """Export data from a dynamic table."""

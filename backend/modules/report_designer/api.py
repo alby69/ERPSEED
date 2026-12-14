@@ -218,6 +218,84 @@ class ReportExecute(MethodView):
                 "columns": columns,
             }
 
+    def _build_columns(self, columns, table_name):
+        """Build column expressions for the query."""
+        col_exprs = []
+        table = db.Table(table_name, db.MetaData(), autoload_with=db.engine, keep_existing=True)
+        for col in columns:
+            c = table.columns.get(col)
+            if c is not None:
+                col_exprs.append(c)
+        return col_exprs
+
+    def _apply_filters(self, query, table_name, filters):
+        """Apply filter conditions to the query."""
+        table = db.Table(table_name, db.MetaData(), autoload_with=db.engine, keep_existing=True)
+        for f in filters:
+            field = f.get("field")
+            operator = f.get("operator", "eq")
+            value = f.get("value")
+            col = table.columns.get(field)
+            if col is not None:
+                operators_map = {
+                    "eq": lambda q, c, v: q.where(c == v),
+                    "neq": lambda q, c, v: q.where(c != v),
+                    "gt": lambda q, c, v: q.where(c > v),
+                    "gte": lambda q, c, v: q.where(c >= v),
+                    "lt": lambda q, c, v: q.where(c < v),
+                    "lte": lambda q, c, v: q.where(c <= v),
+                    "like": lambda q, c, v: q.where(c.like(f"%{v}%")),
+                    "in": lambda q, c, v: q.where(c.in_(v if isinstance(v, list) else [v])),
+                    "is_null": lambda q, c: q.where(c.is_(None)),
+                    "is_not_null": lambda q, c: q.where(c.is_not(None)),
+                }
+                op_func = operators_map.get(operator)
+                if op_func:
+                    op_func(query, col, value)
+        return query
+
+    def _apply_grouping(self, query, table_name, group_by):
+        """Apply GROUP BY to the query."""
+        if group_by:
+            table = db.Table(table_name, db.MetaData(), autoload_with=db.engine, keep_existing=True)
+            for g in group_by:
+                col = table.columns.get(g)
+                if col is not None:
+                    query = query.group_by(col)
+        return query
+
+    def _apply_ordering(self, query, table_name, order_by):
+        """Apply ORDER BY to the query."""
+        if order_by:
+            table = db.Table(table_name, db.MetaData(), autoload_with=db.engine, keep_existing=True)
+            for ob in (order_by if isinstance(order_by, list) else [order_by]):
+                field = ob.get("field") if isinstance(ob, dict) else ob
+                direction = ob.get("direction", "asc") if isinstance(ob, dict) else "asc"
+                col = table.columns.get(field)
+                if col is not None:
+                    if direction == "asc":
+                        query = query.order_by(col.asc())
+                    else:
+                        query = query.order_by(col.desc())
+        return query
+
+    def _execute_and_log(self, query, tenant_id, report_id, params, start_time):
+        """Execute the query and save execution log."""
+        result = db.session.execute(query).fetchall()
+        elapsed = int((time.time() - start_time) * 1000)
+        rows = list(result)
+        
+        # Save execution log
+        exec_log = ReportExecution(
+            tenant_id=tenant_id, report_id=report_id,
+            parameters=params, row_count=len(rows),
+            execution_time_ms=elapsed, status="completed",
+        )
+        db.session.add(exec_log)
+        db.session.commit()
+        
+        return rows, elapsed
+
         except Exception as e:
             elapsed = int((time.time() - start) * 1000)
             exec_log = ReportExecution(
