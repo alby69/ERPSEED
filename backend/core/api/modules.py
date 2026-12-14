@@ -1,21 +1,20 @@
 """
 Module API - Endpoints per gestione moduli.
 """
-from flask import request, g
 from flask.views import MethodView
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
 from marshmallow import Schema, fields
 
-from backend.modules.users.infrastructure.models import User
 from backend.core.services.module_service import (
-    ModuleService,
-    ModuleNotFoundError,
+    LicenseInvalidError,
     ModuleDependencyError,
+    ModuleNotFoundError,
+    ModuleService,
     PlanNotCompatibleError,
-    LicenseInvalidError
 )
 from backend.core.services.tenant_module_service import TenantModuleService
+from backend.modules.users.infrastructure.models import User
 
 blp = Blueprint('modules', __name__, url_prefix='/api/v1/modules')
 

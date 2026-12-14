@@ -5,10 +5,12 @@ Represents a system user. Supports multi-tenancy (via tenant_id) and
 project-based membership. Includes security features like password hashing
 and role-based authorization.
 """
-from werkzeug.security import generate_password_hash, check_password_hash
 import datetime
-from backend.extensions import db
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
 from backend.core.models.base import BaseModel
+from backend.extensions import db
 
 
 class User(BaseModel):
@@ -120,8 +122,8 @@ class User(BaseModel):
         return result
 
 
-from backend.extensions import db
 from backend.core.models.base import BaseModel
+from backend.extensions import db
 
 
 class UserRole(BaseModel):

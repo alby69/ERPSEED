@@ -1,10 +1,11 @@
 """
 Builder CLI Commands
 """
-import click
 import json
-import yaml
 from pathlib import Path
+
+import click
+import yaml
 
 
 @click.group(name='builder')
@@ -26,14 +27,14 @@ def build_module(template, output, format):
         click.echo(f"Error: Template file not found: {template}", err=True)
         return
 
-    with open(template_path, 'r') as f:
+    with open(template_path) as f:
         if template_path.suffix in ('.yaml', '.yml'):
             template_data = yaml.safe_load(f)
         else:
             template_data = json.load(f)
 
-    from backend.modules.builder.generator import AdaptiveBuilder
     from backend.extensions import create_app, db
+    from backend.modules.builder.generator import AdaptiveBuilder
 
     app = create_app()
     with app.app_context():
@@ -65,7 +66,7 @@ def validate_template(template):
         click.echo(f"Error: Template file not found: {template}", err=True)
         return
 
-    with open(template_path, 'r') as f:
+    with open(template_path) as f:
         if template_path.suffix in ('.yaml', '.yml'):
             template_data = yaml.safe_load(f)
         else:
@@ -94,8 +95,8 @@ def validate_template(template):
 @click.option('--api-prefix', default='/api', help='API prefix')
 def generate_code(modelId, api_prefix):
     """Generate code for an existing model."""
+    from backend.extensions import create_app
     from backend.modules.builder.generator import CodeGenerator, TemplateValidator
-    from backend.extensions import create_app, db
     from backend.modules.builder.service import get_builder_service as BuilderService
 
     app = create_app()

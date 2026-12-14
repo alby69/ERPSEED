@@ -7,7 +7,7 @@ Provides inventory management functionality:
 - Stock Movements
 - Inventory Counts
 """
-from typing import List
+
 from backend.app.plugin_registry import BasePlugin, register_plugin
 
 
@@ -35,7 +35,7 @@ class InventoryPlugin(BasePlugin):
         # SQLAlchemy handles model registration automatically
         pass
 
-    def get_menu_items(self, tenant_id: int) -> List[dict]:
+    def get_menu_items(self, tenant_id: int) -> list[dict]:
         """Voci menu magazzino."""
         return [
             {
@@ -72,7 +72,7 @@ class InventoryPlugin(BasePlugin):
             }
         ]
 
-    def get_widgets(self, tenant_id: int) -> List[dict]:
+    def get_widgets(self, tenant_id: int) -> list[dict]:
         """) -> List[Widget dashboard."""
         return [
             {

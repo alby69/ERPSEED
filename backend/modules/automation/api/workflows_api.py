@@ -3,19 +3,23 @@ Workflow Routes.
 
 API endpoints for workflow automation management.
 """
-from flask.views import MethodView
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 from marshmallow import Schema, fields
 
-from backend.modules.automation.infrastructure.models import Workflow, WorkflowStep, WorkflowExecution, WorkflowLog
-from backend.modules.automation.services.workflow_service import WorkflowService
-from backend.extensions import db
 from backend.core.services.generic_service import generic_service
 from backend.core.utils.utils import paginate
-from backend.modules.automation.infrastructure.models import WebhookEvent
+from backend.extensions import db
+from backend.modules.automation.infrastructure.models import (
+    WebhookEvent,
+    Workflow,
+    WorkflowExecution,
+    WorkflowStep,
+)
 from backend.modules.automation.services.workflow_executor import WorkflowEngine
+from backend.modules.automation.services.workflow_service import WorkflowService
 
 blp = Blueprint("workflows", __name__, url_prefix="/workflows", description="Workflow Automation")
 
@@ -206,7 +210,7 @@ class WorkflowSteps(MethodView):
         if data['step_type'] not in valid_types:
             abort(400, message=f"Invalid step type. Must be one of: {valid_types}")
 
-        workflow = Workflow.query.get_or_404(workflowId)
+        Workflow.query.get_or_404(workflowId)
 
         max_order = db.session.query(db.func.max(WorkflowStep.order)).filter_by(
             workflowId=workflowId
@@ -303,7 +307,7 @@ class WorkflowTest(MethodView):
         import datetime
 
         try:
-            result = WorkflowEngine.run(workflow.id, 'test', data) # type: ignore
+            WorkflowEngine.run(workflow.id, 'test', data) # type: ignore
             execution.status = 'completed'
         except Exception as e:
             execution.status = 'failed'

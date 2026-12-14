@@ -1,14 +1,21 @@
 import logging
-from typing import Dict, Any, Optional
+from typing import Any
+
 from backend.extensions import db
 
 from .application.commands import (
-    CreateTaxRateCommand, UpdateTaxRateCommand, DeleteTaxRateCommand,
-    GetTaxRateQuery, ListTaxRatesQuery,
+    CreateTaxRateCommand,
+    DeleteTaxRateCommand,
+    GetTaxRateQuery,
+    ListTaxRatesQuery,
+    UpdateTaxRateCommand,
 )
 from .application.handlers import (
-    CreateTaxRateHandler, UpdateTaxRateHandler, DeleteTaxRateHandler,
-    GetTaxRateHandler, ListTaxRatesHandler,
+    CreateTaxRateHandler,
+    DeleteTaxRateHandler,
+    GetTaxRateHandler,
+    ListTaxRatesHandler,
+    UpdateTaxRateHandler,
 )
 from .infrastructure.repository import TaxRateRepository
 
@@ -37,7 +44,7 @@ class TaxService:
             self._outbox = get_outbox_service()
         return self._outbox
 
-    def execute(self, command_data: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, command_data: dict[str, Any]) -> dict[str, Any]:
         command_name = command_data.get("command", "")
         if not command_name:
             return {"success": False, "error": "command is required"}
@@ -70,5 +77,5 @@ def get_tax_service():
     return _service_instance
 
 
-def execute(command_data: Dict[str, Any]) -> Dict[str, Any]:
+def execute(command_data: dict[str, Any]) -> dict[str, Any]:
     return get_tax_service().execute(command_data)

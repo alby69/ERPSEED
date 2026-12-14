@@ -1,19 +1,22 @@
 import sys
-from backend import create_app, db
+
 from sqlalchemy import text
+
+from backend import create_app, db
 
 # NOTA: I percorsi di importazione sono stati corretti per riflettere la
 # posizione effettiva dei modelli dopo il refactoring.
 try:
     # I modelli User e Project sono definiti nel file models.py principale.
-    from backend.modules.users.infrastructure.models import User
-    from backend.modules.projects.infrastructure.models import Project
-    from backend.modules.builder.infrastructure.models import SysModel, SysField
     from backend.core.utils.utils import generate_create_table_sql
+    from backend.marketplace.models import create_default_categories
+    from backend.modules.builder.infrastructure.models import SysField, SysModel
+
     # Le funzioni di seeding per altri moduli.
     # NOTA: L'associazione utente-progetto viene gestita tramite la relazione 'members' del modello Project.
     from backend.modules.builder.models import create_system_archetypes
-    from backend.marketplace.models import create_default_categories
+    from backend.modules.projects.infrastructure.models import Project
+    from backend.modules.users.infrastructure.models import User
 except ImportError as e:
     print(f"ERRORE: Impossibile importare i modelli necessari. Dettagli: {e}")
     print("Assicurati che i modelli esistano e che i percorsi di importazione siano corretti.")

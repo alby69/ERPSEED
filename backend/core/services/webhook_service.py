@@ -5,13 +5,17 @@ Handles webhook triggering, retries, and delivery.
 """
 
 import json
-import requests
 from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
-from flask import current_app
+from typing import Any
+
+import requests
 from sqlalchemy import desc
 
-from backend.modules.automation.infrastructure.models import WebhookEndpoint, WebhookDelivery, WebhookEvent
+from backend.modules.automation.infrastructure.models import (
+    WebhookDelivery,
+    WebhookEndpoint,
+    WebhookEvent,
+)
 
 
 class WebhookService:
@@ -24,7 +28,7 @@ class WebhookService:
     RETRY_DELAYS = [60, 300, 900]  # 1min, 5min, 15min
 
     @staticmethod
-    def trigger_event(event: str, data: Dict[str, Any], async_mode: bool = True):
+    def trigger_event(event: str, data: dict[str, Any], async_mode: bool = True):
         """
         Trigger a webhook event to all matching endpoints.
 
@@ -204,7 +208,7 @@ class WebhookService:
 
     @staticmethod
     def get_deliveries_query(
-        endpoint_id: Optional[int] = None, status: Optional[str] = None
+        endpoint_id: int | None = None, status: str | None = None
     ):
         """Get webhook deliveries query with filters."""
         query = WebhookDelivery.query
@@ -242,7 +246,7 @@ class WebhookService:
 
 
 # Helper function to trigger webhooks easily
-def trigger_webhook(event: str, data: Dict[str, Any], async_mode: bool = True):
+def trigger_webhook(event: str, data: dict[str, Any], async_mode: bool = True):
     """Convenience function: emit ``event`` on the single domain event bus.
 
     Webhook delivery (and workflow/audit/cache consumers) are consumers

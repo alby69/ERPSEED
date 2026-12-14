@@ -1,9 +1,9 @@
 """Persistence adapters owned by the vat module."""
 
 from .models import (
-    VatRegisterEntry,
-    VatLiquidation,
     IntrastatDeclaration,
+    VatLiquidation,
+    VatRegisterEntry,
 )
 
 __all__ = [

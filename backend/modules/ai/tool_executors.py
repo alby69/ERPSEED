@@ -8,10 +8,10 @@ Gestisce l'esecuzione di:
 - Notifications
 """
 
+import contextlib
 import json
 import logging
 import re
-from typing import Dict, Any, List, Optional
 from datetime import datetime
 
 from backend.extensions import db
@@ -74,7 +74,7 @@ class BusinessLogicValidator:
     ]
 
     @classmethod
-    def validate_workflow_config(cls, config: Dict) -> Dict:
+    def validate_workflow_config(cls, config: dict) -> dict:
         """
         Valida la configurazione di un workflow.
 
@@ -108,7 +108,7 @@ class BusinessLogicValidator:
         return {"valid": len(errors) == 0, "errors": errors}
 
     @classmethod
-    def _validate_step(cls, step: Dict, index: int) -> List[str]:
+    def _validate_step(cls, step: dict, index: int) -> list[str]:
         """Valida un singolo step."""
         errors = []
         prefix = f"Step {index + 1}"
@@ -147,7 +147,7 @@ class BusinessLogicValidator:
         return errors
 
     @classmethod
-    def validate_hook_code(cls, code: str) -> Dict:
+    def validate_hook_code(cls, code: str) -> dict:
         """
         Valida codice Python per hook.
 
@@ -173,7 +173,7 @@ class BusinessLogicValidator:
         return {"valid": len(errors) == 0, "errors": errors}
 
     @classmethod
-    def validate_scheduled_task(cls, config: Dict) -> Dict:
+    def validate_scheduled_task(cls, config: dict) -> dict:
         """Valida configurazione scheduled task."""
         errors = []
 
@@ -206,7 +206,7 @@ class WorkflowToolExecutor:
     def __init__(self):
         self.validator = BusinessLogicValidator()
 
-    def create_workflow_automation(self, args: Dict, context: Dict) -> Dict:
+    def create_workflow_automation(self, args: dict, context: dict) -> dict:
         """
         Crea un workflow automation completo.
 
@@ -288,7 +288,7 @@ class WorkflowToolExecutor:
             return f"{model}.deleted" if model else "record.deleted"
         return event
 
-    def update_workflow(self, args: Dict, context: Dict) -> Dict:
+    def update_workflow(self, args: dict, context: dict) -> dict:
         """Aggiorna un workflow esistente."""
         try:
             from backend.modules.automation.services.workflow_service import WorkflowService
@@ -324,7 +324,7 @@ class WorkflowToolExecutor:
         except Exception as e:
             return {"success": False, "error": str(e)}
 
-    def delete_workflow(self, args: Dict, context: Dict) -> Dict:
+    def delete_workflow(self, args: dict, context: dict) -> dict:
         """Elimina un workflow."""
         try:
             from backend.modules.automation.services.workflow_service import WorkflowService
@@ -349,7 +349,7 @@ class HookToolExecutor:
     def __init__(self):
         self.validator = BusinessLogicValidator()
 
-    def register_business_rule(self, args: Dict, context: Dict) -> Dict:
+    def register_business_rule(self, args: dict, context: dict) -> dict:
         """
         Registra una regola di business come hook.
 
@@ -387,8 +387,8 @@ class HookToolExecutor:
             }
 
         try:
-            from backend.modules.builder.infrastructure.models import SysModel
             from backend.extensions import db
+            from backend.modules.builder.infrastructure.models import SysModel
 
             # Verifica che il modello esista
             projectId = context.get("projectId", args.get("projectId"))
@@ -435,7 +435,7 @@ class HookToolExecutor:
             logger.error(f"Error registering business rule: {e}")
             return {"success": False, "error": str(e)}
 
-    def list_business_rules(self, args: Dict, context: Dict) -> Dict:
+    def list_business_rules(self, args: dict, context: dict) -> dict:
         """Lista le regole di business per un modello."""
         try:
             from backend.modules.builder.infrastructure.models import SysModel
@@ -478,11 +478,11 @@ class HookToolExecutor:
         except Exception as e:
             return {"success": False, "error": str(e)}
 
-    def delete_business_rule(self, args: Dict, context: Dict) -> Dict:
+    def delete_business_rule(self, args: dict, context: dict) -> dict:
         """Elimina una regola di business."""
         try:
-            from backend.modules.builder.infrastructure.models import SysModel
             from backend.extensions import db
+            from backend.modules.builder.infrastructure.models import SysModel
 
             model_name = args.get("model_name")
             rule_id = args.get("rule_id")
@@ -522,7 +522,7 @@ class ScheduledTaskToolExecutor:
     def __init__(self):
         self.validator = BusinessLogicValidator()
 
-    def create_scheduled_task(self, args: Dict, context: Dict) -> Dict:
+    def create_scheduled_task(self, args: dict, context: dict) -> dict:
         """
         Crea un task programmato.
 
@@ -544,8 +544,8 @@ class ScheduledTaskToolExecutor:
             }
 
         try:
-            from backend.modules.automation.infrastructure.models import ScheduledTask
             from backend.extensions import db
+            from backend.modules.automation.infrastructure.models import ScheduledTask
 
             projectId = context.get("projectId", args.get("projectId"))
             userId = context.get("userId")
@@ -574,11 +574,11 @@ class ScheduledTaskToolExecutor:
             logger.error(f"Error creating scheduled task: {e}")
             return {"success": False, "error": str(e)}
 
-    def delete_scheduled_task(self, args: Dict, context: Dict) -> Dict:
+    def delete_scheduled_task(self, args: dict, context: dict) -> dict:
         """Elimina un task programmato."""
         try:
-            from backend.modules.automation.infrastructure.models import ScheduledTask
             from backend.extensions import db
+            from backend.modules.automation.infrastructure.models import ScheduledTask
 
             task_id = args.get("task_id")
 
@@ -600,7 +600,7 @@ class UIToolExecutor:
     Esegue tool per la gestione della UI tramite Visual Builder.
     """
 
-    def create_ui_view(self, args: Dict, context: Dict) -> Dict:
+    def create_ui_view(self, args: dict, context: dict) -> dict:
         projectId = context.get("projectId")
         model_name = args.get("model_name")
         view_name = args.get("view_name")
@@ -609,8 +609,8 @@ class UIToolExecutor:
         is_default = args.get("is_default", False)
         components = args.get("components", [])
 
-        from backend.modules.builder.infrastructure.models import SysView, SysModel
         from backend.extensions import db
+        from backend.modules.builder.infrastructure.models import SysModel, SysView
         from backend.view_renderer.serializer import deserialize_view_from_frontend
 
         sys_model = SysModel.query.filter_by(
@@ -655,7 +655,7 @@ class UIToolExecutor:
             return {"success": False, "error": str(e)}
 
     @staticmethod
-    def _load_view_config(sys_view) -> Dict:
+    def _load_view_config(sys_view) -> dict:
         config = (
             json.loads(sys_view.config)
             if isinstance(sys_view.config, str)
@@ -664,11 +664,11 @@ class UIToolExecutor:
         return config or {}
 
     @staticmethod
-    def _save_view_config(sys_view, config: Dict) -> None:
+    def _save_view_config(sys_view, config: dict) -> None:
         sys_view.config = json.dumps(config)
         db.session.commit()
 
-    def add_ui_component(self, args: Dict, context: Dict) -> Dict:
+    def add_ui_component(self, args: dict, context: dict) -> dict:
         viewId = args.get("viewId")
         component = args.get("component")
 
@@ -695,7 +695,7 @@ class UIToolExecutor:
             logger.error(f"Error adding component: {e}")
             return {"success": False, "error": str(e)}
 
-    def update_ui_view_config(self, args: Dict, context: Dict) -> Dict:
+    def update_ui_view_config(self, args: dict, context: dict) -> dict:
         viewId = args.get("viewId")
         components = args.get("components")
 
@@ -724,7 +724,7 @@ class NotificationToolExecutor:
     Esegue tool per la gestione di notifiche.
     """
 
-    def setup_notification(self, args: Dict, context: Dict) -> Dict:
+    def setup_notification(self, args: dict, context: dict) -> dict:
         """
         Configura una notifica.
 
@@ -738,7 +738,6 @@ class NotificationToolExecutor:
             }
         """
         try:
-            from backend.modules.builder.infrastructure.models import SysModel
             from backend.extensions import db
 
             projectId = context.get("projectId", args.get("projectId"))
@@ -747,7 +746,7 @@ class NotificationToolExecutor:
             # Per ora salvare come JSON nel progetto
             from backend.modules.projects.service import get_project_service as ProjectService
 
-            project_service = ProjectService()
+            ProjectService()
 
             # Carica impostazioni correnti
             project = db.session.get("Project", projectId)  # Note: fix this
@@ -757,10 +756,8 @@ class NotificationToolExecutor:
             # Estrai impostazioni esistenti
             config = {}
             if hasattr(project, "config") and project.config:
-                try:
+                with contextlib.suppress(BaseException):
                     config = json.loads(project.config)
-                except:
-                    pass
 
             if "notifications" not in config:
                 config["notifications"] = []

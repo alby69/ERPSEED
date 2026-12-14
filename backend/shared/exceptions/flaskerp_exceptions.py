@@ -2,7 +2,7 @@
 Exceptions Package - Custom exceptions for FlaskERP.
 """
 
-from typing import Optional, Any
+from typing import Any
 
 
 class FlaskERPException(Exception):

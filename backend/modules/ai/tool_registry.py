@@ -5,8 +5,9 @@ Implementa conversione SysModel -> tool definitions (Anthropic/OpenAI)
 
 import json
 import logging
-from typing import Dict, List, Any, Optional, Callable
+from collections.abc import Callable
 from datetime import datetime, timedelta
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -42,16 +43,16 @@ class ToolRegistry:
     EXCLUDED_FIELD_TYPES = {"formula", "summary", "calculated", "lines"}
 
     def __init__(self):
-        self._tool_handlers: Dict[str, Callable] = {}
+        self._tool_handlers: dict[str, Callable] = {}
         self._cache_ttl = 300  # 5 minuti default
-        self._tools_cache: Dict[str, tuple] = {}
+        self._tools_cache: dict[str, tuple] = {}
 
     def register_handler(self, tool_name: str, handler: Callable):
         """Registra un handler per un tool specifico."""
         self._tool_handlers[tool_name] = handler
         logger.info(f"Registered tool handler: {tool_name}")
 
-    def execute_tool(self, tool_name: str, arguments: Dict, context: Dict) -> Any:
+    def execute_tool(self, tool_name: str, arguments: dict, context: dict) -> Any:
         """Esegue un tool registrato."""
         if tool_name not in self._tool_handlers:
             raise ValueError(f"Tool not found: {tool_name}")
@@ -59,7 +60,7 @@ class ToolRegistry:
         handler = self._tool_handlers[tool_name]
         return handler(arguments, context)
 
-    def field_to_json_schema(self, field) -> Dict:
+    def field_to_json_schema(self, field) -> dict:
         """Converte un SysField in JSON Schema."""
         schema = {"type": self.TYPE_MAPPING.get(field.type, "string")}
 
@@ -110,7 +111,7 @@ class ToolRegistry:
 
         return schema
 
-    def model_to_tool(self, sys_model, operations: List[str] = None) -> List[Dict]:
+    def model_to_tool(self, sys_model, operations: list[str] = None) -> list[dict]:
         """
         Converte un SysModel in una lista di tool definitions.
 
@@ -149,7 +150,7 @@ class ToolRegistry:
 
         return tools
 
-    def _generate_list_tool(self, model_name: str, sys_model) -> Dict:
+    def _generate_list_tool(self, model_name: str, sys_model) -> dict:
         """Genera tool per listare record."""
         properties = {
             "page": {"type": "integer", "default": 1, "description": "Page number"},
@@ -176,7 +177,7 @@ class ToolRegistry:
             },
         }
 
-    def _generate_create_tool(self, model_name: str, sys_model) -> Dict:
+    def _generate_create_tool(self, model_name: str, sys_model) -> dict:
         """Genera tool per creare record."""
         properties = {}
         required = []
@@ -200,7 +201,7 @@ class ToolRegistry:
             },
         }
 
-    def _generate_get_tool(self, model_name: str, sys_model) -> Dict:
+    def _generate_get_tool(self, model_name: str, sys_model) -> dict:
         """Genera tool per ottenere un record singolo."""
         return {
             "name": f"get_{model_name}",
@@ -217,7 +218,7 @@ class ToolRegistry:
             },
         }
 
-    def _generate_update_tool(self, model_name: str, sys_model) -> Dict:
+    def _generate_update_tool(self, model_name: str, sys_model) -> dict:
         """Genera tool per aggiornare record."""
         properties = {
             "id": {"type": "integer", "description": "ID of the record to update"}
@@ -242,7 +243,7 @@ class ToolRegistry:
             },
         }
 
-    def _generate_delete_tool(self, model_name: str, sys_model) -> Dict:
+    def _generate_delete_tool(self, model_name: str, sys_model) -> dict:
         """Genera tool per eliminare record."""
         return {
             "name": f"delete_{model_name}",
@@ -259,7 +260,7 @@ class ToolRegistry:
             },
         }
 
-    def to_anthropic_format(self, tools: List[Dict]) -> List[Dict]:
+    def to_anthropic_format(self, tools: list[dict]) -> list[dict]:
         """
         Converte tool definitions nel formato Anthropic.
 
@@ -287,7 +288,7 @@ class ToolRegistry:
 
         return result
 
-    def to_openai_format(self, tools: List[Dict]) -> List[Dict]:
+    def to_openai_format(self, tools: list[dict]) -> list[dict]:
         """
         Converte tool definitions nel formato OpenAI.
 
@@ -323,9 +324,9 @@ class ToolRegistry:
         self,
         projectId: int,
         provider: str = "openrouter",
-        operations: List[str] = None,
+        operations: list[str] = None,
         use_cache: bool = True,
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """
         Ottiene tutti i tool per un progetto.
 
@@ -387,7 +388,7 @@ class ToolRegistry:
         """Imposta TTL per la cache."""
         self._cache_ttl = seconds
 
-    def get_business_logic_tools(self, projectId: int = None) -> List[Dict]:
+    def get_business_logic_tools(self, projectId: int = None) -> list[dict]:
         """
         Genera tool per la business logic (workflow, hooks, scheduled tasks).
 
@@ -405,7 +406,7 @@ class ToolRegistry:
 
         return tools
 
-    def _generate_workflow_tools(self) -> List[Dict]:
+    def _generate_workflow_tools(self) -> list[dict]:
         """Genera tool per workflow automation."""
         return [
             {
@@ -510,7 +511,7 @@ class ToolRegistry:
             },
         ]
 
-    def _generate_hook_tools(self) -> List[Dict]:
+    def _generate_hook_tools(self) -> list[dict]:
         """Genera tool per hooks e regole di business."""
         return [
             {
@@ -597,7 +598,7 @@ class ToolRegistry:
             },
         ]
 
-    def _generate_scheduled_task_tools(self) -> List[Dict]:
+    def _generate_scheduled_task_tools(self) -> list[dict]:
         """Genera tool per task programmati."""
         return [
             {
@@ -673,7 +674,7 @@ class ToolRegistry:
             },
         ]
 
-    def get_ui_builder_tools(self, projectId: int = None) -> List[Dict]:
+    def get_ui_builder_tools(self, projectId: int = None) -> list[dict]:
         """Genera tool per la gestione della UI tramite Visual Builder."""
         return [
             {
@@ -777,7 +778,7 @@ class ToolRegistry:
             },
         ]
 
-    def get_test_tools(self, projectId: int = None) -> List[Dict]:
+    def get_test_tools(self, projectId: int = None) -> list[dict]:
         """Genera tool per la generazione automatica di test."""
         return [
             {

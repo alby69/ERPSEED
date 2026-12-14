@@ -8,11 +8,11 @@ Questi sono i mattoncini base del sistema:
 - Contatto: canali di contatto
 """
 
-from .soggetto import Soggetto
-from .ruolo import Ruolo, SoggettoRuolo
 from .comune import Comune
-from .indirizzo import Indirizzo, SoggettoIndirizzo, Via
 from .contatto import Contatto, SoggettoContatto
+from .indirizzo import Indirizzo, SoggettoIndirizzo, Via
+from .ruolo import Ruolo, SoggettoRuolo
+from .soggetto import Soggetto
 
 __all__ = [
     "Soggetto",

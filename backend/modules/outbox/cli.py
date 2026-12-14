@@ -10,7 +10,6 @@ Scheduled (built-in loop; external cron/systemd can equally call one shot)::
 """
 
 import time
-from typing import Optional
 
 import click
 from flask import Flask
@@ -31,7 +30,7 @@ def relay_periodically(
     app: Flask,
     interval_seconds: float,
     limit: int = 100,
-    max_runs: Optional[int] = None,
+    max_runs: int | None = None,
 ) -> int:
     """Relay repeatedly every ``interval_seconds``. Returns runs completed.
 
@@ -72,7 +71,7 @@ def register_outbox_cli(app: Flask) -> None:
         default=None,
         help="Stop after N passes (only used with --interval).",
     )
-    def outbox_relay(limit: int, interval: float, max_runs: Optional[int]):
+    def outbox_relay(limit: int, interval: float, max_runs: int | None):
         """Relay pending outbox events; schedule externally or use --interval."""
         if limit < 1:
             raise click.BadParameter("limit must be >= 1")

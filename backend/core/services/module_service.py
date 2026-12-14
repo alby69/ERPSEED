@@ -1,10 +1,8 @@
 """
 Module Service - Service per gestione moduli a livello di sistema.
 """
-from typing import List, Optional, Dict, Any
-from backend.extensions import db
 from backend.core.models.module_definition import ModuleDefinition
-from backend.core.models.tenant import Tenant
+from backend.extensions import db
 
 
 class ModuleServiceError(Exception):
@@ -36,14 +34,14 @@ class ModuleService:
     """Service per gestire moduli a livello di sistema."""
 
     @staticmethod
-    def get_available_modules() -> List[ModuleDefinition]:
+    def get_available_modules() -> list[ModuleDefinition]:
         """Restituisce tutti i moduli disponibili e attivi."""
         return ModuleDefinition.query.filter_by(is_active=True).order_by(
             ModuleDefinition.menu_position
         ).all()
 
     @staticmethod
-    def get_module_by_id(module_id: str) -> Optional[ModuleDefinition]:
+    def get_module_by_id(module_id: str) -> ModuleDefinition | None:
         """Restituisce un modulo per ID."""
         return ModuleDefinition.query.filter_by(
             module_id=module_id,
@@ -51,7 +49,7 @@ class ModuleService:
         ).first()
 
     @staticmethod
-    def get_modules_by_category(category: str) -> List[ModuleDefinition]:
+    def get_modules_by_category(category: str) -> list[ModuleDefinition]:
         """Restituisce moduli per categoria."""
         return ModuleDefinition.query.filter_by(
             category=category,
@@ -59,17 +57,17 @@ class ModuleService:
         ).order_by(ModuleDefinition.menu_position).all()
 
     @staticmethod
-    def get_core_modules() -> List[ModuleDefinition]:
+    def get_core_modules() -> list[ModuleDefinition]:
         """Restituisce moduli core."""
         return ModuleService.get_modules_by_category('core')
 
     @staticmethod
-    def get_builtin_modules() -> List[ModuleDefinition]:
+    def get_builtin_modules() -> list[ModuleDefinition]:
         """Restituisce moduli builtin."""
         return ModuleService.get_modules_by_category('builtin')
 
     @staticmethod
-    def get_premium_modules() -> List[ModuleDefinition]:
+    def get_premium_modules() -> list[ModuleDefinition]:
         """Restituisce moduli premium."""
         return ModuleService.get_modules_by_category('premium')
 
@@ -92,7 +90,7 @@ class ModuleService:
         return tenant_level >= required_level
 
     @staticmethod
-    def check_dependencies(tenant_id: int, module: ModuleDefinition) -> List[str]:
+    def check_dependencies(tenant_id: int, module: ModuleDefinition) -> list[str]:
         """
         Verifica le dipendenze di un modulo.
         Restituisce lista di dipendenze mancanti.
@@ -122,7 +120,7 @@ class ModuleService:
         is_free: bool = True,
         price: float = None,
         plan_required: str = "starter",
-        dependencies: List[str] = None,
+        dependencies: list[str] = None,
         icon: str = "box",
         menu_position: int = 100
     ) -> ModuleDefinition:

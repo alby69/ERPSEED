@@ -1,12 +1,12 @@
+from flask import Response, jsonify, request
 from flask.views import MethodView
-from flask import request, jsonify, Response
-from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 
-from backend.extensions import db
+from backend.core.models import Tenant
 from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
 from backend.modules.entities.soggetto import Soggetto
-from backend.core.models import Tenant
+
 from .generator import generate_fattura_elettronica, xml_to_string
 
 blp = Blueprint("fattura_elettronica", __name__, description="Fattura Elettronica XML API")

@@ -13,9 +13,8 @@ Ogni componente ha:
 - data.json: dati contenuti
 """
 
-import json
 import datetime
-from typing import Dict, Any, List, Optional
+from typing import Any
 
 
 class ImportExportService:
@@ -26,7 +25,7 @@ class ImportExportService:
 
     # ==================== SYSMODEL ====================
 
-    def export_sysmodel_config(self, sys_model) -> Dict[str, Any]:
+    def export_sysmodel_config(self, sys_model) -> dict[str, Any]:
         """Esporta la configurazione di un SysModel."""
         return {
             "type": "sysmodel",
@@ -42,7 +41,7 @@ class ImportExportService:
             },
         }
 
-    def _export_field(self, field) -> Dict[str, Any]:
+    def _export_field(self, field) -> dict[str, Any]:
         """Esporta la configurazione di un campo."""
         return {
             "name": field.name,
@@ -59,7 +58,7 @@ class ImportExportService:
             "summary_expression": field.summary_expression,
         }
 
-    def export_sysmodel_data(self, sys_model, projectId: int) -> Dict[str, Any]:
+    def export_sysmodel_data(self, sys_model, projectId: int) -> dict[str, Any]:
         """Esporta i dati di un SysModel."""
         from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
@@ -80,11 +79,11 @@ class ImportExportService:
         }
 
     def import_sysmodel_config(
-        self, config: Dict[str, Any], projectId: int
-    ) -> Dict[str, Any]:
+        self, config: dict[str, Any], projectId: int
+    ) -> dict[str, Any]:
         """Importa la configurazione di un SysModel."""
-        from backend.modules.builder.infrastructure.models import SysModel, SysField
         from backend.extensions import db
+        from backend.modules.builder.infrastructure.models import SysField, SysModel
 
         data = config.get("config", config)
 
@@ -143,8 +142,8 @@ class ImportExportService:
             return {"action": "created", "model": new_model.name}
 
     def import_sysmodel_data(
-        self, data_json: Dict[str, Any], projectId: int
-    ) -> Dict[str, Any]:
+        self, data_json: dict[str, Any], projectId: int
+    ) -> dict[str, Any]:
         """Importa i dati in un SysModel."""
         from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
@@ -173,7 +172,7 @@ class ImportExportService:
 
     # ==================== BLOCK ====================
 
-    def export_block_config(self, block) -> Dict[str, Any]:
+    def export_block_config(self, block) -> dict[str, Any]:
         """Esporta la configurazione di un Block."""
         return {
             "type": "block",
@@ -191,7 +190,7 @@ class ImportExportService:
             },
         }
 
-    def _export_component(self, component) -> Dict[str, Any]:
+    def _export_component(self, component) -> dict[str, Any]:
         """Esporta la configurazione di un componente."""
         return {
             "archetype": component.archetype,
@@ -200,7 +199,7 @@ class ImportExportService:
             "order": component.order,
         }
 
-    def export_block_data(self, block) -> Dict[str, Any]:
+    def export_block_data(self, block) -> dict[str, Any]:
         """Esporta i dati del block (views, settings)."""
         return {
             "type": "block_data",
@@ -211,11 +210,11 @@ class ImportExportService:
         }
 
     def import_block_config(
-        self, config: Dict[str, Any], projectId: int
-    ) -> Dict[str, Any]:
+        self, config: dict[str, Any], projectId: int
+    ) -> dict[str, Any]:
         """Importa la configurazione di un Block."""
-        from backend.modules.builder.models import Block, Component
         from backend.extensions import db
+        from backend.modules.builder.models import Block, Component
 
         data = config.get("config", config)
 
@@ -253,7 +252,7 @@ class ImportExportService:
 
     # ==================== WORKFLOW ====================
 
-    def export_workflow_config(self, workflow) -> Dict[str, Any]:
+    def export_workflow_config(self, workflow) -> dict[str, Any]:
         """Esporta la configurazione di un Workflow."""
         return {
             "type": "workflow",
@@ -269,7 +268,7 @@ class ImportExportService:
             },
         }
 
-    def export_workflow_data(self, workflow) -> Dict[str, Any]:
+    def export_workflow_data(self, workflow) -> dict[str, Any]:
         """Esporta i dati del workflow (execution logs)."""
         return {
             "type": "workflow_data",
@@ -281,11 +280,11 @@ class ImportExportService:
         }
 
     def import_workflow_config(
-        self, config: Dict[str, Any], projectId: int
-    ) -> Dict[str, Any]:
+        self, config: dict[str, Any], projectId: int
+    ) -> dict[str, Any]:
         """Importa la configurazione di un Workflow."""
-        from backend.modules.automation.infrastructure.models import Workflow
         from backend.extensions import db
+        from backend.modules.automation.infrastructure.models import Workflow
 
         data = config.get("config", config)
 
@@ -317,9 +316,8 @@ class ImportExportService:
 
     # ==================== MODULE ====================
 
-    def export_module_config(self, module) -> Dict[str, Any]:
+    def export_module_config(self, module) -> dict[str, Any]:
         """Esporta la configurazione completa di un Module."""
-        from backend.modules.builder.models import Block
 
         models = list(module.models) if hasattr(module, "models") else []
         blocks = list(module.blocks) if hasattr(module, "blocks") else []
@@ -342,7 +340,7 @@ class ImportExportService:
             },
         }
 
-    def export_module_data(self, module, projectId: int) -> Dict[str, Any]:
+    def export_module_data(self, module, projectId: int) -> dict[str, Any]:
         """Esporta tutti i dati del modulo."""
         from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
@@ -372,8 +370,8 @@ class ImportExportService:
         return all_data
 
     def import_module_config(
-        self, config: Dict[str, Any], projectId: int
-    ) -> Dict[str, Any]:
+        self, config: dict[str, Any], projectId: int
+    ) -> dict[str, Any]:
         """Importa la configurazione di un Module."""
         from backend.core.models.module import Module
         from backend.extensions import db
@@ -413,7 +411,7 @@ class ImportExportService:
 
     # ==================== PROJECT ====================
 
-    def export_sysmodels_project(self, projectId: int) -> Dict[str, Any]:
+    def export_sysmodels_project(self, projectId: int) -> dict[str, Any]:
         """Esporta tutti i SysModel di un progetto."""
         from backend.modules.builder.infrastructure.models import SysModel
 
@@ -427,12 +425,12 @@ class ImportExportService:
             "sysmodels": [self.export_sysmodel_config(m) for m in models],
         }
 
-    def export_project_full(self, projectId: int) -> Dict[str, Any]:
+    def export_project_full(self, projectId: int) -> dict[str, Any]:
         """Esporta l'intero progetto."""
-        from backend.modules.projects.infrastructure.models import Project
-        from backend.modules.builder.infrastructure.models import SysModel
         from backend.modules.automation.infrastructure.models import Workflow
+        from backend.modules.builder.infrastructure.models import SysModel
         from backend.modules.builder.models import Block
+        from backend.modules.projects.infrastructure.models import Project
 
         project = Project.query.get(projectId)
         if not project:
@@ -465,8 +463,8 @@ class ImportExportService:
         return export_data
 
     def import_project_full(
-        self, project_json: Dict[str, Any], projectId: int
-    ) -> Dict[str, Any]:
+        self, project_json: dict[str, Any], projectId: int
+    ) -> dict[str, Any]:
         """Importa l'intero progetto."""
         results = {"sysmodels": [], "blocks": [], "workflows": [], "modules": []}
 

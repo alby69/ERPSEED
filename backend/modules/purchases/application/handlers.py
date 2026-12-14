@@ -2,16 +2,36 @@
 Purchases Command Handlers - Handle commands and return results.
 """
 import logging
-from backend.shared.handlers import CommandHandler, CommandResult, CreateHandler, UpdateHandler, DeleteHandler, QueryHandler
-from backend.shared.commands import Command
-from backend.modules.purchases.application.commands import (CreatePurchaseOrderCommand, UpdatePurchaseOrderCommand,
-    DeletePurchaseOrderCommand, ConfirmPurchaseOrderCommand, ReceivePurchaseOrderCommand, CancelPurchaseOrderCommand,
-    GetPurchaseOrderCommand, ListPurchaseOrdersCommand)
-from backend.modules.purchases.domain.events import (PurchaseOrderCreatedEvent, PurchaseOrderUpdatedEvent,
-    PurchaseOrderConfirmedEvent, PurchaseOrderReceivedEvent, PurchaseOrderCancelledEvent, PurchaseOrderDeletedEvent)
-from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
-from backend.modules.purchases.application.ports import SupplierReadPort
+
 from backend.modules.outbox.application.service import get_outbox_service
+from backend.modules.purchases.application.commands import (
+    CancelPurchaseOrderCommand,
+    ConfirmPurchaseOrderCommand,
+    CreatePurchaseOrderCommand,
+    DeletePurchaseOrderCommand,
+    ListPurchaseOrdersCommand,
+    ReceivePurchaseOrderCommand,
+    UpdatePurchaseOrderCommand,
+)
+from backend.modules.purchases.application.ports import SupplierReadPort
+from backend.modules.purchases.domain.events import (
+    PurchaseOrderCancelledEvent,
+    PurchaseOrderConfirmedEvent,
+    PurchaseOrderCreatedEvent,
+    PurchaseOrderDeletedEvent,
+    PurchaseOrderReceivedEvent,
+    PurchaseOrderUpdatedEvent,
+)
+from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
+from backend.shared.commands import Command
+from backend.shared.handlers import (
+    CommandHandler,
+    CommandResult,
+    CreateHandler,
+    DeleteHandler,
+    QueryHandler,
+    UpdateHandler,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +88,7 @@ class UpdatePurchaseOrderHandler(UpdateHandler):
     def command_type(self) -> str: return "UpdatePurchaseOrder"
 
     def handle(self, command: Command) -> CommandResult:
-        if not isinstance(command, UpdatePurchaseOrderCommand): return CommandResult.error(f"Invalid command type")
+        if not isinstance(command, UpdatePurchaseOrderCommand): return CommandResult.error("Invalid command type")
         if not command.entity_id: return CommandResult.error("Order ID is required")
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
@@ -93,7 +113,7 @@ class DeletePurchaseOrderHandler(DeleteHandler):
     def command_type(self) -> str: return "DeletePurchaseOrder"
 
     def handle(self, command: Command) -> CommandResult:
-        if not isinstance(command, DeletePurchaseOrderCommand): return CommandResult.error(f"Invalid command type")
+        if not isinstance(command, DeletePurchaseOrderCommand): return CommandResult.error("Invalid command type")
         if not command.entity_id: return CommandResult.error("Order ID is required")
         check = self.repository.check_can_delete(command.entity_id, command.tenant_id)
         if not check["can_delete"]: return CommandResult.error(check["reason"])
@@ -118,7 +138,7 @@ class ConfirmPurchaseOrderHandler(CommandHandler):
     def command_type(self) -> str: return "ConfirmPurchaseOrder"
 
     def handle(self, command: Command) -> CommandResult:
-        if not isinstance(command, ConfirmPurchaseOrderCommand): return CommandResult.error(f"Invalid command type")
+        if not isinstance(command, ConfirmPurchaseOrderCommand): return CommandResult.error("Invalid command type")
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         if existing["status"] != "draft": return CommandResult.error("Only draft orders can be confirmed")
@@ -143,7 +163,7 @@ class ReceivePurchaseOrderHandler(CommandHandler):
     def command_type(self) -> str: return "ReceivePurchaseOrder"
 
     def handle(self, command: Command) -> CommandResult:
-        if not isinstance(command, ReceivePurchaseOrderCommand): return CommandResult.error(f"Invalid command type")
+        if not isinstance(command, ReceivePurchaseOrderCommand): return CommandResult.error("Invalid command type")
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         if existing["status"] != "confirmed": return CommandResult.error("Only confirmed orders can be received")
@@ -168,7 +188,7 @@ class CancelPurchaseOrderHandler(CommandHandler):
     def command_type(self) -> str: return "CancelPurchaseOrder"
 
     def handle(self, command: Command) -> CommandResult:
-        if not isinstance(command, CancelPurchaseOrderCommand): return CommandResult.error(f"Invalid command type")
+        if not isinstance(command, CancelPurchaseOrderCommand): return CommandResult.error("Invalid command type")
         existing = self.repository.find_by_id(command.entity_id, command.tenant_id)
         if not existing: return CommandResult.error(f"Order not found: {command.entity_id}")
         if existing["status"] in ["received", "cancelled"]: return CommandResult.error("Order cannot be cancelled in current status")
@@ -198,7 +218,7 @@ class ListPurchaseOrdersHandler(QueryHandler):
     @property
     def command_type(self) -> str: return "ListPurchaseOrders"
     def handle(self, command: Command) -> CommandResult:
-        if not isinstance(command, ListPurchaseOrdersCommand): return CommandResult.error(f"Invalid command type")
+        if not isinstance(command, ListPurchaseOrdersCommand): return CommandResult.error("Invalid command type")
         try:
             filters = command.filters or {}
             pagination = command.pagination or {}

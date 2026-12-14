@@ -3,9 +3,11 @@ Seed metadata for SysComponent and SysAction.
 Populates the database with standard UI components and actions.
 """
 import json
+
 from backend import create_app
 from backend.extensions import db
-from backend.modules.builder.infrastructure.models import SysComponent, SysAction
+from backend.modules.builder.infrastructure.models import SysAction, SysComponent
+
 
 def seed_metadata():
     print("Seeding metadata (SysComponent and SysAction)...")

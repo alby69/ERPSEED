@@ -1,4 +1,3 @@
-from datetime import date
 from backend.core.models.base import BaseModel
 from backend.extensions import db
 

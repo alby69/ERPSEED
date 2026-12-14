@@ -2,8 +2,9 @@
 Arricchisce i comuni con dati ISTAT mancanti (codice_istat, cap, coordinate).
 Legge il dump JSON da italian-locations e aggiorna i record esistenti.
 """
-import os
 import json
+import os
+
 from backend import create_app
 from backend.extensions import db
 from backend.modules.entities.comune import Comune
@@ -16,7 +17,7 @@ def enrich_comuni():
         print(f"File {JSON_PATH} non trovato. Esegui: docker cp ...")
         return
 
-    with open(JSON_PATH, "r", encoding="utf-8") as f:
+    with open(JSON_PATH, encoding="utf-8") as f:
         source_list = json.load(f)
 
     app = create_app()
@@ -85,7 +86,7 @@ def enrich_comuni():
 
         db.session.commit()
 
-        print(f"\nRiepilogo:")
+        print("\nRiepilogo:")
         print(f"  Totale comuni nel DB:    {total}")
         print(f"  Matchati con ISTAT:      {matched}")
         print(f"  Codice ISTAT aggiunto:   {updated_istat}")

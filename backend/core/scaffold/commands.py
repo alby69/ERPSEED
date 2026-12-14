@@ -3,7 +3,8 @@ CQRS Commands for Schema-as-Code Scaffold Engine.
 Defines domain commands dispatched during declarative template materialization.
 """
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from backend.shared.commands import Command
 
 
@@ -14,13 +15,13 @@ class RegisterEntityCommand(Command):
     """
     module: str = ""
     entity: str = ""
-    extends: Optional[str] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
-    fields: List[Dict[str, Any]] = field(default_factory=list)
-    relations: List[Dict[str, Any]] = field(default_factory=list)
-    permissions: Dict[str, Any] = field(default_factory=dict)
+    extends: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+    fields: list[dict[str, Any]] = field(default_factory=list)
+    relations: list[dict[str, Any]] = field(default_factory=list)
+    permissions: dict[str, Any] = field(default_factory=dict)
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         """Returns payload representation for event bus broadcasting."""
         return {
             "module": self.module,
@@ -32,7 +33,7 @@ class RegisterEntityCommand(Command):
             "permissions": self.permissions,
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = super().to_dict()
         d.update(self.to_payload())
         return d
@@ -48,10 +49,10 @@ class DefineRelationCommand(Command):
     relation_name: str = ""
     target: str = ""
     relation_type: str = ""
-    cascade: Optional[str] = None
-    ui_config: Dict[str, Any] = field(default_factory=dict)
+    cascade: str | None = None
+    ui_config: dict[str, Any] = field(default_factory=dict)
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         return {
             "module": self.module,
             "entity": self.entity,
@@ -62,7 +63,7 @@ class DefineRelationCommand(Command):
             "ui_config": self.ui_config,
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = super().to_dict()
         d.update(self.to_payload())
         return d
@@ -74,10 +75,10 @@ class _ScaffoldModuleCommand(Command):
 
     module: str = ""
     entity: str = ""
-    fields: List[Dict[str, Any]] = field(default_factory=list)
-    relations: List[Dict[str, Any]] = field(default_factory=list)
+    fields: list[dict[str, Any]] = field(default_factory=list)
+    relations: list[dict[str, Any]] = field(default_factory=list)
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         return {
             "module": self.module,
             "entity": self.entity,
@@ -85,7 +86,7 @@ class _ScaffoldModuleCommand(Command):
             "relations": self.relations,
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = super().to_dict()
         d.update(self.to_payload())
         return d
@@ -113,13 +114,13 @@ class GenerateMigrationCommand(Command):
     module: str = ""
     entity: str = ""
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         return {
             "module": self.module,
             "entity": self.entity,
         }
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = super().to_dict()
         d.update(self.to_payload())
         return d

@@ -1,5 +1,5 @@
-from backend.extensions import db
 from backend.core.models.base import BaseModel
+from backend.extensions import db
 
 
 class AIConversation(BaseModel):

@@ -1,7 +1,6 @@
 """
 Tenant Module - Modulo attivo per un tenant.
 """
-from datetime import datetime
 from backend.core.models.base import BaseModel
 from backend.extensions import db
 

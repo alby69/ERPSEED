@@ -9,12 +9,10 @@ The manifest-based kernel registry lives in :mod:`backend.app.module_registry`;
 this registry is only about optional module plugin hooks.
 """
 
-from abc import ABC, abstractmethod
 import importlib
 import os
+from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Dict, List, Optional, Type
-
 
 MODULES_DIR = Path(__file__).resolve().parents[1] / "modules"
 
@@ -30,11 +28,11 @@ class BasePlugin(ABC):
 
     # Licensing
     is_free: bool = True
-    price: Optional[float] = None
+    price: float | None = None
     plan_required: str = "starter"
 
     # Dependencies
-    dependencies: List[str] = []
+    dependencies: list[str] = []
     core_version_min: str = "1.0.0"
 
     def __init__(self, app=None, db=None, api=None):
@@ -81,19 +79,19 @@ class BasePlugin(ABC):
     def subscribe_to_events(self, event_bus) -> list:
         return []
 
-    def get_menu_items(self, tenant_id: int) -> List[dict]:
+    def get_menu_items(self, tenant_id: int) -> list[dict]:
         return []
 
-    def get_widgets(self, tenant_id: int) -> List[dict]:
+    def get_widgets(self, tenant_id: int) -> list[dict]:
         return []
 
-    def get_api_routes(self) -> List[str]:
+    def get_api_routes(self) -> list[str]:
         return []
 
     def validate_license(self, license_key: str, tenant_id: int) -> bool:
         return True
 
-    def get_info(self) -> Dict:
+    def get_info(self) -> dict:
         return {
             "name": self.name,
             "version": self.version,
@@ -121,7 +119,7 @@ class PluginMixin:
     def register_plugin(self, plugin: BasePlugin):
         self._plugin_registry[plugin.name] = plugin
 
-    def get_plugin(self, name: str) -> Optional[BasePlugin]:
+    def get_plugin(self, name: str) -> BasePlugin | None:
         return self._plugin_registry.get(name)
 
     def enable_plugin(self, name: str) -> bool:
@@ -142,25 +140,25 @@ class PluginMixin:
 class PluginRegistry:
     """Registry for optional module plugin hooks."""
 
-    _plugins: Dict[str, BasePlugin] = {}
-    _plugin_classes: Dict[str, Type[BasePlugin]] = {}
-    _enabled_plugins: List[str] = []
+    _plugins: dict[str, BasePlugin] = {}
+    _plugin_classes: dict[str, type[BasePlugin]] = {}
+    _enabled_plugins: list[str] = []
 
     @classmethod
-    def register(cls, plugin_class: Type[BasePlugin], name: str = None):
+    def register(cls, plugin_class: type[BasePlugin], name: str = None):
         plugin_name = name or plugin_class.name
         cls._plugin_classes[plugin_name] = plugin_class
 
     @classmethod
-    def get(cls, name: str) -> Optional[BasePlugin]:
+    def get(cls, name: str) -> BasePlugin | None:
         return cls._plugins.get(name)
 
     @classmethod
-    def get_all(cls) -> Dict[str, BasePlugin]:
+    def get_all(cls) -> dict[str, BasePlugin]:
         return cls._plugins.copy()
 
     @classmethod
-    def get_enabled(cls) -> List[BasePlugin]:
+    def get_enabled(cls) -> list[BasePlugin]:
         return [p for p in cls._plugins.values() if p.enabled]
 
     @classmethod
@@ -223,7 +221,7 @@ class PluginRegistry:
                 cls.register(plugin_class)
 
     @classmethod
-    def list_plugins(cls) -> List[Dict]:
+    def list_plugins(cls) -> list[dict]:
         return [
             {
                 "name": name,
@@ -234,7 +232,7 @@ class PluginRegistry:
         ]
 
 
-def register_plugin(plugin_class: Type[BasePlugin]):
+def register_plugin(plugin_class: type[BasePlugin]):
     """Decorator that registers a plugin class on the module registry."""
     PluginRegistry.register(plugin_class)
     return plugin_class

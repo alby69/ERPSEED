@@ -4,7 +4,6 @@ Query Builder - Dynamic query construction for the ORM.
 Provides a fluent interface for building SQL queries from domains.
 """
 
-from typing import List, Dict, Any, Optional
 import logging
 
 from backend.extensions import db
@@ -49,7 +48,7 @@ class QueryBuilder:
         sys_model = SysModel.query.filter(
             SysModel.technical_name == self.model_name,
             SysModel.projectId == self.env.projectId,
-            SysModel.is_active == True,
+            SysModel.is_active,
         ).first()
 
         if not sys_model:
@@ -62,7 +61,7 @@ class QueryBuilder:
         self._table = table
         return table
 
-    def filter(self, domain: List) -> "QueryBuilder":
+    def filter(self, domain: list) -> "QueryBuilder":
         """Add domain filters.
 
         Args:
@@ -155,7 +154,7 @@ class QueryBuilder:
         column = table.c[field]
         return column.asc() if direction == "ASC" else column.desc()
 
-    def all(self) -> List[Dict]:
+    def all(self) -> list[dict]:
         """Execute query and return all results."""
         table = self._get_table()
 
@@ -182,7 +181,7 @@ class QueryBuilder:
         result = db.session.execute(query)
         return [dict(row._mapping) for row in result]
 
-    def first(self) -> Optional[Dict]:
+    def first(self) -> dict | None:
         """Execute query and return first result."""
         results = self.limit(1).all()
         return results[0] if results else None
@@ -206,7 +205,7 @@ class QueryBuilder:
         return self.count() > 0
 
 
-def parse_domain(domain: List) -> List:
+def parse_domain(domain: list) -> list:
     """Parse and normalize a domain.
 
     Handles both simple and complex domain formats.

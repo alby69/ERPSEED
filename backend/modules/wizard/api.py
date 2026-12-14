@@ -1,22 +1,18 @@
 """
 Wizard REST API Endpoints.
 """
-from flask import request, jsonify
-from flask.views import MethodView
+from flask import jsonify, request
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.extensions import db
 from backend.modules.wizard.models import WizardSession
 from backend.modules.wizard.schemas import (
-    WizardSessionSchema,
     DomainAnalysisRequestSchema,
-    ProvisionDomainRequestSchema
+    ProvisionDomainRequestSchema,
+    WizardSessionSchema,
 )
-from backend.modules.wizard.services import (
-    domain_analysis_service,
-    wizard_provisioning_service
-)
+from backend.modules.wizard.services import domain_analysis_service, wizard_provisioning_service
 
 blp = Blueprint(
     "wizard",

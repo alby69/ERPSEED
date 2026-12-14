@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Dict, Any, List
+from typing import Any
+
 
 @dataclass
 class CreateModelCommand:
@@ -14,7 +15,7 @@ class CreateModelCommand:
 @dataclass
 class UpdateModelCommand:
     modelId: int
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class DeleteModelCommand:
@@ -27,12 +28,12 @@ class CreateFieldCommand:
     field_type: str
     title: str = None
     technical_name: str = None
-    kwargs: Dict[str, Any] = None
+    kwargs: dict[str, Any] = None
 
 @dataclass
 class UpdateFieldCommand:
     field_id: int
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class DeleteFieldCommand:

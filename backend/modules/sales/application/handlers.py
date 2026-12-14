@@ -2,33 +2,36 @@
 Sales Command Handlers - Handle commands and return results.
 """
 import logging
-from typing import Optional
 
-from backend.shared.handlers import (
-    CommandHandler, CommandResult, CreateHandler, UpdateHandler, DeleteHandler, QueryHandler
-)
-from backend.shared.commands import Command
-
+from backend.modules.outbox.application.service import get_outbox_service
 from backend.modules.sales.application.commands import (
-    CreateSalesOrderCommand,
-    UpdateSalesOrderCommand,
-    DeleteSalesOrderCommand,
-    ConfirmSalesOrderCommand,
     CancelSalesOrderCommand,
+    ConfirmSalesOrderCommand,
+    CreateSalesOrderCommand,
+    DeleteSalesOrderCommand,
     GetSalesOrderCommand,
     ListSalesOrdersCommand,
-)
-from backend.modules.sales.domain import (
-    SalesOrderCreatedEvent,
-    SalesOrderUpdatedEvent,
-    SalesOrderConfirmedEvent,
-    OrderConfirmedEvent,
-    SalesOrderCancelledEvent,
-    SalesOrderDeletedEvent,
+    UpdateSalesOrderCommand,
 )
 from backend.modules.sales.application.ports import CustomerReadPort
+from backend.modules.sales.domain import (
+    OrderConfirmedEvent,
+    SalesOrderCancelledEvent,
+    SalesOrderConfirmedEvent,
+    SalesOrderCreatedEvent,
+    SalesOrderDeletedEvent,
+    SalesOrderUpdatedEvent,
+)
 from backend.modules.sales.infrastructure.repository import SalesOrderRepository
-from backend.modules.outbox.application.service import get_outbox_service
+from backend.shared.commands import Command
+from backend.shared.handlers import (
+    CommandHandler,
+    CommandResult,
+    CreateHandler,
+    DeleteHandler,
+    QueryHandler,
+    UpdateHandler,
+)
 
 logger = logging.getLogger(__name__)
 

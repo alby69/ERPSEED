@@ -1,15 +1,15 @@
 """Persistence adapters owned by the builder module."""
 
 from .models import (
-    SysModel,
-    SysField,
-    SysView,
-    SysComponent,
     SysAction,
     SysChart,
+    SysComponent,
     SysDashboard,
+    SysField,
+    SysModel,
     SysModelVersion,
     SysReadModel,
+    SysView,
 )
 
 __all__ = [

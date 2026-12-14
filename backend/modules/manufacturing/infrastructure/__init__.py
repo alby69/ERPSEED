@@ -1,8 +1,8 @@
 """Persistence adapters owned by the manufacturing module."""
 
 from .models import (
-    BOMLine,
     BillOfMaterial,
+    BOMLine,
     ProductionOrder,
     ProductionOrderMaterial,
     WorkCycle,

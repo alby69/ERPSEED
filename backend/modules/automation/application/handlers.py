@@ -1,7 +1,8 @@
-from backend.modules.automation.infrastructure.models import Workflow
-from backend.modules.automation.infrastructure.models import WebhookEndpoint
-from backend.extensions import db
 from flask_smorest import abort
+
+from backend.extensions import db
+from backend.modules.automation.infrastructure.models import WebhookEndpoint, Workflow
+
 
 class AutomationCommandHandler:
     def handle_create_workflow(self, cmd):

@@ -1,4 +1,4 @@
-from backend.modules.builder.infrastructure.models import SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysField, SysModel
 from backend.modules.projects.infrastructure.models import Project
 from backend.modules.users.infrastructure.models import User
 
@@ -23,7 +23,7 @@ def _map_column_type(col):
 
 def _map_relationship_type(direction):
     """Map SA relationship direction to SysField type."""
-    from sqlalchemy.orm.interfaces import ONETOMANY, MANYTOONE, MANYTOMANY
+    from sqlalchemy.orm.interfaces import MANYTOMANY, MANYTOONE, ONETOMANY
     if direction == MANYTOONE:
         return "many2one"
     if direction == ONETOMANY:

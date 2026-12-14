@@ -1,6 +1,7 @@
 import ast
-import operator
 import math
+import operator
+
 
 class SafeEvaluator:
     """
@@ -62,7 +63,7 @@ class SafeEvaluator:
 
             node = ast.parse(expression, mode='eval').body
             return cls._eval(node, eval_context)
-        except Exception as e:
+        except Exception:
             # Log error in production
             return None
 
@@ -80,7 +81,7 @@ class SafeEvaluator:
             return cls.operators[type(node.op)](cls._eval(node.operand, context))
         elif isinstance(node, ast.Compare):
             left = cls._eval(node.left, context)
-            for op, right in zip(node.ops, node.comparators):
+            for op, right in zip(node.ops, node.comparators, strict=False):
                 if not cls.operators[type(op)](left, cls._eval(right, context)):
                     return False
                 left = cls._eval(right, context)
@@ -99,10 +100,10 @@ class SafeEvaluator:
         elif isinstance(node, ast.Call):
             func = cls._eval(node.func, context)
             if not callable(func):
-                raise TypeError(f"Object is not callable")
+                raise TypeError("Object is not callable")
             # Check if it's a safe function
             if func not in cls.safe_functions.values() and func not in cls.math_functions.values():
-                 raise ValueError(f"Function call not allowed")
+                 raise ValueError("Function call not allowed")
             args = [cls._eval(arg, context) for arg in node.args]
             return func(*args)
         else:

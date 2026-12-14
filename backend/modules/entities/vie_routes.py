@@ -1,12 +1,13 @@
 """API per ricerca strade — cache locale + Nominatim fallback."""
 
-from urllib.request import urlopen, Request
-from urllib.parse import urlencode
 import json as json_lib
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
 from flask import request
 from flask.views import MethodView
-from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 from marshmallow import Schema, fields
 
 from backend.extensions import db

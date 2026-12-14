@@ -4,9 +4,9 @@ from .models import (
     InventoryCount,
     InventoryCountLine,
     InventoryLocation,
+    MovementReason,
     ProductStock,
     StockMovement,
-    MovementReason,
 )
 
 __all__ = [

@@ -1,8 +1,7 @@
 """Transactional outbox service and relay (SPEC-05)."""
 
 import logging
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from backend.extensions import db
 from backend.kernel.event_bus import DomainEvent, EventBus
@@ -28,7 +27,7 @@ class OutboxService:
     is the relay: it publishes unpublished rows on the bus and marks them.
     """
 
-    def __init__(self, session=None, event_bus: Optional[EventBus] = None):
+    def __init__(self, session=None, event_bus: EventBus | None = None):
         self._session = session
         self._event_bus = event_bus
 
@@ -53,7 +52,7 @@ class OutboxService:
             event_version=getattr(event, "version", 1),
             payload=event.payload,
             occurred_at=getattr(event, "occurred_at", None)
-            or datetime.now(timezone.utc),
+            or datetime.now(UTC),
             correlation_id=getattr(event, "correlation_id", None),
             causation_id=getattr(event, "causation_id", None),
             actor=getattr(event, "actor", None),
@@ -78,7 +77,7 @@ class OutboxService:
         for row in rows:
             self.event_bus.publish(row.to_domain_event())
 
-        published_at = datetime.now(timezone.utc)
+        published_at = datetime.now(UTC)
         session.query(OutboxEvent).filter(OutboxEvent.id.in_(event_ids)).update(
             {OutboxEvent.published_at: published_at},
             synchronize_session=False,
@@ -95,7 +94,7 @@ class OutboxService:
         )
 
 
-_outbox_service: Optional[OutboxService] = None
+_outbox_service: OutboxService | None = None
 
 
 def get_outbox_service() -> OutboxService:

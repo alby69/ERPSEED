@@ -8,21 +8,17 @@ Handles workflow automation logic:
 - Action execution
 """
 
-import json
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
-from flask import current_app
-from sqlalchemy.orm import Query
-
-import sys
 import os
+import sys
+from typing import Any
+
+from sqlalchemy.orm import Query
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from backend.core.services.base import BaseService
 from backend.extensions import db
-from backend.modules.automation.infrastructure.models import WebhookEvent
-from backend.modules.automation.infrastructure.models import Workflow, WorkflowStep
+from backend.modules.automation.infrastructure.models import WebhookEvent, Workflow, WorkflowStep
 
 
 class WorkflowService(BaseService):
@@ -33,7 +29,7 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def trigger_event(
-        event: str, data: Dict[str, Any], projectId: Optional[int] = None
+        event: str, data: dict[str, Any], projectId: int | None = None
     ):
         """
         Trigger all workflows that listen for this event.
@@ -43,12 +39,14 @@ class WorkflowService(BaseService):
             data: Event payload data
             projectId: Optional project scope
         """
-        from backend.modules.automation.infrastructure.models import Workflow, WorkflowExecution, WorkflowLog
+        from backend.modules.automation.infrastructure.models import (
+            Workflow,
+        )
 
         query = Workflow.query.filter_by(is_active=True)
         if projectId:
             query = query.filter(
-                (Workflow.projectId == projectId) | (Workflow.projectId == None)
+                (Workflow.projectId == projectId) | (Workflow.projectId is None)
             )
 
         workflows = query.all()
@@ -61,8 +59,8 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def _execute_step(
-        step, data: Dict[str, Any], execution, projectId: Optional[int] = None
-    ) -> Dict[str, Any]:
+        step, data: dict[str, Any], execution, projectId: int | None = None
+    ) -> dict[str, Any]:
         """Execute a single workflow step."""
         step_config = step.get_config()
 
@@ -80,7 +78,7 @@ class WorkflowService(BaseService):
             return {"error": f"Unknown step type: {step.step_type}"}
 
     @staticmethod
-    def _execute_condition(step, config: dict, data: dict) -> Dict[str, Any]:
+    def _execute_condition(step, config: dict, data: dict) -> dict[str, Any]:
         """Evaluate a condition step."""
         field = config.get("field")
         operator = config.get("operator")
@@ -120,8 +118,8 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def _execute_action(
-        step, config: dict, data: dict, projectId: Optional[int] = None
-    ) -> Dict[str, Any]:
+        step, config: dict, data: dict, projectId: int | None = None
+    ) -> dict[str, Any]:
         """Execute an action step."""
         action_type = config.get("action_type")
 
@@ -148,7 +146,7 @@ class WorkflowService(BaseService):
         return {"output": {"message": f"Action {action_type} executed"}}
 
     @staticmethod
-    def _extract_model_from_trigger(event: str) -> Optional[str]:
+    def _extract_model_from_trigger(event: str) -> str | None:
         """Estrae il nome del modello da un trigger event.
 
         Esempi:
@@ -166,7 +164,7 @@ class WorkflowService(BaseService):
         return None
 
     @staticmethod
-    def _resolve_record_target(step, config: dict, projectId: Optional[int]):
+    def _resolve_record_target(step, config: dict, projectId: int | None):
         """Resolve the target model for a record step and validate the project."""
         event = step.workflow.trigger_event
         model_name = config.get(
@@ -185,8 +183,8 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def _execute_update_record(
-        step, config: dict, data: dict, projectId: Optional[int] = None
-    ) -> Dict[str, Any]:
+        step, config: dict, data: dict, projectId: int | None = None
+    ) -> dict[str, Any]:
         """Esegue l'azione update_record usando DynamicApiService."""
         try:
             from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
@@ -228,8 +226,8 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def _execute_create_record(
-        step, config: dict, data: dict, projectId: Optional[int] = None
-    ) -> Dict[str, Any]:
+        step, config: dict, data: dict, projectId: int | None = None
+    ) -> dict[str, Any]:
         """Esegue l'azione create_record usando DynamicApiService."""
         try:
             from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
@@ -265,7 +263,7 @@ class WorkflowService(BaseService):
             return {"error": f"Failed to create record: {str(e)}"}
 
     @staticmethod
-    def _execute_notification(step, config: dict, data: dict) -> Dict[str, Any]:
+    def _execute_notification(step, config: dict, data: dict) -> dict[str, Any]:
         """Execute a notification step."""
         notification_type = config.get("type", "webhook")
 
@@ -289,7 +287,7 @@ class WorkflowService(BaseService):
         return {"output": {"notification_sent": False}}
 
     @staticmethod
-    def _execute_delay(step, config: dict, data: dict) -> Dict[str, Any]:
+    def _execute_delay(step, config: dict, data: dict) -> dict[str, Any]:
         """Execute a delay step."""
         duration = config.get("duration", 0)
         unit = config.get("unit", "seconds")
@@ -310,7 +308,7 @@ class WorkflowService(BaseService):
         }
 
     @staticmethod
-    def _execute_webhook(step, config: dict, data: dict) -> Dict[str, Any]:
+    def _execute_webhook(step, config: dict, data: dict) -> dict[str, Any]:
         """Execute a webhook call as a step."""
         url = config.get("url")
         method = config.get("method", "POST")
@@ -349,9 +347,9 @@ class WorkflowService(BaseService):
     def create_workflow(
         name: str,
         trigger_event: str,
-        description: Optional[str] = None,
-        projectId: Optional[int] = None,
-        userId: Optional[int] = None,
+        description: str | None = None,
+        projectId: int | None = None,
+        userId: int | None = None,
     ) -> "Workflow":
         """Create a new workflow."""
         workflow = Workflow(
@@ -421,14 +419,14 @@ class WorkflowService(BaseService):
 
     @staticmethod
     def get_workflows(
-        projectId: Optional[int] = None, active_only: bool = True
+        projectId: int | None = None, active_only: bool = True
     ) -> "Query":
         """Get workflows query with optional filters."""
         query = Workflow.query
 
         if projectId:
             query = query.filter(
-                (Workflow.projectId == projectId) | (Workflow.projectId == None)
+                (Workflow.projectId == projectId) | (Workflow.projectId is None)
             )
 
         if active_only:
@@ -439,8 +437,9 @@ class WorkflowService(BaseService):
     @staticmethod
     def get_workflow_executions(workflowId: int) -> "Query":
         """Get workflow execution history query."""
-        from backend.modules.automation.infrastructure.models import WorkflowExecution
         from sqlalchemy import desc
+
+        from backend.modules.automation.infrastructure.models import WorkflowExecution
 
         return WorkflowExecution.query.filter_by(workflowId=workflowId).order_by(
             desc(WorkflowExecution.started_at)
@@ -548,7 +547,7 @@ class WorkflowService(BaseService):
 
 
 def trigger_workflow_event(
-    event: str, data: Dict[str, Any], projectId: Optional[int] = None
+    event: str, data: dict[str, Any], projectId: int | None = None
 ):
     """
     Convenience function to trigger workflow automation.

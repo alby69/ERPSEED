@@ -3,7 +3,6 @@ import ast
 import json
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_PATH = ROOT / "docs" / "audit" / "IMPORT_BOUNDARY_BASELINE.json"
 MODULES_PATH = ROOT / "backend" / "modules"
@@ -27,7 +26,6 @@ def find_violations():
         except (SyntaxError, UnicodeDecodeError):
             continue
         for node in ast.walk(tree):
-            module_name = None
             if isinstance(node, ast.Import):
                 names = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom) and node.module:

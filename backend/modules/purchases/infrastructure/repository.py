@@ -2,8 +2,8 @@
 Purchases Repository - SQLAlchemy implementation for Purchase Orders.
 """
 import logging
-from typing import Optional, Dict, Any
-from datetime import datetime, date
+from datetime import date, datetime
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class PurchaseOrderRepository:
         else:
             self.db.session.flush()
 
-    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
+    def create(self, data: dict[str, Any], commit: bool = True) -> dict[str, Any]:
         PurchaseOrder = self._get_order_class()
         PurchaseOrderLine = self._get_line_class()
 
@@ -84,13 +84,13 @@ class PurchaseOrderRepository:
         self._finish(commit)
         return self._to_dict(order)
 
-    def find_by_id(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def find_by_id(self, order_id: int, tenant_id: int) -> dict[str, Any] | None:
         PurchaseOrder = self._get_order_class()
         order = PurchaseOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         return self._to_dict(order) if order else None
 
     def find_all(self, tenant_id: int, search: str = None, status: str = None, supplier_id: int = None,
-                 page: int = 1, per_page: int = 20, sort_by: str = "date", sort_order: str = "desc") -> Dict[str, Any]:
+                 page: int = 1, per_page: int = 20, sort_by: str = "date", sort_order: str = "desc") -> dict[str, Any]:
         PurchaseOrder = self._get_order_class()
         query = PurchaseOrder.query.filter_by(tenant_id=tenant_id)
         if search: query = query.filter(PurchaseOrder.number.ilike(f"%{search}%"))
@@ -102,7 +102,7 @@ class PurchaseOrderRepository:
         items = query.offset((page - 1) * per_page).limit(per_page).all()
         return {"items": [self._to_dict(o) for o in items], "total": total, "page": page, "per_page": per_page}
 
-    def update(self, order_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
+    def update(self, order_id: int, tenant_id: int, changes: dict[str, Any], commit: bool = True) -> dict[str, Any] | None:
         PurchaseOrder = self._get_order_class()
         order = PurchaseOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         if not order: return None
@@ -117,7 +117,7 @@ class PurchaseOrderRepository:
         self._finish(commit)
         return {"old": old_data, "new": self._to_dict(order)}
 
-    def delete(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def delete(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         PurchaseOrder = self._get_order_class()
         order = PurchaseOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         if not order: return None
@@ -126,23 +126,23 @@ class PurchaseOrderRepository:
         self._finish(commit)
         return order_data
 
-    def confirm(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def confirm(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         return self.update(order_id, tenant_id, {"status": "confirmed"}, commit=commit)
 
-    def receive(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def receive(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         return self.update(order_id, tenant_id, {"status": "received"}, commit=commit)
 
-    def cancel(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def cancel(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         return self.update(order_id, tenant_id, {"status": "cancelled"}, commit=commit)
 
-    def check_can_delete(self, order_id: int, tenant_id: int) -> Dict[str, Any]:
+    def check_can_delete(self, order_id: int, tenant_id: int) -> dict[str, Any]:
         PurchaseOrder = self._get_order_class()
         order = PurchaseOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         if not order: return {"can_delete": False, "reason": "Order not found"}
         if order.status not in ["draft", "cancelled"]: return {"can_delete": False, "reason": f"Cannot delete order with status '{order.status}'"}
         return {"can_delete": True}
 
-    def _to_dict(self, order) -> Dict[str, Any]:
+    def _to_dict(self, order) -> dict[str, Any]:
         return {
             "id": order.id,
             "tenant_id": order.tenant_id,

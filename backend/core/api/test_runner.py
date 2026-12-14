@@ -3,13 +3,13 @@ Test Runner API - Endpoints per la gestione dei test
 """
 from flask import request
 from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 from marshmallow import Schema, fields
-from backend.extensions import db
 
-from backend.core.models.test_models import TestSuite, TestCase, TestExecution, ModuleStatusHistory
-from backend.core.services.test_engine import TestRunner, TestSuiteGenerator, ModuleStatusManager
+from backend.core.models.test_models import ModuleStatusHistory, TestCase, TestExecution, TestSuite
+from backend.core.services.test_engine import ModuleStatusManager, TestRunner, TestSuiteGenerator
+from backend.extensions import db
 
 
 class TestCaseSchema(Schema):

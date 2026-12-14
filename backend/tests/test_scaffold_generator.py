@@ -1,7 +1,6 @@
 """
 Unit tests for Scaffold CodeGenerator.
 """
-import pytest
 from backend.core.scaffold.generator import CodeGenerator
 
 

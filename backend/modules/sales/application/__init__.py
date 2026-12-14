@@ -3,22 +3,22 @@ Application Package - Commands and handlers for Sales Service.
 """
 
 from .commands import (
-    CreateSalesOrderCommand,
-    UpdateSalesOrderCommand,
-    DeleteSalesOrderCommand,
-    ConfirmSalesOrderCommand,
     CancelSalesOrderCommand,
+    ConfirmSalesOrderCommand,
+    CreateSalesOrderCommand,
+    DeleteSalesOrderCommand,
     GetSalesOrderCommand,
     ListSalesOrdersCommand,
+    UpdateSalesOrderCommand,
 )
 from .handlers import (
-    CreateSalesOrderHandler,
-    UpdateSalesOrderHandler,
-    DeleteSalesOrderHandler,
-    ConfirmSalesOrderHandler,
     CancelSalesOrderHandler,
+    ConfirmSalesOrderHandler,
+    CreateSalesOrderHandler,
+    DeleteSalesOrderHandler,
     GetSalesOrderHandler,
     ListSalesOrdersHandler,
+    UpdateSalesOrderHandler,
 )
 
 __all__ = [

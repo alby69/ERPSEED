@@ -4,14 +4,14 @@ Supports loading templates from YAML blueprints in backend/templates and JSON in
 """
 
 import json
-import os
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
+
 import yaml
 
 from backend.extensions import db
+from backend.modules.builder.infrastructure.models import SysField, SysModel
 from backend.modules.builder.service import get_builder_service as BuilderService
-from backend.modules.builder.infrastructure.models import SysView, SysModel, SysField
 
 
 class TemplateService:
@@ -38,14 +38,14 @@ class TemplateService:
 
         raise ValueError(f"Template '{template_name}' non trovato")
 
-    def _load_template_data(self, file_path: Path) -> Dict[str, Any]:
+    def _load_template_data(self, file_path: Path) -> dict[str, Any]:
         """Loads data from a YAML or JSON template file."""
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             if file_path.suffix in [".yaml", ".yml"]:
                 return yaml.safe_load(f)
             return json.load(f)
 
-    def list_templates(self) -> List[Dict[str, Any]]:
+    def list_templates(self) -> list[dict[str, Any]]:
         """Lista tutti i template disponibili su disco."""
         templates = []
 
@@ -86,7 +86,7 @@ class TemplateService:
         templates.sort(key=lambda x: x.get("id") or "")
         return templates
 
-    def apply_template(self, template_name: str, projectId: int = 1, tenant_id: int = 1) -> Dict[str, Any]:
+    def apply_template(self, template_name: str, projectId: int = 1, tenant_id: int = 1) -> dict[str, Any]:
         """Installa/applica un template nel sistema per un determinato progetto e tenant."""
         file_path = self._find_template_file(template_name)
         template = self._load_template_data(file_path)
@@ -137,7 +137,7 @@ class TemplateService:
             "models": created_models
         }
 
-    def install_template(self, template_id: str, projectId: int = 1) -> Dict[str, Any]:
+    def install_template(self, template_id: str, projectId: int = 1) -> dict[str, Any]:
         """Alias for apply_template for backward compatibility."""
         return self.apply_template(template_id, projectId=projectId)
 

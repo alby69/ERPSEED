@@ -5,17 +5,18 @@ Provides endpoints to create, manage and assign modules to projects.
 """
 
 from datetime import datetime
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
 from marshmallow import Schema, fields
+
+from backend.core.models.module import Module
+from backend.extensions import db
 
 # Import Block first to ensure it's registered in SQLAlchemy
 from backend.modules.builder.models import Block  # noqa: F401
-from backend.core.models.module import Module
-from backend.extensions import db
 
 blp = Blueprint(
     "unified_modules",
@@ -87,9 +88,8 @@ class ModuleList(MethodView):
     @jwt_required()
     def get(self):
         """Get all modules with filters."""
-        from backend.modules.users.infrastructure.models import User
         from backend.modules.projects.infrastructure.models import Project
-        from backend.core.models import TenantMember
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)
@@ -262,7 +262,6 @@ class ModuleDetail(MethodView):
         # Handle contained modules (for packages)
         if "contained_module_ids" in data and module.type == "package":
             module.contained_modules = [] # type: ignore
-            from backend.modules.projects.infrastructure.models import Project
 
             for mid in data["contained_module_ids"]:
                 contained = db.session.get(Module, mid)
@@ -324,9 +323,9 @@ class ModuleBackup(MethodView):
     @blp.response(200)
     def get(self, module_id):
         """Export module data as JSON for backup before deletion."""
-        from backend.modules.users.infrastructure.models import User
+
         from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
-        import json
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)
@@ -636,7 +635,7 @@ class ModulePublish(MethodView):
         # Rule 2: If test suite exists, all tests must pass
         if module.test_suite_id and module.test_results:
             test_results = module.test_results
-            passed = test_results.get("passed", 0)
+            test_results.get("passed", 0)
             failed = test_results.get("failed", 0)
 
             if failed > 0:
@@ -692,9 +691,10 @@ class ModuleTest(MethodView):
     @blp.response(200, ModuleSchema)
     def post(self, module_id):
         """Run advanced tests for a module and update results."""
-        from backend.modules.users.infrastructure.models import User
-        from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
         import time
+
+        from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
+        from backend.modules.users.infrastructure.models import User
 
         userId = int(get_jwt_identity())
         user = db.session.get(User, userId)

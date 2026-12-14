@@ -5,8 +5,9 @@ This module handles multi-tenant data isolation by identifying the current tenan
 from each incoming request (via headers, subdomains, or JWT tokens) and
 initializing the global TenantContext.
 """
-from flask import request, g
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+from flask import g, request
+from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
+
 from backend.core.models import Tenant
 from backend.core.services.tenant import TenantContext
 

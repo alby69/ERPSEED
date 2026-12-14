@@ -4,9 +4,8 @@ Allows modules to register their CQRS Commands/Queries as Agent Tools.
 """
 
 import logging
-import inspect
-from typing import Dict, List, Any, Optional, Type, Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -15,13 +14,13 @@ class Capability:
     """Represents a capability (tool) of an agent."""
     name: str
     description: str
-    command_class: Type
+    command_class: type
     agent_name: str
-    input_schema: Dict[str, Any] = field(default_factory=dict)
+    input_schema: dict[str, Any] = field(default_factory=dict)
     category: str = "general"
     is_public: bool = True
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name,
             "description": self.description,
@@ -35,16 +34,16 @@ class CapabilityRegistry:
     """Central registry for all system capabilities."""
 
     def __init__(self):
-        self._capabilities: Dict[str, Capability] = {}
-        self._agents: Dict[str, List[str]] = {}
+        self._capabilities: dict[str, Capability] = {}
+        self._agents: dict[str, list[str]] = {}
 
     def register(
         self,
         name: str,
         description: str,
-        command_class: Type,
+        command_class: type,
         agent_name: str,
-        input_schema: Optional[Dict[str, Any]] = None,
+        input_schema: dict[str, Any] | None = None,
         category: str = "general"
     ):
         """Registers a new capability."""
@@ -70,24 +69,24 @@ class CapabilityRegistry:
 
         logger.info(f"Registered capability: {name} for agent {agent_name}")
 
-    def get_capability(self, name: str) -> Optional[Capability]:
+    def get_capability(self, name: str) -> Capability | None:
         """Retrieves a capability by name."""
         return self._capabilities.get(name)
 
-    def get_all_capabilities(self) -> List[Capability]:
+    def get_all_capabilities(self) -> list[Capability]:
         """Returns all registered capabilities."""
         return list(self._capabilities.values())
 
-    def get_agent_capabilities(self, agent_name: str) -> List[Capability]:
+    def get_agent_capabilities(self, agent_name: str) -> list[Capability]:
         """Returns all capabilities for a specific agent."""
         cap_names = self._agents.get(agent_name, [])
         return [self._capabilities[name] for name in cap_names]
 
-    def get_agents(self) -> List[str]:
+    def get_agents(self) -> list[str]:
         """Returns list of registered agents."""
         return list(self._agents.keys())
 
-    def _generate_schema_from_command(self, command_class: Type) -> Dict[str, Any]:
+    def _generate_schema_from_command(self, command_class: type) -> dict[str, Any]:
         """
         Infers JSON Schema from a dataclass command.
         This is a simplified version, can be enhanced with pydantic or marshmallow.

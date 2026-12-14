@@ -5,10 +5,16 @@ These commands represent intentions to perform actions on products.
 They are simple data classes used by the command handlers.
 """
 from dataclasses import dataclass, field
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
-from backend.shared.commands import Command, CreateCommand, UpdateCommand, DeleteCommand, QueryCommand
 from backend.core import capability
+from backend.shared.commands import (
+    Command,
+    CreateCommand,
+    DeleteCommand,
+    QueryCommand,
+    UpdateCommand,
+)
 
 
 @capability(
@@ -32,10 +38,10 @@ class CreateProductCommand(CreateCommand):
     current_stock: float = 0.0
     reorder_level: float = 0.0
     unit_of_measure: str = "pcs"
-    weight: Optional[float] = None
-    dimensions: Optional[str] = None
+    weight: float | None = None
+    dimensions: str | None = None
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         """Extract product data as payload."""
         return {
             "name": self.name,
@@ -55,7 +61,7 @@ class CreateProductCommand(CreateCommand):
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CreateProductCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "CreateProductCommand":
         """Create command from dictionary."""
         return cls(
             tenant_id=data.get("tenant_id"),
@@ -82,22 +88,22 @@ class CreateProductCommand(CreateCommand):
 class UpdateProductCommand(UpdateCommand):
     """Command to update an existing product."""
 
-    name: Optional[str] = None
-    code: Optional[str] = None
-    description: Optional[str] = None
-    unit_price: Optional[float] = None
-    category: Optional[str] = None
-    sku: Optional[str] = None
-    barcode: Optional[str] = None
-    is_active: Optional[bool] = None
-    track_inventory: Optional[bool] = None
-    current_stock: Optional[float] = None
-    reorder_level: Optional[float] = None
-    unit_of_measure: Optional[str] = None
-    weight: Optional[float] = None
-    dimensions: Optional[str] = None
+    name: str | None = None
+    code: str | None = None
+    description: str | None = None
+    unit_price: float | None = None
+    category: str | None = None
+    sku: str | None = None
+    barcode: str | None = None
+    is_active: bool | None = None
+    track_inventory: bool | None = None
+    current_stock: float | None = None
+    reorder_level: float | None = None
+    unit_of_measure: str | None = None
+    weight: float | None = None
+    dimensions: str | None = None
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         """Extract non-None fields as payload."""
         payload = {}
         for field_name in ["name", "code", "description", "unit_price", "category",
@@ -110,7 +116,7 @@ class UpdateProductCommand(UpdateCommand):
         return payload
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "UpdateProductCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "UpdateProductCommand":
         """Create command from dictionary."""
         return cls(
             tenant_id=data.get("tenant_id"),
@@ -139,7 +145,7 @@ class DeleteProductCommand(DeleteCommand):
     """Command to delete a product."""
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "DeleteProductCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "DeleteProductCommand":
         """Create command from dictionary."""
         return cls(
             tenant_id=data.get("tenant_id"),
@@ -156,7 +162,7 @@ class GetProductCommand(QueryCommand):
     entity_id: int = 0
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "GetProductCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "GetProductCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -171,12 +177,12 @@ class ListProductsCommand(QueryCommand):
 
     search: str = ""
     category: str = ""
-    is_active: Optional[bool] = None
-    min_price: Optional[float] = None
-    max_price: Optional[float] = None
+    is_active: bool | None = None
+    min_price: float | None = None
+    max_price: float | None = None
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ListProductsCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "ListProductsCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -206,7 +212,7 @@ class UpdateStockCommand(Command):
     reason: str = ""
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "UpdateStockCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "UpdateStockCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),

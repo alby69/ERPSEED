@@ -3,11 +3,10 @@ Anthropic Claude adapter.
 https://docs.anthropic.com/en/docs/api-overview
 """
 
-import json
-import os
-import requests
 import logging
-from typing import Dict, List, Any
+import os
+
+import requests
 
 from .base import LLMAdapter, LLMResponse, ToolCall
 
@@ -41,8 +40,8 @@ class AnthropicAdapter(LLMAdapter):
 
     def chat(
         self,
-        messages: List[Dict],
-        tools: List[Dict] = None,
+        messages: list[dict],
+        tools: list[dict] = None,
         model: str = None,
         temperature: float = 0.3,
         max_tokens: int = 2000,
@@ -115,7 +114,7 @@ class AnthropicAdapter(LLMAdapter):
             logger.error(f"Anthropic exception: {e}")
             return LLMResponse(content=str(e), raw={"error": str(e)})
 
-    def _parse_response(self, data: Dict) -> LLMResponse:
+    def _parse_response(self, data: dict) -> LLMResponse:
         """Parsa la risposta Anthropic."""
         try:
             content_blocks = data.get("content", [])
@@ -148,7 +147,7 @@ class AnthropicAdapter(LLMAdapter):
             logger.error(f"Error parsing Anthropic response: {e}")
             return LLMResponse(content="Error parsing response", raw=data)
 
-    def extract_tool_calls(self, response_data: Dict) -> List[ToolCall]:
+    def extract_tool_calls(self, response_data: dict) -> list[ToolCall]:
         """Estrae tool calls dalla risposta Anthropic."""
         tool_calls = []
 
@@ -173,7 +172,7 @@ class AnthropicAdapter(LLMAdapter):
 
         return tool_calls
 
-    def format_tools(self, tools: List[Dict]) -> List[Dict]:
+    def format_tools(self, tools: list[dict]) -> list[dict]:
         """
         Anthropic usa il formato con input_schema.
         """
@@ -183,8 +182,8 @@ class AnthropicAdapter(LLMAdapter):
 
     def continue_conversation(
         self,
-        messages: List[Dict],
-        tool_results: List[Dict],
+        messages: list[dict],
+        tool_results: list[dict],
         model: str = None,
         max_tokens: int = 2000,
     ) -> LLMResponse:

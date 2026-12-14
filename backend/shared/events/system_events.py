@@ -6,9 +6,8 @@ across the system for decoupled communication.
 """
 
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Dict, Any, Optional, List
 from enum import Enum
+from typing import Any
 
 from .event import DomainEvent
 
@@ -83,8 +82,8 @@ class EntityEvent(DomainEvent):
     """Base event for entity operations."""
 
     entity_type: str = ""
-    entity_id: Optional[int] = None
-    changes: Dict[str, Any] = field(default_factory=dict)
+    entity_id: int | None = None
+    changes: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -189,7 +188,7 @@ class WorkflowEvent(DomainEvent):
 
     workflowId: int = 0
     workflow_name: str = ""
-    execution_id: Optional[int] = None
+    execution_id: int | None = None
 
 
 @dataclass
@@ -228,10 +227,10 @@ class WebhookTriggeredEvent(IntegrationEvent):
 
     event_type: str = "webhook.triggered"
     webhook_url: str = ""
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
 
 
-def get_all_event_types() -> Dict[str, str]:
+def get_all_event_types() -> dict[str, str]:
     """Get all defined event types with descriptions."""
     all_events = {}
     all_events.update(ENTITY_EVENTS)

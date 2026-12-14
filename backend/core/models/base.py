@@ -2,9 +2,10 @@
 Base models with multi-tenant support.
 All models inherit from BaseModel which includes basic fields and utility methods.
 """
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+from backend.core.models.mixins import SoftDeleteMixin, TenantMixin, TimestampMixin
 from backend.extensions import db
-from backend.core.models.mixins import TenantMixin, TimestampMixin, SoftDeleteMixin
 
 
 class BaseModel(db.Model, SoftDeleteMixin):
@@ -19,8 +20,8 @@ class BaseModel(db.Model, SoftDeleteMixin):
     __abstract__ = True
 
     id = db.Column(db.Integer, primary_key=True)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
-    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC), nullable=False)
 
     def to_dict(self, exclude=None):
         """Convert model to dictionary."""
@@ -30,9 +31,7 @@ class BaseModel(db.Model, SoftDeleteMixin):
             if col.name in exclude:
                 continue
             value = getattr(self, col.name)
-            if isinstance(value, datetime):
-                value = value.isoformat()
-            elif hasattr(value, 'isoformat'):
+            if isinstance(value, datetime) or hasattr(value, 'isoformat'):
                 value = value.isoformat()
             result[col.name] = value
         return result

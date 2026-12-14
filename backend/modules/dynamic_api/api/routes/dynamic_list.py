@@ -1,9 +1,10 @@
-from flask.views import MethodView
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
-from backend.modules.dynamic_api.service import get_dynamic_api_service
+from flask_smorest import abort
+
 from backend.core.schemas.dynamic_schemas import BulkDeleteSchema
+from backend.modules.dynamic_api.service import get_dynamic_api_service
 
 dynamic_api_service = get_dynamic_api_service()
 

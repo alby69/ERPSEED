@@ -1,4 +1,5 @@
 import pytest
+
 from backend.core.container import ServiceContainer
 
 # --- Fixtures e Classi di Supporto ---

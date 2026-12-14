@@ -2,10 +2,10 @@
 AI Assistant API endpoints for FlaskERP
 """
 
-from flask.views import MethodView
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 from marshmallow import Schema, fields
 
 from backend.modules.ai.service import get_ai_service
@@ -210,11 +210,12 @@ class AIApply(MethodView):
             projectId = data.get("projectId")
 
             # Import services
-            from backend.modules.builder.service import get_builder_service as BuilderService
-            from backend.extensions import db
-            from backend.core.utils.utils import generate_create_table_sql
-            from backend.modules.projects.infrastructure.models import Project
             from sqlalchemy import text
+
+            from backend.core.utils.utils import generate_create_table_sql
+            from backend.extensions import db
+            from backend.modules.builder.service import get_builder_service as BuilderService
+            from backend.modules.projects.infrastructure.models import Project
 
             builder_service = BuilderService()
 
@@ -260,7 +261,7 @@ class AIApply(MethodView):
                     fields_config = model_config.get("fields", [])
 
                     if not model_name:
-                        errors.append(f"Model name missing in config")
+                        errors.append("Model name missing in config")
                         continue
 
                     # Create the model

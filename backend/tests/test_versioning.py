@@ -1,14 +1,17 @@
 """
 Tests for Model Versioning
 """
-import pytest
 import json
+
+import pytest
+
 from backend import create_app
 from backend.extensions import db
-from backend.modules.builder.infrastructure.models import SysModel, SysField, SysModelVersion
-from backend.modules.users.infrastructure.models import User
+from backend.modules.builder.infrastructure.models import SysField, SysModel
 from backend.modules.projects.infrastructure.models import Project
 from backend.modules.system_tools.services.versioning_service import ModelVersioningService
+from backend.modules.users.infrastructure.models import User
+
 
 @pytest.fixture
 def app():

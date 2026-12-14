@@ -1,10 +1,13 @@
-import pytest
 import os
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
+import pytest
+
 from backend import create_app
 from backend.extensions import db
 from backend.modules.ai.application.commands.ai_commands import GenerateConfigCommand
 from backend.modules.ai.application.handlers import AICommandHandler
+
 
 @pytest.fixture
 def app():

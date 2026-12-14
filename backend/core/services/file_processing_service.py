@@ -1,7 +1,7 @@
-import pandas as pd
 import io
-from typing import Dict, Any, Optional, List
-import logging
+
+import pandas as pd
+
 
 class FileProcessingService:
     """
@@ -37,7 +37,7 @@ class FileProcessingService:
         return pd.read_excel(stream, **kwargs)
 
     @staticmethod
-    def clean_numeric(df: pd.DataFrame, columns: List[str], to_cents: bool = False) -> pd.DataFrame:
+    def clean_numeric(df: pd.DataFrame, columns: list[str], to_cents: bool = False) -> pd.DataFrame:
         """
         Cleans numeric columns from strings with Italian/European formatting.
         """
@@ -60,7 +60,7 @@ class FileProcessingService:
         return df
 
     @staticmethod
-    def standardize_dates(df: pd.DataFrame, columns: List[str], dayfirst: bool = True) -> pd.DataFrame:
+    def standardize_dates(df: pd.DataFrame, columns: list[str], dayfirst: bool = True) -> pd.DataFrame:
         """
         Standardizes date columns to datetime objects.
         """
@@ -71,14 +71,14 @@ class FileProcessingService:
         return df
 
     @staticmethod
-    def apply_mapping(df: pd.DataFrame, mapping: Dict[str, str]) -> pd.DataFrame:
+    def apply_mapping(df: pd.DataFrame, mapping: dict[str, str]) -> pd.DataFrame:
         """
         Renames columns based on a mapping dictionary.
         """
         return df.rename(columns=mapping)
 
     @staticmethod
-    def export_to_excel(data_dict: Dict[str, pd.DataFrame], output_path: Optional[str] = None) -> io.BytesIO:
+    def export_to_excel(data_dict: dict[str, pd.DataFrame], output_path: str | None = None) -> io.BytesIO:
         """
         Exports multiple DataFrames to a single Excel file with multiple sheets.
         """

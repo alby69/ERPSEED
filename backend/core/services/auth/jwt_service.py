@@ -8,17 +8,18 @@ Questo modulo gestisce:
 - Refresh token
 - Claims nel token
 """
-from datetime import datetime, timedelta
-from typing import Optional, Dict, Any
+from datetime import timedelta
+from typing import Any
+
 from flask import Flask
 from flask_jwt_extended import (
+    JWTManager,
     create_access_token,
     create_refresh_token,
-    get_jwt_identity,
+    decode_token,
     get_jwt,
-    decode_token
+    get_jwt_identity,
 )
-from flask_jwt_extended import JWTManager
 
 
 class JWTService:
@@ -27,7 +28,7 @@ class JWTService:
     Responsabile solo della creazione e validazione dei token.
     """
 
-    _app: Optional[Flask] = None
+    _app: Flask | None = None
 
     @classmethod
     def init_app(cls, app: Flask):
@@ -39,8 +40,8 @@ class JWTService:
     def create_access_token(
         cls,
         identity: str,
-        additional_claims: Optional[Dict[str, Any]] = None,
-        expires_delta: Optional[timedelta] = None
+        additional_claims: dict[str, Any] | None = None,
+        expires_delta: timedelta | None = None
     ) -> str:
         """
         Crea un access token JWT.
@@ -76,7 +77,7 @@ class JWTService:
         return create_refresh_token(identity=identity)
 
     @classmethod
-    def decode_token(cls, token: str) -> Dict[str, Any]:
+    def decode_token(cls, token: str) -> dict[str, Any]:
         """
         Decodifica e valida un token JWT.
 
@@ -92,17 +93,17 @@ class JWTService:
         return decode_token(token)
 
     @classmethod
-    def get_identity(cls) -> Optional[str]:
+    def get_identity(cls) -> str | None:
         """Ottiene l'identità (userId) dal token corrente."""
         return get_jwt_identity()
 
     @classmethod
-    def get_claims(cls) -> Dict[str, Any]:
+    def get_claims(cls) -> dict[str, Any]:
         """Ottiene i claims aggiuntivi dal token corrente."""
         return get_jwt()
 
     @classmethod
-    def get_tenant_id_from_token(cls) -> Optional[int]:
+    def get_tenant_id_from_token(cls) -> int | None:
         """Ottiene il tenant_id dai claims del token."""
         claims = get_jwt()
         tenant_id = claims.get('tenant_id')
@@ -114,13 +115,13 @@ class JWTService:
         return None
 
     @classmethod
-    def get_user_role_from_token(cls) -> Optional[str]:
+    def get_user_role_from_token(cls) -> str | None:
         """Ottiene il ruolo dell'utente dai claims del token."""
         claims = get_jwt()
         return claims.get('role')
 
     @classmethod
-    def build_user_claims(cls, user) -> Dict[str, Any]:
+    def build_user_claims(cls, user) -> dict[str, Any]:
         """
         Costruisce i claims per un utente.
 

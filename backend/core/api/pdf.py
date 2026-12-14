@@ -2,13 +2,12 @@
 PDF Generation API per ERPSeed
 Endpoint per generazione PDF di documenti
 """
-from flask import request, abort
+from flask import abort
 from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from io import BytesIO
+
 from backend.core.services.pdf_service import PDFService
-from backend.core.services.tenant_context import TenantContext
 
 pdf_bp = Blueprint('pdf', __name__, url_prefix='/api/v1/pdf', description='PDF Generation')
 

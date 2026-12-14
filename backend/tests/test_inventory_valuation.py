@@ -1,12 +1,12 @@
 import datetime
-import pytest
-from backend.modules.products.infrastructure.models import Product, StockValuationLayer
-from backend.modules.products.infrastructure.models import Product as OwnedProduct
-from backend.modules.sales.infrastructure.models import SalesOrder
-from backend.modules.purchases.infrastructure.models import PurchaseOrder
-from backend.modules.logistics.infrastructure.models import Incoterm, Carrier
+
 from backend.modules.crm.infrastructure.models import Lead
 from backend.modules.crm.services import calculate_lead_score
+from backend.modules.logistics.infrastructure.models import Carrier, Incoterm
+from backend.modules.products.infrastructure.models import Product, StockValuationLayer
+from backend.modules.products.infrastructure.models import Product as OwnedProduct
+from backend.modules.purchases.infrastructure.models import PurchaseOrder
+from backend.modules.sales.infrastructure.models import SalesOrder
 
 
 def test_legacy_product_model_import_is_compatibility_alias():
@@ -41,8 +41,8 @@ def test_product_enhanced_fields_and_valuation_layer():
 
 
 def test_logistics_and_order_fields():
-    incoterm = Incoterm(tenant_id=1, code="FOB", name="Free on Board")
-    carrier = Carrier(tenant_id=1, name="DHL Express")
+    Incoterm(tenant_id=1, code="FOB", name="Free on Board")
+    Carrier(tenant_id=1, name="DHL Express")
 
     sales_order = SalesOrder(
         tenant_id=1,

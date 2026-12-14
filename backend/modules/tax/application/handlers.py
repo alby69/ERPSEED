@@ -1,14 +1,24 @@
 import logging
-from typing import Optional
-from backend.shared.handlers import CommandHandler, CommandResult, CreateHandler, UpdateHandler, DeleteHandler, QueryHandler
+
 from backend.modules.outbox.application.service import get_outbox_service
-from .commands import (
-    CreateTaxRateCommand, UpdateTaxRateCommand, DeleteTaxRateCommand,
-    GetTaxRateQuery, ListTaxRatesQuery,
+from backend.shared.handlers import (
+    CommandResult,
+    CreateHandler,
+    DeleteHandler,
+    QueryHandler,
+    UpdateHandler,
 )
+
+from ..domain.events import TaxRateCreatedEvent, TaxRateDeletedEvent, TaxRateUpdatedEvent
 from ..domain.models import TaxRate
-from ..domain.events import TaxRateCreatedEvent, TaxRateUpdatedEvent, TaxRateDeletedEvent
 from ..infrastructure.repository import TaxRateRepository
+from .commands import (
+    CreateTaxRateCommand,
+    DeleteTaxRateCommand,
+    GetTaxRateQuery,
+    ListTaxRatesQuery,
+    UpdateTaxRateCommand,
+)
 
 logger = logging.getLogger(__name__)
 

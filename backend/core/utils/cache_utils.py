@@ -1,6 +1,8 @@
 import logging
 from functools import wraps
+
 from flask import request
+
 from backend.extensions import cache
 
 logger = logging.getLogger(__name__)
@@ -8,10 +10,7 @@ logger = logging.getLogger(__name__)
 
 def _has_query_filters():
     """Check if the request has filter/search params that should bypass cache."""
-    for key in request.args:
-        if key not in ("page", "per_page", "sort_by", "sort_order"):
-            return True
-    return False
+    return any(key not in ("page", "per_page", "sort_by", "sort_order") for key in request.args)
 
 
 def cached(timeout=300, key_prefix=None):

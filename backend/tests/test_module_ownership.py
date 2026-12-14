@@ -13,8 +13,8 @@ from backend.modules.goods_receipt.infrastructure.models import (
 )
 from backend.modules.lot.infrastructure.models import Lot, SerialNumber
 from backend.modules.manufacturing.infrastructure.models import (
-    BOMLine,
     BillOfMaterial,
+    BOMLine,
     ProductionOrder,
     ProductionOrderMaterial,
     WorkCycle,

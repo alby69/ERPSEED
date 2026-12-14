@@ -3,13 +3,13 @@ Scaffold Engine Module for ERPSEED.
 Provides Schema-as-Code domain parsing and CQRS code generation commands.
 """
 from backend.core.scaffold.commands import (
-    RegisterEntityCommand,
     DefineRelationCommand,
+    GenerateMigrationCommand,
+    RegisterEntityCommand,
     ScaffoldBackendCommand,
     ScaffoldFrontendCommand,
-    GenerateMigrationCommand,
 )
-from backend.core.scaffold.parser import TemplateParser, ScaffoldParseError
+from backend.core.scaffold.parser import ScaffoldParseError, TemplateParser
 
 __all__ = [
     "RegisterEntityCommand",

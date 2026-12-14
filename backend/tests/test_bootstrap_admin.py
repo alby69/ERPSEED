@@ -1,7 +1,6 @@
 import pytest
 
 from backend.create_admin import bootstrap_admin, validate_bootstrap_credentials
-from backend.extensions import db
 from backend.modules.users.infrastructure.models import User
 
 
@@ -46,10 +45,9 @@ def test_bootstrap_refuses_second_admin(app):
             app=app,
         )
 
-    with app.app_context():
-        with pytest.raises(RuntimeError, match="gia un amministratore"):
-            bootstrap_admin(
-                "other@example.com",
-                "AnotherStrongPassword123!",
-                app=app,
-            )
+    with app.app_context(), pytest.raises(RuntimeError, match="gia un amministratore"):
+        bootstrap_admin(
+            "other@example.com",
+            "AnotherStrongPassword123!",
+            app=app,
+        )

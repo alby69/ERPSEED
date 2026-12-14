@@ -1,6 +1,6 @@
 """Tests for the transactional outbox (SPEC-05)."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -85,7 +85,7 @@ def test_relay_publishes_and_marks_events(app):
 
 def test_outbox_event_roundtrips_the_envelope(app):
     service = OutboxService()
-    occurred_at = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+    occurred_at = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
     event = DomainEvent(
         event_type="sales_order.confirmed",
         payload={"order_id": 42},

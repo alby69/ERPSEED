@@ -4,8 +4,6 @@ Webhook triggers for services.
 Easy integration of webhooks into FlaskERP services.
 """
 
-import json
-from datetime import datetime
 
 
 def trigger_webhook(event: str, data: dict, async_mode: bool = True):

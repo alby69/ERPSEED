@@ -2,17 +2,32 @@
 Purchases Service API - Main entry point for Purchases Service.
 """
 import logging
-from typing import Dict, Any, Optional
-from backend.shared.handlers import CommandResult
-from backend.modules.purchases.application.commands import (CreatePurchaseOrderCommand, UpdatePurchaseOrderCommand,
-    DeletePurchaseOrderCommand, ConfirmPurchaseOrderCommand, ReceivePurchaseOrderCommand, CancelPurchaseOrderCommand,
-    GetPurchaseOrderCommand, ListPurchaseOrdersCommand)
-from backend.modules.purchases.application.handlers import (CreatePurchaseOrderHandler, UpdatePurchaseOrderHandler,
-    DeletePurchaseOrderHandler, ConfirmPurchaseOrderHandler, ReceivePurchaseOrderHandler, CancelPurchaseOrderHandler,
-    GetPurchaseOrderHandler, ListPurchaseOrdersHandler)
+from typing import Any
+
+from backend.modules.outbox.application.service import get_outbox_service
+from backend.modules.purchases.application.commands import (
+    CancelPurchaseOrderCommand,
+    ConfirmPurchaseOrderCommand,
+    CreatePurchaseOrderCommand,
+    DeletePurchaseOrderCommand,
+    GetPurchaseOrderCommand,
+    ListPurchaseOrdersCommand,
+    ReceivePurchaseOrderCommand,
+    UpdatePurchaseOrderCommand,
+)
+from backend.modules.purchases.application.handlers import (
+    CancelPurchaseOrderHandler,
+    ConfirmPurchaseOrderHandler,
+    CreatePurchaseOrderHandler,
+    DeletePurchaseOrderHandler,
+    GetPurchaseOrderHandler,
+    ListPurchaseOrdersHandler,
+    ReceivePurchaseOrderHandler,
+    UpdatePurchaseOrderHandler,
+)
 from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
 from backend.shared.events.event_bus import EventBus, get_event_bus
-from backend.modules.outbox.application.service import get_outbox_service
+from backend.shared.handlers import CommandResult
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +52,7 @@ class PurchaseService:
         return self._repository
 
     @property
-    def event_bus(self) -> Optional[EventBus]:
+    def event_bus(self) -> EventBus | None:
         if self._event_bus is None:
             try: self._event_bus = get_event_bus()
             except Exception as e: logger.warning(f"Could not initialize EventBus: {e}")
@@ -56,7 +71,7 @@ class PurchaseService:
             self._handlers[command_name] = handler_class(repository=self.repository, event_bus=self.event_bus, outbox=self.outbox)
         return self._handlers[command_name]
 
-    def execute(self, command_data: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, command_data: dict[str, Any]) -> dict[str, Any]:
         command_name = command_data.get("command")
         if not command_name: return CommandResult.error("Command name is required").to_dict()
         handler = self._get_handler(command_name)
@@ -70,7 +85,7 @@ class PurchaseService:
             logger.error(f"Error executing command {command_name}: {e}", exc_info=True)
             return CommandResult.error(f"Internal error: {str(e)}").to_dict()
 
-    def _parse_command(self, command_name: str, data: Dict[str, Any]):
+    def _parse_command(self, command_name: str, data: dict[str, Any]):
         command_classes = {"CreatePurchaseOrder": CreatePurchaseOrderCommand, "UpdatePurchaseOrder": UpdatePurchaseOrderCommand,
             "DeletePurchaseOrder": DeletePurchaseOrderCommand, "ConfirmPurchaseOrder": ConfirmPurchaseOrderCommand,
             "ReceivePurchaseOrder": ReceivePurchaseOrderCommand, "CancelPurchaseOrder": CancelPurchaseOrderCommand,
@@ -85,7 +100,7 @@ class PurchaseService:
             logger.error(f"Error parsing command {command_name}: {e}")
             return CommandResult.error(f"Invalid command data: {str(e)}")
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict[str, Any]:
         try: return {"status": "healthy", "service": "purchases_service", "version": "1.0.0"}
         except Exception as e: return {"status": "unhealthy", "service": "purchases_service", "error": str(e)}
 
@@ -99,6 +114,6 @@ def get_purchase_service() -> PurchaseService:
     return _service_instance
 
 
-def execute(command_data: Dict[str, Any]) -> Dict[str, Any]:
+def execute(command_data: dict[str, Any]) -> dict[str, Any]:
     service = get_purchase_service()
     return service.execute(command_data)

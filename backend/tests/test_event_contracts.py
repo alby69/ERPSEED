@@ -215,7 +215,11 @@ def test_real_domain_event_payloads_match_their_contracts():
         SalesOrderDeletedEvent,
         SalesOrderUpdatedEvent,
     )
-    from backend.modules.tax.domain.events import TaxRateCreatedEvent, TaxRateDeletedEvent, TaxRateUpdatedEvent
+    from backend.modules.tax.domain.events import (
+        TaxRateCreatedEvent,
+        TaxRateDeletedEvent,
+        TaxRateUpdatedEvent,
+    )
 
     order = {"number": "SO-1", "customer_id": 1, "total_amount": 12.5, "status": "draft", "lines": []}
     sales_cases = [

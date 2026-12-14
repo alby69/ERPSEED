@@ -3,13 +3,14 @@ Endpoint per dati geografici italiani e geocodifica.
 Usa il database comuni popolato da geocoded.me (tutti i ~7900 comuni italiani).
 Nominatim (OSM) per geocoding stradale.
 """
+import math
+
+import requests
+from flask import jsonify, request
 from flask.views import MethodView
 from flask_smorest import Blueprint
-from flask import request, jsonify
-import requests
-import math
-from backend.modules.entities.comune import Comune, Regione, Provincia
-from backend.extensions import db
+
+from backend.modules.entities.comune import Comune, Provincia, Regione
 
 geografico_blp = Blueprint(
     "geografico", __name__, url_prefix="/api/v1",

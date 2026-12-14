@@ -7,7 +7,7 @@ Per utilizzare questo servizio:
 """
 import io
 from datetime import datetime
-from typing import Optional, Dict, Any
+
 from flask_smorest import abort
 
 # xhtml2pdf sarà importato solo quando necessario per gestire l'errore se non installato
@@ -18,7 +18,6 @@ except ImportError:
     XHTML2PDF_AVAILABLE = False
     pisa = None
 
-from backend.extensions import db
 from backend.core.models.tenant import Tenant
 
 
@@ -37,7 +36,7 @@ class PDFService:
         Returns:
             bytes: PDF in formato binario
         """
-        from backend.sales import SalesOrder, SalesOrderLine
+        from backend.sales import SalesOrder
 
         order = SalesOrder.query.filter_by(
             id=order_id,
@@ -64,7 +63,7 @@ class PDFService:
         Returns:
             bytes: PDF in formato binario
         """
-        from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
+        from backend.modules.accounting.infrastructure.models import Invoice
 
         invoice = Invoice.query.filter_by(
             id=invoice_id,
@@ -135,12 +134,12 @@ class PDFService:
         tenant,
         party,
         document_title: str,
-        document_info: Dict[str, str],
+        document_info: dict[str, str],
         party_title: str,
         lines_header: str,
         lines_body: str,
         totals_html: str,
-        notes: Optional[str]
+        notes: str | None
     ) -> str:
         """Renderizza l'HTML di base per un documento."""
 

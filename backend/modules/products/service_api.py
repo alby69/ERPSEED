@@ -8,29 +8,28 @@ It receives JSON commands and returns JSON results, making it:
 - Easily integrable with other services
 """
 import logging
-from typing import Dict, Any, Optional
+from typing import Any
 
-from backend.shared.handlers import CommandResult
-
+from backend.modules.outbox.application.service import get_outbox_service
 from backend.modules.products.application.commands import (
     CreateProductCommand,
-    UpdateProductCommand,
     DeleteProductCommand,
-    ListProductsCommand,
     GetProductCommand,
+    ListProductsCommand,
+    UpdateProductCommand,
     UpdateStockCommand,
 )
 from backend.modules.products.application.handlers import (
     CreateProductHandler,
-    UpdateProductHandler,
     DeleteProductHandler,
     GetProductHandler,
     ListProductsHandler,
+    UpdateProductHandler,
     UpdateStockHandler,
 )
 from backend.modules.products.infrastructure.repository import ProductRepository
 from backend.shared.events.event_bus import EventBus, get_event_bus
-from backend.modules.outbox.application.service import get_outbox_service
+from backend.shared.handlers import CommandResult
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +90,7 @@ class ProductService:
         return self._repository
 
     @property
-    def event_bus(self) -> Optional[EventBus]:
+    def event_bus(self) -> EventBus | None:
         """Lazy-load event bus."""
         if self._event_bus is None:
             try:
@@ -120,7 +119,7 @@ class ProductService:
             )
         return self._handlers[command_name]
 
-    def execute(self, command_data: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, command_data: dict[str, Any]) -> dict[str, Any]:
         """
         Execute a command and return the result.
 
@@ -162,7 +161,7 @@ class ProductService:
             logger.error(f"Error executing command {command_name}: {e}", exc_info=True)
             return CommandResult.error(f"Internal error: {str(e)}").to_dict()
 
-    def _parse_command(self, command_name: str, data: Dict[str, Any]):
+    def _parse_command(self, command_name: str, data: dict[str, Any]):
         """Parse command data into command object."""
         command_classes = {
             "CreateProduct": CreateProductCommand,
@@ -183,7 +182,7 @@ class ProductService:
             logger.error(f"Error parsing command {command_name}: {e}")
             return CommandResult.error(f"Invalid command data: {str(e)}")
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict[str, Any]:
         """Check if service is healthy."""
         try:
             return {
@@ -210,7 +209,7 @@ def get_product_service() -> ProductService:
     return _service_instance
 
 
-def execute(command_data: Dict[str, Any]) -> Dict[str, Any]:
+def execute(command_data: dict[str, Any]) -> dict[str, Any]:
     """
     Convenience function to execute a command.
 

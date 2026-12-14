@@ -1,5 +1,7 @@
 from datetime import datetime
+
 from backend.extensions import db
+
 
 class Soggetto(db.Model):
     """Entità base per qualsiasi soggetto nel sistema.

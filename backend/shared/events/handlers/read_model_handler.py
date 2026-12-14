@@ -1,7 +1,7 @@
 import logging
-from backend.modules.builder.infrastructure.models import SysReadModel
+
 from backend.extensions import db
-from sqlalchemy.dialects.postgresql import insert
+from backend.modules.builder.infrastructure.models import SysReadModel
 
 logger = logging.getLogger(__name__)
 

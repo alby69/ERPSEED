@@ -4,10 +4,10 @@ Sales Service REST API - Flask endpoints for Sales Service.
 Provides REST API to access SalesService functionality.
 """
 
-from flask.views import MethodView
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.modules.sales.service_api import get_sales_service
 

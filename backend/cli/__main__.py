@@ -14,9 +14,9 @@ import os
 import sys
 from pathlib import Path
 
+from backend.app import ModuleRegistry
 from backend.cli.scaffold import main as scaffold_main
 from backend.create_admin import bootstrap_admin
-from backend.app import ModuleRegistry
 
 
 def _modules_main(argv: list[str]) -> int:

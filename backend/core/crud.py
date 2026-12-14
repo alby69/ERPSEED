@@ -1,13 +1,16 @@
-import os
 import csv
 import io
-from werkzeug.utils import secure_filename
-from flask import request, current_app
+import os
+
+from flask import current_app, request
 from flask.views import MethodView
 from flask_jwt_extended import jwt_required
-from sqlalchemy import or_, func, inspect
+from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
+from werkzeug.utils import secure_filename
+
 from backend.extensions import db
+
 
 def register_crud_routes(blueprint, model, schema, url_prefix="", search_fields=None, multipart=False, csv_fields=None, eager_load=None):
     """

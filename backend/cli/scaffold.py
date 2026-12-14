@@ -7,9 +7,7 @@ Usage:
 """
 
 import argparse
-import os
 from pathlib import Path
-
 
 SIMPLE_MODELS_TEMPLATE = '''"""
 {name} SQLAlchemy Models.
@@ -500,7 +498,7 @@ def main():
         if not args.template:
             print("Error: --template parameter is required for scaffold_yaml")
             return
-        res = scaffold_from_yaml(args.template, args.out)
+        scaffold_from_yaml(args.template, args.out)
         print(f"Successfully scaffolded template '{args.template}' into backend & frontend artifacts.")
     else:
         if not args.name:

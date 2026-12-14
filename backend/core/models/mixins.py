@@ -2,8 +2,10 @@
 Core Model Mixins for ERPSEED.
 Provides reusable model mixins for multi-tenancy, timestamps, audit user tracking, and soft deletion.
 """
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import declared_attr
+
 from backend.extensions import db
 
 
@@ -26,13 +28,13 @@ class TimestampMixin:
     """
     created_at = db.Column(
         db.DateTime,
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         nullable=False
     )
     updated_at = db.Column(
         db.DateTime,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
         nullable=False
     )
     created_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
@@ -59,7 +61,7 @@ class SoftDeleteMixin:
 
     def soft_delete(self):
         """Mark record as soft-deleted."""
-        self.deleted_at = datetime.now(timezone.utc)
+        self.deleted_at = datetime.now(UTC)
         db.session.add(self)
 
     def restore(self):

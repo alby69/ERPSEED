@@ -3,9 +3,9 @@ AgentMesh Adapter for LLM interaction.
 This adapter acts as a bridge to the AgentMesh gateway.
 """
 
-from typing import Dict, List, Any
-from .base import LLMAdapter, LLMResponse, ToolCall
 import logging
+
+from .base import LLMAdapter, LLMResponse, ToolCall
 
 logger = logging.getLogger(__name__)
 
@@ -25,8 +25,8 @@ class AgentMeshAdapter(LLMAdapter):
 
     def chat(
         self,
-        messages: List[Dict],
-        tools: List[Dict] = None,
+        messages: list[dict],
+        tools: list[dict] = None,
         model: str = None,
         temperature: float = 0.3,
         max_tokens: int = 2000,
@@ -45,7 +45,7 @@ class AgentMeshAdapter(LLMAdapter):
             raw={"status": "mesh_simulated"}
         )
 
-    def extract_tool_calls(self, response_data: Dict) -> List[ToolCall]:
+    def extract_tool_calls(self, response_data: dict) -> list[ToolCall]:
         """Extracts tool calls from mesh response."""
         # Mesh usually returns a structured list of tasks/tools
         tool_calls = []
@@ -58,6 +58,6 @@ class AgentMeshAdapter(LLMAdapter):
                 ))
         return tool_calls
 
-    def format_tools(self, tools: List[Dict]) -> List[Dict]:
+    def format_tools(self, tools: list[dict]) -> list[dict]:
         """Format tools for AgentMesh (usually OpenAPI/JSON Schema)."""
         return tools

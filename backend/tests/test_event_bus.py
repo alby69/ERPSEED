@@ -1,13 +1,11 @@
 """Tests for the single domain event bus and the versioned event envelope."""
 
-from backend.core.event_bus import EventBus, DomainEvent, get_event_bus
+from backend.core.event_bus import DomainEvent, EventBus, get_event_bus
 from backend.kernel.event_bus import EventBus as KernelEventBus
 from backend.modules.sales.listeners import register_sales_event_listeners
-from backend.shared.events import (
-    DomainEvent as SharedDomainEvent,
-    get_event_bus as get_shared_event_bus,
-    reset_event_bus,
-)
+from backend.shared.events import DomainEvent as SharedDomainEvent
+from backend.shared.events import get_event_bus as get_shared_event_bus
+from backend.shared.events import reset_event_bus
 
 
 def test_all_bus_modules_expose_the_same_implementation():

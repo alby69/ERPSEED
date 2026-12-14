@@ -2,11 +2,12 @@
 Tests for Sales & Purchases Data Model Enhancements.
 """
 from datetime import date
+
 from backend.extensions import db
-from backend.modules.sales.domain.models import SalesOrder, SalesOrderLine
 from backend.modules.purchases.domain.models import PurchaseOrder, PurchaseOrderLine
-from backend.modules.sales.infrastructure.repository import SalesOrderRepository
 from backend.modules.purchases.infrastructure.repository import PurchaseOrderRepository
+from backend.modules.sales.domain.models import SalesOrder, SalesOrderLine
+from backend.modules.sales.infrastructure.repository import SalesOrderRepository
 
 
 def test_sales_order_line_discount_calculation():

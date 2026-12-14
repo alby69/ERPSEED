@@ -2,8 +2,9 @@
 Event listeners for Sales module decoupled integrations (Inventory, Invoicing).
 """
 import logging
-from backend.shared.events import DomainEvent, get_event_bus
+
 from backend.modules.outbox.application.consumers import run_once
+from backend.shared.events import DomainEvent, get_event_bus
 
 logger = logging.getLogger(__name__)
 

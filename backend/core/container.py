@@ -4,7 +4,9 @@ Service Container Module
 Implements a simple Dependency Injection (DI) container for the ERPSeed platform.
 Supports both transient and singleton (lazy-loaded) services.
 """
-from typing import Callable, Any, Dict
+from collections.abc import Callable
+from typing import Any
+
 
 class ServiceContainer:
     """
@@ -12,9 +14,9 @@ class ServiceContainer:
     """
 
     def __init__(self):
-        self._providers: Dict[str, Callable] = {}
-        self._singletons: Dict[str, bool] = {}
-        self._instances: Dict[str, Any] = {}
+        self._providers: dict[str, Callable] = {}
+        self._singletons: dict[str, bool] = {}
+        self._instances: dict[str, Any] = {}
 
     def register(self, name: str, provider: Callable, singleton: bool = False):
         """

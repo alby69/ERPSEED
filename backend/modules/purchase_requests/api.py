@@ -1,12 +1,19 @@
 from datetime import date
-from flask.views import MethodView
+
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 
 from backend.extensions import db
-from backend.modules.purchase_requests.infrastructure.models import PurchaseRequest, PurchaseRequestLine, RFQ, RFQLine, SupplierQuotation, SupplierQuotationLine
-from backend.modules.products.infrastructure.models import Product
+from backend.modules.purchase_requests.infrastructure.models import (
+    RFQ,
+    PurchaseRequest,
+    PurchaseRequestLine,
+    RFQLine,
+    SupplierQuotation,
+    SupplierQuotationLine,
+)
 
 blp = Blueprint("purchase_requests", __name__, description="Purchase Requests & RFQ API")
 

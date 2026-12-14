@@ -1,5 +1,6 @@
 import logging
 from datetime import date
+from typing import Optional
 
 from backend.extensions import db
 from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine

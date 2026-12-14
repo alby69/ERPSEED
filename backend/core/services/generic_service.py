@@ -1,11 +1,12 @@
+
 from flask_smorest import abort
+
 from backend.extensions import db
-from typing import Optional, List
 
 
 class GenericService:
     @staticmethod
-    def create_scoped_resource(model, data, scope_filters: dict, unique_fields: Optional[List] = None, commit=True):
+    def create_scoped_resource(model, data, scope_filters: dict, unique_fields: list | None = None, commit=True):
         """
         Generic function to create a resource within a specific scope (e.g., tenant, project).
         Accepts either a dictionary or a model instance.
@@ -42,7 +43,7 @@ class GenericService:
         return resource
 
     @staticmethod
-    def create_tenant_resource(model, data, tenant_id, unique_fields: Optional[List] = None, commit=True):
+    def create_tenant_resource(model, data, tenant_id, unique_fields: list | None = None, commit=True):
         """
         Generic function to create a tenant-scoped resource.
         Accepts either a dictionary or a model instance.

@@ -1,7 +1,7 @@
-from flask.views import MethodView
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 blp = Blueprint("invoicing", __name__, url_prefix="/api/v1/invoicing", description="Invoicing API")
 

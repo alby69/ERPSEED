@@ -1,18 +1,19 @@
 from dataclasses import dataclass
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 
 @dataclass
 class CreateWorkflowCommand:
     name: str
-    description: Optional[str] = None
+    description: str | None = None
     trigger_type: str = "record_event"
-    projectId: Optional[int] = None
-    config: Optional[Dict] = None
+    projectId: int | None = None
+    config: dict | None = None
 
 @dataclass
 class UpdateWorkflowCommand:
     workflowId: int
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class DeleteWorkflowCommand:
@@ -23,5 +24,5 @@ class CreateWebhookCommand:
     name: str
     url: str
     event_type: str
-    projectId: Optional[int] = None
+    projectId: int | None = None
     is_active: bool = True

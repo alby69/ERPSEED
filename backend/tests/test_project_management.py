@@ -7,7 +7,6 @@ Crea i dati necessari (clienti/dipendenti) via API entities.
 
 from backend.tests.helpers import create_soggetto
 
-
 # ========== Projects ==========
 
 def test_create_project(client, auth_headers):

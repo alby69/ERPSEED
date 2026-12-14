@@ -1,6 +1,8 @@
-from .application.handlers import RecordCommandHandler
-from .application.commands.record_commands import CreateRecordCommand
 from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
+
+from .application.commands.record_commands import CreateRecordCommand
+from .application.handlers import RecordCommandHandler
+
 
 class DynamicApiServiceWrapper:
     """Wrapper that combines old logic with new command pattern"""
@@ -9,7 +11,7 @@ class DynamicApiServiceWrapper:
         self.legacy_service = DynamicApiService()
 
     def create_record(self, projectId, model_name, data):
-        cmd = CreateRecordCommand(projectId, model_name, data)
+        CreateRecordCommand(projectId, model_name, data)
         # Use legacy service for complex validation/file handling for now
         # but the actual write should go through handler eventually
         return self.legacy_service.create_record(projectId, model_name, data)

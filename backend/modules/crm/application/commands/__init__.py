@@ -2,9 +2,11 @@
 CRM Commands - Command classes for CRM Agent.
 """
 from dataclasses import dataclass, field
-from typing import Dict, Any, Optional
-from backend.shared.commands import CreateCommand
+from typing import Any, Dict, Optional
+
 from backend.core import capability
+from backend.shared.commands import CreateCommand
+
 
 @capability(
     name="create_lead",
@@ -16,13 +18,13 @@ from backend.core import capability
 class CreateLeadCommand(CreateCommand):
     first_name: str = ""
     last_name: str = ""
-    company: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
-    source: Optional[str] = None
+    company: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    source: str | None = None
     status: str = "new"
-    notes: Optional[str] = None
-    assigned_to: Optional[int] = None
+    notes: str | None = None
+    assigned_to: int | None = None
 
 @capability(
     name="create_opportunity",
@@ -33,11 +35,11 @@ class CreateLeadCommand(CreateCommand):
 @dataclass
 class CreateOpportunityCommand(CreateCommand):
     name: str = ""
-    lead_id: Optional[int] = None
-    party_id: Optional[int] = None
+    lead_id: int | None = None
+    party_id: int | None = None
     expected_revenue: float = 0.0
     probability: int = 0
     stage: str = "qualification"
-    expected_close_date: Optional[str] = None
-    notes: Optional[str] = None
-    assigned_to: Optional[int] = None
+    expected_close_date: str | None = None
+    notes: str | None = None
+    assigned_to: int | None = None

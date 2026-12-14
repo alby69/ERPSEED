@@ -2,29 +2,29 @@
 Sales Service API - Main entry point for Sales Service.
 """
 import logging
-from typing import Dict, Any, Optional
+from typing import Any
 
-from backend.shared.handlers import CommandResult
 from backend.modules.sales.application.commands import (
-    CreateSalesOrderCommand,
-    UpdateSalesOrderCommand,
-    DeleteSalesOrderCommand,
-    ConfirmSalesOrderCommand,
     CancelSalesOrderCommand,
+    ConfirmSalesOrderCommand,
+    CreateSalesOrderCommand,
+    DeleteSalesOrderCommand,
     GetSalesOrderCommand,
     ListSalesOrdersCommand,
+    UpdateSalesOrderCommand,
 )
 from backend.modules.sales.application.handlers import (
-    CreateSalesOrderHandler,
-    UpdateSalesOrderHandler,
-    DeleteSalesOrderHandler,
-    ConfirmSalesOrderHandler,
     CancelSalesOrderHandler,
+    ConfirmSalesOrderHandler,
+    CreateSalesOrderHandler,
+    DeleteSalesOrderHandler,
     GetSalesOrderHandler,
     ListSalesOrdersHandler,
+    UpdateSalesOrderHandler,
 )
 from backend.modules.sales.infrastructure.repository import SalesOrderRepository
 from backend.shared.events.event_bus import EventBus, get_event_bus
+from backend.shared.handlers import CommandResult
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ class SalesService:
         return self._repository
 
     @property
-    def event_bus(self) -> Optional[EventBus]:
+    def event_bus(self) -> EventBus | None:
         if self._event_bus is None:
             try:
                 self._event_bus = get_event_bus()
@@ -94,7 +94,7 @@ class SalesService:
             self._handlers[command_name] = handler_class(**handler_kwargs)
         return self._handlers[command_name]
 
-    def execute(self, command_data: Dict[str, Any]) -> Dict[str, Any]:
+    def execute(self, command_data: dict[str, Any]) -> dict[str, Any]:
         """Execute a command and return result."""
         command_name = command_data.get("command")
 
@@ -116,7 +116,7 @@ class SalesService:
             logger.error(f"Error executing command {command_name}: {e}", exc_info=True)
             return CommandResult.error(f"Internal error: {str(e)}").to_dict()
 
-    def _parse_command(self, command_name: str, data: Dict[str, Any]):
+    def _parse_command(self, command_name: str, data: dict[str, Any]):
         """Parse command data into command object."""
         command_classes = {
             "CreateSalesOrder": CreateSalesOrderCommand,
@@ -138,7 +138,7 @@ class SalesService:
             logger.error(f"Error parsing command {command_name}: {e}")
             return CommandResult.error(f"Invalid command data: {str(e)}")
 
-    def health_check(self) -> Dict[str, Any]:
+    def health_check(self) -> dict[str, Any]:
         try:
             return {"status": "healthy", "service": "sales_service", "version": "1.0.0"}
         except Exception as e:
@@ -156,7 +156,7 @@ def get_sales_service() -> SalesService:
     return _service_instance
 
 
-def execute(command_data: Dict[str, Any]) -> Dict[str, Any]:
+def execute(command_data: dict[str, Any]) -> dict[str, Any]:
     """Convenience function to execute a command."""
     service = get_sales_service()
     return service.execute(command_data)

@@ -2,7 +2,7 @@
 HR Plugin Entry Point.
 """
 
-from typing import List
+
 from backend.app.plugin_registry import BasePlugin, register_plugin
 
 
@@ -64,7 +64,7 @@ class HRPlugin(BasePlugin):
         if event_type == "user.created":
             self._on_employee_auto_create(event_data)
 
-    def get_menu_items(self, tenant_id: int) -> List[dict]:
+    def get_menu_items(self, tenant_id: int) -> list[dict]:
         """Voci menu HR."""
         return [
             {
@@ -101,7 +101,7 @@ class HRPlugin(BasePlugin):
             }
         ]
 
-    def get_widgets(self, tenant_id: int) -> List[dict]:
+    def get_widgets(self, tenant_id: int) -> list[dict]:
         """Widget dashboard."""
         return [
             {

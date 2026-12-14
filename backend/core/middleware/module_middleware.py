@@ -2,10 +2,12 @@
 Module Middleware - Protezione accesso ai moduli.
 """
 from functools import wraps
-from flask import request, jsonify, g
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity, get_jwt
-from backend.modules.users.infrastructure.models import User
+
+from flask import g, jsonify
+from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
+
 from backend.core.services.tenant_module_service import TenantModuleService
+from backend.modules.users.infrastructure.models import User
 
 
 class ModuleMiddleware:

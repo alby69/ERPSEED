@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Dict, Any, List
+from typing import Any
+
 
 @dataclass
 class ListRecordsCommand:
@@ -7,20 +8,20 @@ class ListRecordsCommand:
     model_name: int
     page: int = 1
     per_page: int = 10
-    filters: Dict[str, Any] = None
+    filters: dict[str, Any] = None
 
 @dataclass
 class CreateRecordCommand:
     projectId: int
     model_name: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class UpdateRecordCommand:
     projectId: int
     model_name: str
     itemId: int
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class DeleteRecordCommand:
@@ -32,4 +33,4 @@ class DeleteRecordCommand:
 class BulkDeleteCommand:
     projectId: int
     model_name: str
-    ids: List[int]
+    ids: list[int]

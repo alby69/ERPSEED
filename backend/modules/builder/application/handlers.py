@@ -1,14 +1,14 @@
-import os
-import csv
-import datetime
-from sqlalchemy import text, select, desc
-from backend.modules.builder.infrastructure.models import SysModel, SysField
-from backend.core.models.audit import AuditLog
-from backend.extensions import db
+import contextlib
+
 from flask_smorest import abort
-from backend.core.utils.utils import log_audit, generate_create_table_sql, get_table_object, serialize_value
-from backend.core.events.triggers import on_model_created, on_model_updated, on_model_deleted
+from sqlalchemy import text
+
+from backend.core.events.triggers import on_model_created, on_model_deleted, on_model_updated
+from backend.core.utils.utils import log_audit
+from backend.extensions import db
+from backend.modules.builder.infrastructure.models import SysField, SysModel
 from backend.schema import generate_schema_diff_sql
+
 
 class BuilderCommandHandler:
     def handle_create_model(self, cmd):
@@ -56,10 +56,8 @@ class BuilderCommandHandler:
 
         db.session.commit()
         log_audit(None, 'sys_models', model.id, 'UPDATE', data)
-        try:
+        with contextlib.suppress(Exception):
             on_model_updated(model)
-        except Exception:
-            pass
         return model
 
     def handle_delete_model(self, cmd):
@@ -71,10 +69,8 @@ class BuilderCommandHandler:
         log_audit(None, 'sys_models', cmd.modelId, 'DELETE')
         db.session.delete(model)
         db.session.commit()
-        try:
+        with contextlib.suppress(Exception):
             on_model_deleted(cmd.modelId, model_name)
-        except Exception:
-            pass
         return True
 
     def handle_create_field(self, cmd):
@@ -92,10 +88,8 @@ class BuilderCommandHandler:
         )
         db.session.add(field)
         db.session.commit()
-        try:
+        with contextlib.suppress(Exception):
             log_audit(None, 'sys_fields', field.id, 'CREATE', {'name': cmd.name, 'modelId': cmd.modelId})
-        except Exception:
-            pass
         return field
 
     def handle_update_field(self, cmd):
@@ -118,10 +112,8 @@ class BuilderCommandHandler:
                 setattr(field, key, value)
 
         db.session.commit()
-        try:
+        with contextlib.suppress(Exception):
             log_audit(None, 'sys_fields', field.id, 'UPDATE', data)
-        except Exception:
-            pass
         return field
 
     def handle_delete_field(self, cmd):

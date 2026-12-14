@@ -2,8 +2,7 @@
 Filter utilities for domain-based filtering.
 """
 
-from typing import List, Any, Tuple, Optional
-
+from typing import Any
 
 DOMAIN_OPERATORS = {
     "=": lambda a, b: a == b,
@@ -22,7 +21,7 @@ DOMAIN_OPERATORS = {
 }
 
 
-def normalize_domain(domain: List) -> List[Tuple[str, str, Any]]:
+def normalize_domain(domain: list) -> list[tuple[str, str, Any]]:
     """Normalize domain to standard format (field, operator, value).
 
     Args:
@@ -44,8 +43,8 @@ def normalize_domain(domain: List) -> List[Tuple[str, str, Any]]:
 
 
 def apply_domain_filter(
-    items: List[dict], domain: List, fields_map: Optional[dict] = None
-) -> List[dict]:
+    items: list[dict], domain: list, fields_map: dict | None = None
+) -> list[dict]:
     """Apply domain filter to a list of dictionaries.
 
     Args:

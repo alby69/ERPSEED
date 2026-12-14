@@ -5,36 +5,34 @@ Each handler processes a specific command type and returns a CommandResult.
 Handlers are stateless and testable.
 """
 import logging
-from typing import Optional
 
-from backend.shared.handlers import (
-    CommandHandler,
-    CommandResult,
-    CreateHandler,
-    UpdateHandler,
-    DeleteHandler,
-    QueryHandler
-)
-from backend.shared.commands import Command
-
+from backend.modules.outbox.application.service import get_outbox_service
 from backend.modules.products.application.commands import (
     CreateProductCommand,
-    UpdateProductCommand,
     DeleteProductCommand,
-    ListProductsCommand,
     GetProductCommand,
+    ListProductsCommand,
+    UpdateProductCommand,
     UpdateStockCommand,
 )
 from backend.modules.products.domain import (
     Product,
     ProductCreatedEvent,
-    ProductUpdatedEvent,
     ProductDeletedEvent,
-    ProductStockChangedEvent,
     ProductLowStockEvent,
+    ProductStockChangedEvent,
+    ProductUpdatedEvent,
 )
 from backend.modules.products.infrastructure.repository import ProductRepository
-from backend.modules.outbox.application.service import get_outbox_service
+from backend.shared.commands import Command
+from backend.shared.handlers import (
+    CommandHandler,
+    CommandResult,
+    CreateHandler,
+    DeleteHandler,
+    QueryHandler,
+    UpdateHandler,
+)
 
 logger = logging.getLogger(__name__)
 

@@ -3,15 +3,16 @@ Template DSL Parser for Schema-as-Code Scaffold Engine.
 Parses YAML declarative templates and converts them into CQRS scaffold commands.
 """
 import os
+from typing import Any
+
 import yaml
-from typing import Any, Dict, List, Optional
 
 from backend.core.scaffold.commands import (
-    RegisterEntityCommand,
     DefineRelationCommand,
+    GenerateMigrationCommand,
+    RegisterEntityCommand,
     ScaffoldBackendCommand,
     ScaffoldFrontendCommand,
-    GenerateMigrationCommand,
 )
 
 
@@ -54,20 +55,20 @@ class TemplateParser:
     corresponding domain commands.
     """
 
-    def parse_file(self, filepath: str, tenant_id: Optional[int] = None) -> List[Any]:
+    def parse_file(self, filepath: str, tenant_id: int | None = None) -> list[Any]:
         """
         Reads a YAML template from a file path and parses it.
         """
         if not os.path.exists(filepath):
             raise ScaffoldParseError(f"Template file not found: {filepath}")
         try:
-            with open(filepath, "r", encoding="utf-8") as f:
+            with open(filepath, encoding="utf-8") as f:
                 content = f.read()
         except Exception as e:
             raise ScaffoldParseError(f"Failed to read file '{filepath}': {str(e)}")
         return self.parse_string(content, tenant_id=tenant_id)
 
-    def parse_string(self, content: str, tenant_id: Optional[int] = None) -> List[Any]:
+    def parse_string(self, content: str, tenant_id: int | None = None) -> list[Any]:
         """
         Parses YAML text content into scaffold commands.
         """
@@ -84,7 +85,7 @@ class TemplateParser:
 
         return self.parse_dict(raw_data, tenant_id=tenant_id)
 
-    def parse_dict(self, raw_data: Dict[str, Any], tenant_id: Optional[int] = None) -> List[Any]:
+    def parse_dict(self, raw_data: dict[str, Any], tenant_id: int | None = None) -> list[Any]:
         """
         Validates raw parsed dictionary and materializes CQRS commands.
         """

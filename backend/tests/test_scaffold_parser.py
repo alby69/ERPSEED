@@ -1,19 +1,19 @@
 """
 Unit tests for Scaffold DSL Template Parser and CQRS Commands (Phase 6.1).
 """
-import pytest
 import os
 import tempfile
 
+import pytest
+
 from backend.core.scaffold.commands import (
-    RegisterEntityCommand,
     DefineRelationCommand,
+    GenerateMigrationCommand,
+    RegisterEntityCommand,
     ScaffoldBackendCommand,
     ScaffoldFrontendCommand,
-    GenerateMigrationCommand,
 )
-from backend.core.scaffold.parser import TemplateParser, ScaffoldParseError
-
+from backend.core.scaffold.parser import ScaffoldParseError, TemplateParser
 
 SAMPLE_SALES_ORDER_YAML = """
 module: sales

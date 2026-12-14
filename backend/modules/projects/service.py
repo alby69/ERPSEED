@@ -1,9 +1,18 @@
-from .application.handlers import ProjectCommandHandler
-from .application.commands.project_commands import CreateProjectCommand, UpdateProjectCommand, DeleteProjectCommand, AddMemberCommand, RemoveMemberCommand
-from backend.modules.users.infrastructure.models import User
-from backend.modules.projects.infrastructure.models import Project
-from backend.extensions import db
 from flask_smorest import abort
+
+from backend.extensions import db
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.users.infrastructure.models import User
+
+from .application.commands.project_commands import (
+    AddMemberCommand,
+    CreateProjectCommand,
+    DeleteProjectCommand,
+    RemoveMemberCommand,
+    UpdateProjectCommand,
+)
+from .application.handlers import ProjectCommandHandler
+
 
 class ProjectService:
     def __init__(self):

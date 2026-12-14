@@ -1,14 +1,15 @@
 from datetime import date, timedelta
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from flask_babel import gettext as _
 
-from backend.extensions import db
+from flask import request
+from flask.views import MethodView
+from flask_babel import gettext as _
+from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
+
 from backend.core.utils.cache_utils import cache_get, cache_set
-from backend.modules.maturities.infrastructure.models import Maturity
+from backend.extensions import db
 from backend.modules.accounting.infrastructure.models import Invoice
+from backend.modules.maturities.infrastructure.models import Maturity
 
 blp = Blueprint("maturities", __name__, description="Maturities / Scadenzario API")
 

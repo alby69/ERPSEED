@@ -1,9 +1,9 @@
 """Persistence adapters owned by the purchase_requests module."""
 
 from .models import (
+    RFQ,
     PurchaseRequest,
     PurchaseRequestLine,
-    RFQ,
     RFQLine,
     SupplierQuotation,
     SupplierQuotationLine,

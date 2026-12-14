@@ -1,7 +1,11 @@
-from backend.modules.users.infrastructure.models import User
-from backend.extensions import db
+import contextlib
+
 from flask_smorest import abort
+
 from backend.core.events.triggers import on_user_created, on_user_updated
+from backend.extensions import db
+from backend.modules.users.infrastructure.models import User
+
 
 class UserCommandHandler:
     def handle_register(self, cmd):
@@ -20,10 +24,8 @@ class UserCommandHandler:
         db.session.add(user)
         db.session.commit()
 
-        try:
+        with contextlib.suppress(Exception):
             on_user_created(user)
-        except Exception:
-            pass
         return user
 
     def handle_update(self, cmd):
@@ -45,10 +47,8 @@ class UserCommandHandler:
                 setattr(user, field, data[field])
 
         db.session.commit()
-        try:
+        with contextlib.suppress(Exception):
             on_user_updated(user)
-        except Exception:
-            pass
         return user
 
     def handle_delete(self, cmd):

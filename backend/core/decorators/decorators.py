@@ -1,8 +1,11 @@
 from functools import wraps
+
 from flask_jwt_extended import get_jwt_identity, verify_jwt_in_request
 from flask_smorest import abort
-from backend.modules.users.infrastructure.models import User
+
 from backend.core.services.tenant_context import TenantContext
+from backend.modules.users.infrastructure.models import User
+
 
 def admin_required():
     def wrapper(fn):

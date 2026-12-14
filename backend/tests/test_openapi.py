@@ -1,6 +1,6 @@
-import os
 import json
-import pytest
+import os
+
 from backend.scripts.generate_openapi import generate_openapi_spec
 
 
@@ -21,7 +21,7 @@ def test_openapi_json_file_exists_and_matches_spec():
 
     assert os.path.exists(file_path), "backend/openapi.json should exist"
 
-    with open(file_path, "r", encoding="utf-8") as f:
+    with open(file_path, encoding="utf-8") as f:
         data = json.load(f)
 
     assert isinstance(data, dict)

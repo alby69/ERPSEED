@@ -1,9 +1,10 @@
 from flask_smorest import Blueprint
-from .routes.dynamic_list import register_list_routes
-from .routes.dynamic_item import register_item_routes
-from .routes.dynamic_meta import register_meta_routes
-from .routes.dynamic_io import register_io_routes
+
 from .routes.audit import register_audit_routes
+from .routes.dynamic_io import register_io_routes
+from .routes.dynamic_item import register_item_routes
+from .routes.dynamic_list import register_list_routes
+from .routes.dynamic_meta import register_meta_routes
 
 blp = Blueprint(
     "dynamic_api",

@@ -4,7 +4,6 @@ Relation Handlers - Manages many2one, one2many, many2many relations.
 Provides methods to resolve and traverse relations between dynamic models.
 """
 
-from typing import List, Dict, Any, Optional
 import logging
 
 logger = logging.getLogger(__name__)
@@ -15,8 +14,8 @@ class RelationHandler:
 
     @staticmethod
     def get_many2one(
-        env, model_name: str, field_name: str, record_ids: List[int]
-    ) -> Dict[int, Dict]:
+        env, model_name: str, field_name: str, record_ids: list[int]
+    ) -> dict[int, dict]:
         """Get related records for many2one fields.
 
         Args:
@@ -90,8 +89,8 @@ class RelationHandler:
 
     @staticmethod
     def get_one2many(
-        env, model_name: str, field_name: str, record_ids: List[int]
-    ) -> Dict[int, List[Dict]]:
+        env, model_name: str, field_name: str, record_ids: list[int]
+    ) -> dict[int, list[dict]]:
         """Get related records for one2many fields.
 
         Args:
@@ -103,8 +102,8 @@ class RelationHandler:
         Returns:
             Dict mapping parent_id -> list of related records
         """
-        from backend.modules.builder.infrastructure.models import SysField, SysModel
         from backend.extensions import db
+        from backend.modules.builder.infrastructure.models import SysField, SysModel
 
         # Get the field definition
         sys_field = (
@@ -154,8 +153,8 @@ class RelationHandler:
 
     @staticmethod
     def get_many2many(
-        env, model_name: str, field_name: str, record_ids: List[int]
-    ) -> Dict[int, List[Dict]]:
+        env, model_name: str, field_name: str, record_ids: list[int]
+    ) -> dict[int, list[dict]]:
         """Get related records for many2many fields.
 
         Args:
@@ -167,9 +166,10 @@ class RelationHandler:
         Returns:
             Dict mapping record_id -> list of related records
         """
-        from backend.modules.builder.infrastructure.models import SysField, SysModel
+        from sqlalchemy import join, select
+
         from backend.extensions import db
-        from sqlalchemy import column, select, join
+        from backend.modules.builder.infrastructure.models import SysField, SysModel
 
         # Get the field definition
         sys_field = (
@@ -260,7 +260,7 @@ class RelationHandler:
         if not related_table:
             return {}
 
-        records = db.session.execute(
+        db.session.execute(
             related_table.select().where(related_table.c.id.in_(related_id_list))
         )
 

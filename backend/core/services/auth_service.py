@@ -1,17 +1,14 @@
 """
 Authentication service with multi-tenant support.
 """
+import secrets
 from datetime import datetime, timedelta
-from flask_jwt_extended import (
-    create_access_token,
-    create_refresh_token,
-    get_jwt_identity,
-    get_jwt
-)
+
+from flask_jwt_extended import create_access_token, create_refresh_token, get_jwt_identity
+
+from backend.core.models import AuditLog, Tenant
 from backend.extensions import db
 from backend.modules.users.infrastructure.models import User
-from backend.core.models import Tenant, AuditLog
-import secrets
 
 
 class AuthService:

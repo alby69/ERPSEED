@@ -2,9 +2,10 @@
 """Script to create the fleet_management project via API calls."""
 
 import json
-import sys
-import requests
 import os
+import sys
+
+import requests
 
 BASE = "http://localhost:5000/api/v1"
 
@@ -110,7 +111,7 @@ def main():
         if not r.ok:
             print(f"  Failed: {r.status_code} {r.text}")
             return
-        print(f"  OK")
+        print("  OK")
 
     # 4. Add fields to Vehicle
     print("=== Add Vehicle fields ===")

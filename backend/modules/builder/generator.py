@@ -1,10 +1,9 @@
 """
 Builder Code Generator - Genera codice Python dai template.
 """
-from typing import List, Dict, Any, Optional
-from backend.modules.builder.infrastructure.models import SysModel, SysField
+from typing import Any
 
-
+from backend.modules.builder.infrastructure.models import SysModel
 from backend.schema.code_generator import CodeGenerator as CoreCodeGenerator
 
 
@@ -29,7 +28,7 @@ class CodeGenerator:
     def __init__(self):
         self._core_gen = CoreCodeGenerator()
 
-    def generate_module(self, model: SysModel, api_prefix: str = '/api') -> Dict[str, str]:
+    def generate_module(self, model: SysModel, api_prefix: str = '/api') -> dict[str, str]:
         """Generates backend code files using centralized CoreCodeGenerator."""
         fields_data = [
             {
@@ -61,7 +60,7 @@ class CodeGenerator:
 class TemplateValidator:
     """Valida template prima della generazione."""
 
-    def validate(self, model: SysModel) -> List[str]:
+    def validate(self, model: SysModel) -> list[str]:
         """Valida un modello e ritorna lista errori."""
         errors = []
 
@@ -94,7 +93,7 @@ class AdaptiveBuilder:
         self.generator = CodeGenerator()
         self.validator = TemplateValidator()
 
-    def build_from_model(self, model: SysModel, api_prefix: str = '/api') -> Dict[str, str]:
+    def build_from_model(self, model: SysModel, api_prefix: str = '/api') -> dict[str, str]:
         """Build di un modulo da un SysModel esistente."""
         errors = self.validator.validate(model)
         if errors:
@@ -102,7 +101,7 @@ class AdaptiveBuilder:
 
         return self.generator.generate_module(model, api_prefix)
 
-    def build_from_template(self, template_data: Dict[str, Any]) -> Dict[str, str]:
+    def build_from_template(self, template_data: dict[str, Any]) -> dict[str, str]:
         """Build da template JSON/dict."""
         from backend.modules.builder.service import get_builder_service as BuilderService
 

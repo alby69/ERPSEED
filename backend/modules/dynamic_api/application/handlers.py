@@ -1,11 +1,13 @@
-import json
-from sqlalchemy import select, insert, update, delete, func, or_
-from backend.modules.builder.infrastructure.models import SysModel
-from backend.modules.users.infrastructure.models import User
-from backend.extensions import db
+import contextlib
+
 from flask_smorest import abort
-from backend.core.utils.utils import get_table_object, serialize_value, log_audit
-from backend.core.events.triggers import on_record_created, on_record_updated, on_record_deleted
+from sqlalchemy import delete, insert, update
+
+from backend.core.events.triggers import on_record_created, on_record_deleted, on_record_updated
+from backend.core.utils.utils import get_table_object, serialize_value
+from backend.extensions import db
+from backend.modules.builder.infrastructure.models import SysModel
+
 
 class RecordCommandHandler:
     def handle_create(self, cmd):
@@ -31,10 +33,8 @@ class RecordCommandHandler:
         db.session.commit()
         result_dict = {k: serialize_value(v) for k, v in dict(result).items()}
 
-        try:
+        with contextlib.suppress(Exception):
             on_record_created(cmd.model_name, result.id, result_dict, cmd.projectId)
-        except Exception:
-            pass
 
         return result_dict
 
@@ -47,10 +47,8 @@ class RecordCommandHandler:
         db.session.commit()
 
         result_dict = {k: serialize_value(v) for k, v in dict(result).items()}
-        try:
+        with contextlib.suppress(Exception):
             on_record_updated(cmd.model_name, cmd.itemId, result_dict, cmd.projectId)
-        except Exception:
-            pass
         return result_dict
 
     def handle_delete(self, cmd):
@@ -61,8 +59,6 @@ class RecordCommandHandler:
         db.session.execute(stmt)
         db.session.commit()
 
-        try:
+        with contextlib.suppress(Exception):
             on_record_deleted(cmd.model_name, cmd.itemId, cmd.projectId)
-        except Exception:
-            pass
         return True

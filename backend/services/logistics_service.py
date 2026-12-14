@@ -3,9 +3,10 @@ Logistics Service — routing, distance matrix e geocoding.
 Usa OpenRouteService (Livello 1 gratuito) con fallback Haversine.
 """
 
-import math
 import json
+import math
 from urllib.request import Request, urlopen
+
 from flask import current_app
 
 

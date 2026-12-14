@@ -1,19 +1,23 @@
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required
-from sqlalchemy import select, func, desc
 import json
 
-from backend.modules.builder.infrastructure.models import SysChart, SysDashboard, SysModel
-from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
-from backend.extensions import db
-from backend.core.schemas.schemas import SysChartSchema, SysDashboardSchema, ChartLibraryConfigSchema
-from backend.core.utils.utils import get_table_object
-from backend.modules.dynamic_api.service import get_dynamic_api_service as DynamicApiService
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
+from sqlalchemy import desc, func, select
+
+from backend.core.schemas.schemas import (
+    ChartLibraryConfigSchema,
+    SysChartSchema,
+    SysDashboardSchema,
+)
 from backend.core.services.generic_service import generic_service
-from backend.core.utils.utils import paginate, serialize_value
+from backend.core.utils.utils import get_table_object, paginate, serialize_value
+from backend.extensions import db
+from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
 from backend.modules.analytics.service import get_analytics_service
+from backend.modules.builder.infrastructure.models import SysChart, SysDashboard, SysModel
+from backend.modules.dynamic_api.service import get_dynamic_api_service as DynamicApiService
 
 dynamic_service = DynamicApiService()
 

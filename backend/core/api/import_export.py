@@ -11,11 +11,11 @@ Fornisce endpoints per:
 
 from flask import request
 from flask.views import MethodView
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required
 from flask_smorest import Blueprint, abort
 
-from backend.extensions import db
 from backend.core.services.import_export_service import ImportExportService
+from backend.extensions import db
 
 blp = Blueprint("import_export", __name__, url_prefix="/api/v1/import-export")
 

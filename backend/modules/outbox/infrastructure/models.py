@@ -5,7 +5,7 @@ produced it. A relay later publishes unpublished rows on the domain event bus
 and marks them as published, giving at-least-once delivery.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from backend.extensions import db
 from backend.kernel.event_bus import DomainEvent
@@ -22,7 +22,7 @@ class ProcessedEvent(db.Model):
     processed_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
     )
     event_type = db.Column(db.String(150), nullable=True)
     tenant_id = db.Column(db.Integer, nullable=True, index=True)
@@ -49,7 +49,7 @@ class OutboxEvent(db.Model):
     occurred_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
     )
     published_at = db.Column(db.DateTime(timezone=True), nullable=True, index=True)
     correlation_id = db.Column(db.String(36), nullable=True)
@@ -59,14 +59,14 @@ class OutboxEvent(db.Model):
     def to_domain_event(self) -> DomainEvent:
         occurred_at = self.occurred_at
         if occurred_at is not None and occurred_at.tzinfo is None:
-            occurred_at = occurred_at.replace(tzinfo=timezone.utc)
+            occurred_at = occurred_at.replace(tzinfo=UTC)
         return DomainEvent(
             event_type=self.event_type,
             payload=self.payload,
             event_id=self.id,
             version=self.event_version,
             tenant_id=self.tenant_id,
-            occurred_at=occurred_at or datetime.now(timezone.utc),
+            occurred_at=occurred_at or datetime.now(UTC),
             correlation_id=self.correlation_id,
             causation_id=self.causation_id,
             actor=self.actor,

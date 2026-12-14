@@ -1,8 +1,9 @@
 """
 Audit Log model - tracks all operations in the system.
 """
+import contextlib
 import json
-from datetime import datetime
+
 from backend.core.models.base import BaseModel
 from backend.extensions import db
 
@@ -156,8 +157,6 @@ class AuditLog(BaseModel):
         data = super().to_dict()
         for field in ['old_values', 'new_values', 'changes']:
             if data.get(field):
-                try:
+                with contextlib.suppress(json.JSONDecodeError, TypeError):
                     data[field] = json.loads(data[field])
-                except (json.JSONDecodeError, TypeError):
-                    pass
         return data

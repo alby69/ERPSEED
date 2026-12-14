@@ -1,5 +1,5 @@
-from datetime import date
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
+
 from lxml import etree
 
 NS = "http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2"
@@ -37,7 +37,7 @@ def generate_fattura_elettronica(invoice, lines, cedente, cessionario, tenant):
     etree.SubElement(id_tras, f"{NSP}IdCodice").text = vat
     progressivo_invio = f"{tenant.id:05d}_{invoice.id:05d}"
     etree.SubElement(dati_trasm, f"{NSP}ProgressivoInvio").text = progressivo_invio
-    etree.SubElement(dati_trasm, f"{NSP}FormatoTrasmissione").text = SCHEMA_FORMATO = "FPR12"
+    etree.SubElement(dati_trasm, f"{NSP}FormatoTrasmissione").text = "FPR12"
     codice_dest = (cessionario.get("partita_iva") or cessionario.get("codice_fiscale") or "0000000").replace(" ", "")
     if tenant.country and tenant.country != "IT":
         etree.SubElement(dati_trasm, f"{NSP}CodiceDestinatario").text = "XXXXXXX"

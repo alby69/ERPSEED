@@ -1,7 +1,14 @@
 from dataclasses import dataclass, field
-from typing import Optional, Dict, Any
 from datetime import date
-from backend.shared.commands import Command, CreateCommand, UpdateCommand, DeleteCommand, QueryCommand
+from typing import Any, Dict, Optional
+
+from backend.shared.commands import (
+    Command,
+    CreateCommand,
+    DeleteCommand,
+    QueryCommand,
+    UpdateCommand,
+)
 
 
 @dataclass
@@ -11,10 +18,10 @@ class CreateTaxRateCommand(CreateCommand):
     rate: float = 0.0
     description: str = ""
     is_active: bool = True
-    valid_from: Optional[str] = None
-    valid_to: Optional[str] = None
+    valid_from: str | None = None
+    valid_to: str | None = None
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         payload = {
             "code": self.code,
             "name": self.name,
@@ -29,7 +36,7 @@ class CreateTaxRateCommand(CreateCommand):
         return payload
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CreateTaxRateCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "CreateTaxRateCommand":
         return cls(
             code=data.get("code", ""),
             name=data.get("name", ""),
@@ -46,15 +53,15 @@ class CreateTaxRateCommand(CreateCommand):
 @dataclass
 class UpdateTaxRateCommand(UpdateCommand):
     entity_id: int = 0
-    code: Optional[str] = None
-    name: Optional[str] = None
-    rate: Optional[float] = None
-    description: Optional[str] = None
-    is_active: Optional[bool] = None
-    valid_from: Optional[str] = None
-    valid_to: Optional[str] = None
+    code: str | None = None
+    name: str | None = None
+    rate: float | None = None
+    description: str | None = None
+    is_active: bool | None = None
+    valid_from: str | None = None
+    valid_to: str | None = None
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         payload = {}
         if self.code is not None:
             payload["code"] = self.code
@@ -73,7 +80,7 @@ class UpdateTaxRateCommand(UpdateCommand):
         return payload
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "UpdateTaxRateCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "UpdateTaxRateCommand":
         return cls(
             entity_id=data.get("entity_id", 0),
             code=data.get("code"),
@@ -93,7 +100,7 @@ class DeleteTaxRateCommand(DeleteCommand):
     entity_id: int = 0
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "DeleteTaxRateCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "DeleteTaxRateCommand":
         return cls(
             entity_id=data.get("entity_id", 0),
             tenant_id=data.get("tenant_id"),
@@ -106,7 +113,7 @@ class GetTaxRateQuery(QueryCommand):
     entity_id: int = 0
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "GetTaxRateQuery":
+    def from_dict(cls, data: dict[str, Any]) -> "GetTaxRateQuery":
         return cls(
             entity_id=data.get("entity_id", 0),
             tenant_id=data.get("tenant_id"),
@@ -116,13 +123,13 @@ class GetTaxRateQuery(QueryCommand):
 
 @dataclass
 class ListTaxRatesQuery(QueryCommand):
-    search: Optional[str] = None
-    is_active: Optional[bool] = None
+    search: str | None = None
+    is_active: bool | None = None
     page: int = 1
     per_page: int = 20
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ListTaxRatesQuery":
+    def from_dict(cls, data: dict[str, Any]) -> "ListTaxRatesQuery":
         return cls(
             search=data.get("search"),
             is_active=data.get("is_active"),

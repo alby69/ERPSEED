@@ -1,4 +1,5 @@
-from marshmallow import fields, Schema
+from marshmallow import Schema, fields
+
 
 class AnyJsonSchema(Schema):
     """Generic schema that allows any JSON structure."""

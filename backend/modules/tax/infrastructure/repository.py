@@ -1,5 +1,5 @@
 import logging
-from typing import Optional, Dict, Any
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ class TaxRateRepository:
         else:
             self.db.session.flush()
 
-    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
+    def create(self, data: dict[str, Any], commit: bool = True) -> dict[str, Any]:
         TaxRate = self._get_model_class()
         rate = TaxRate()
         for key, value in data.items():
@@ -29,14 +29,14 @@ class TaxRateRepository:
         self._finish(commit)
         return self._to_dict(rate)
 
-    def find_by_id(self, tax_rate_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def find_by_id(self, tax_rate_id: int, tenant_id: int) -> dict[str, Any] | None:
         TaxRate = self._get_model_class()
         rate = TaxRate.query.filter_by(id=tax_rate_id, tenant_id=tenant_id).first()
         if not rate:
             return None
         return self._to_dict(rate)
 
-    def find_by_code(self, code: str, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def find_by_code(self, code: str, tenant_id: int) -> dict[str, Any] | None:
         TaxRate = self._get_model_class()
         rate = TaxRate.query.filter_by(code=code, tenant_id=tenant_id).first()
         if not rate:
@@ -50,7 +50,7 @@ class TaxRateRepository:
         is_active: bool = None,
         page: int = 1,
         per_page: int = 20,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         TaxRate = self._get_model_class()
         query = TaxRate.query.filter_by(tenant_id=tenant_id)
 
@@ -75,7 +75,7 @@ class TaxRateRepository:
             "per_page": per_page,
         }
 
-    def update(self, tax_rate_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
+    def update(self, tax_rate_id: int, tenant_id: int, changes: dict[str, Any], commit: bool = True) -> dict[str, Any] | None:
         TaxRate = self._get_model_class()
         rate = TaxRate.query.filter_by(id=tax_rate_id, tenant_id=tenant_id).first()
         if not rate:
@@ -88,7 +88,7 @@ class TaxRateRepository:
         new_data = self._to_dict(rate)
         return {"old": old_data, "new": new_data}
 
-    def delete(self, tax_rate_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def delete(self, tax_rate_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         TaxRate = self._get_model_class()
         rate = TaxRate.query.filter_by(id=tax_rate_id, tenant_id=tenant_id).first()
         if not rate:
@@ -98,7 +98,7 @@ class TaxRateRepository:
         self._finish(commit)
         return data
 
-    def _to_dict(self, rate) -> Dict[str, Any]:
+    def _to_dict(self, rate) -> dict[str, Any]:
         return {
             "id": rate.id,
             "tenant_id": rate.tenant_id,

@@ -3,20 +3,20 @@ Builder API - Archetype, Component, Block
 REST API for managing components and blocks
 """
 
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from sqlalchemy import select
-from marshmallow import Schema, fields
 import datetime
 
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
+from marshmallow import Schema, fields
+
 from backend.extensions import db
+
 from .models import (
     Archetype,
-    Component,
     Block,
-    BlockRelationship,
+    Component,
     create_system_archetypes,
 )
 
@@ -492,9 +492,9 @@ class BlockRunTests(MethodView):
         if not block.test_suite_id:
             return {"error": "No test suite configured"}, 400
 
-        from backend.core.models.test_models import TestSuite, TestExecution
+
+        from backend.core.models.test_models import TestExecution, TestSuite
         from backend.extensions import db
-        import time
 
         suite = TestSuite.query.get(block.test_suite_id)
         if not suite:
@@ -613,8 +613,8 @@ class ScaffoldEngineAPI(MethodView):
     @blp.response(200)
     def post(self, data):
         """Scaffold backend and frontend code artifacts from YAML template."""
-        from backend.core.scaffold.parser import TemplateParser
         from backend.core.scaffold.generator import CodeGenerator
+        from backend.core.scaffold.parser import TemplateParser
 
         yaml_content = data.get("template", "")
         parser = TemplateParser()
@@ -684,7 +684,7 @@ class BlockInstances(MethodView):
     @blp.response(200)
     def get(self, block_id):
         """Get all instances of a template block"""
-        block = Block.query.get_or_404(block_id)
+        Block.query.get_or_404(block_id)
 
         instances = Block.query.filter_by(template_id=block_id).all()
 

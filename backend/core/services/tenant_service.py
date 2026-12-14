@@ -8,10 +8,10 @@ Handles:
 """
 
 import logging
-from typing import Optional, List
-from backend.extensions import db
+
 from backend.core.models.tenant import Tenant
 from backend.core.services.tenant_context import TenantContext
+from backend.extensions import db
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,7 @@ class TenantService:
             db.session.commit()
             logger.info(f"Created schema: {schema_name}")
         else:
-            logger.debug(f"Using SQLite - schema not applicable")
+            logger.debug("Using SQLite - schema not applicable")
 
     @staticmethod
     def drop_schema(schema_name: str):
@@ -75,7 +75,7 @@ class TenantService:
             logger.info(f"Dropped schema: {schema_name}")
 
     @staticmethod
-    def get_schema_for_tenant(tenant_id: int) -> Optional[str]:
+    def get_schema_for_tenant(tenant_id: int) -> str | None:
         """Get the schema name for a tenant."""
         tenant = Tenant.query.get(tenant_id)
         return tenant.schema_name if tenant else None
@@ -186,7 +186,7 @@ class TenantQueryHelper:
         return query
 
     @staticmethod
-    def get_tenant_tables() -> List[str]:
+    def get_tenant_tables() -> list[str]:
         """Get list of tables that should be tenant-isolated."""
         # These tables should always be filtered by tenant
         return [
@@ -204,12 +204,12 @@ class TenantQueryHelper:
 
 
 # Helper functions
-def get_current_tenant() -> Optional[Tenant]:
+def get_current_tenant() -> Tenant | None:
     """Get current tenant."""
     return TenantContext.get_tenant()
 
 
-def get_current_tenant_id() -> Optional[int]:
+def get_current_tenant_id() -> int | None:
     """Get current tenant ID."""
     return TenantContext.get_tenant_id()
 

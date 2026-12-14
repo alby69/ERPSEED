@@ -10,7 +10,7 @@ consumer)`` once and skips events it has already handled.
 
 import json
 import logging
-from typing import Callable, Optional
+from collections.abc import Callable
 
 from backend.extensions import db
 from backend.kernel.event_bus import DomainEvent, EventBus
@@ -89,7 +89,7 @@ def _payload(event: DomainEvent) -> dict:
     return payload if isinstance(payload, dict) else {"payload": payload}
 
 
-def _tenant_id(event: DomainEvent) -> Optional[int]:
+def _tenant_id(event: DomainEvent) -> int | None:
     tenant_id = getattr(event, "tenant_id", None)
     if tenant_id is None:
         tenant_id = _payload(event).get("tenant_id")
@@ -124,7 +124,7 @@ def _audit_tenantless_policy() -> str:
     return policy
 
 
-def _project_id(event: DomainEvent) -> Optional[int]:
+def _project_id(event: DomainEvent) -> int | None:
     payload = _payload(event)
     raw = payload.get("projectId", payload.get("project_id"))
     try:

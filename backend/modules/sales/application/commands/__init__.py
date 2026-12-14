@@ -2,10 +2,16 @@
 Sales Commands - Command classes for Sales Service.
 """
 from dataclasses import dataclass, field
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
 
-from backend.shared.commands import Command, CreateCommand, UpdateCommand, DeleteCommand, QueryCommand
 from backend.core import capability
+from backend.shared.commands import (
+    Command,
+    CreateCommand,
+    DeleteCommand,
+    QueryCommand,
+    UpdateCommand,
+)
 
 
 @capability(
@@ -23,9 +29,9 @@ class CreateSalesOrderCommand(CreateCommand):
     type: str = "order"
     expiry_date: str = ""
     notes: str = ""
-    lines: List[Dict[str, Any]] = field(default_factory=list)
+    lines: list[dict[str, Any]] = field(default_factory=list)
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         return {
             "number": self.number,
             "date": self.date,
@@ -37,7 +43,7 @@ class CreateSalesOrderCommand(CreateCommand):
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CreateSalesOrderCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "CreateSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -56,13 +62,13 @@ class CreateSalesOrderCommand(CreateCommand):
 class UpdateSalesOrderCommand(UpdateCommand):
     """Command to update a sales order."""
 
-    number: Optional[str] = None
-    date: Optional[str] = None
-    customer_id: Optional[int] = None
-    status: Optional[str] = None
-    notes: Optional[str] = None
+    number: str | None = None
+    date: str | None = None
+    customer_id: int | None = None
+    status: str | None = None
+    notes: str | None = None
 
-    def to_payload(self) -> Dict[str, Any]:
+    def to_payload(self) -> dict[str, Any]:
         payload = {}
         for field_name in ["number", "date", "customer_id", "status", "notes"]:
             value = getattr(self, field_name, None)
@@ -71,7 +77,7 @@ class UpdateSalesOrderCommand(UpdateCommand):
         return payload
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "UpdateSalesOrderCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "UpdateSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -90,7 +96,7 @@ class DeleteSalesOrderCommand(DeleteCommand):
     """Command to delete a sales order."""
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "DeleteSalesOrderCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "DeleteSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -111,7 +117,7 @@ class ConfirmSalesOrderCommand(Command):
     entity_id: int = 0
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ConfirmSalesOrderCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "ConfirmSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -127,7 +133,7 @@ class CancelSalesOrderCommand(Command):
     entity_id: int = 0
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "CancelSalesOrderCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "CancelSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -143,7 +149,7 @@ class GetSalesOrderCommand(QueryCommand):
     entity_id: int = 0
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "GetSalesOrderCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "GetSalesOrderCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),
@@ -158,11 +164,11 @@ class ListSalesOrdersCommand(QueryCommand):
 
     search: str = ""
     status: str = ""
-    customer_id: Optional[int] = None
+    customer_id: int | None = None
     order_type: str = ""
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "ListSalesOrdersCommand":
+    def from_dict(cls, data: dict[str, Any]) -> "ListSalesOrdersCommand":
         return cls(
             tenant_id=data.get("tenant_id"),
             userId=data.get("userId"),

@@ -3,6 +3,7 @@ Modello Comune per la gestione dei comuni italiani.
 支持 sync con ISTAT e aggiunta manuale.
 """
 from datetime import datetime
+
 from backend.extensions import db
 
 

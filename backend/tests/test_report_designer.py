@@ -3,7 +3,6 @@
 Verifica CRUD report, discovery sorgenti dati,
 esecuzione report e storico esecuzioni.
 """
-import json
 
 
 def test_get_sources(client, auth_headers):

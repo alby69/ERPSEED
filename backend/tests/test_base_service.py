@@ -1,6 +1,5 @@
-import pytest
 from backend.core.services.base import BaseService
-from backend.extensions import db
+
 
 class MockModel:
     __name__ = "MockModel"

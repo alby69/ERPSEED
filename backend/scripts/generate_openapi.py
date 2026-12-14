@@ -6,9 +6,9 @@ Generates `backend/openapi.json` from the Flask application's OpenAPI specificat
 Used by CI/CD workflows and local development to keep API specs up to date for AgentMesh integration.
 """
 
+import json
 import os
 import sys
-import json
 
 # Ensure project root is in PYTHONPATH
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +21,7 @@ jwt_key = os.getenv("JWT_SECRET_KEY")
 if not jwt_key or len(jwt_key) < 32:
     os.environ["JWT_SECRET_KEY"] = "openapi-spec-generator-secret-key-min-32-chars"
 
-from backend import create_app, api
+from backend import api, create_app
 
 
 def generate_openapi_spec(output_path=None):

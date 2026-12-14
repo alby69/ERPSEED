@@ -1,19 +1,19 @@
 from datetime import date
-from flask.views import MethodView
+
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 
 from backend.extensions import db
 from backend.modules.manufacturing.infrastructure.models import (
     BillOfMaterial,
     BOMLine,
-    WorkCycle,
-    WorkPhase,
     ProductionOrder,
     ProductionOrderMaterial,
+    WorkCycle,
+    WorkPhase,
 )
-from backend.modules.products.infrastructure.models import Product
 
 blp = Blueprint("manufacturing", __name__, description="Manufacturing API")
 

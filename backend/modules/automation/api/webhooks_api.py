@@ -3,18 +3,22 @@ Webhook Routes.
 
 API endpoints for webhook management.
 """
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from marshmallow import Schema, fields, post_dump
-
 import json
 from datetime import datetime
-from backend.modules.automation.infrastructure.models import WebhookEndpoint, WebhookDelivery, WebhookEvent
-from backend.core.services.webhook_service import WebhookService
-from backend.extensions import db
+
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
+from marshmallow import Schema, fields, post_dump
+
 from backend.core.services.generic_service import generic_service
+from backend.core.services.webhook_service import WebhookService
+from backend.modules.automation.infrastructure.models import (
+    WebhookDelivery,
+    WebhookEndpoint,
+    WebhookEvent,
+)
 
 blp = Blueprint("webhooks", __name__, url_prefix="/webhooks", description="Webhook Management")
 

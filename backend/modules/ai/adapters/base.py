@@ -3,13 +3,12 @@ Base adapter interface for LLM providers.
 """
 
 from abc import ABC, abstractmethod
-from typing import Dict, List, Any, Optional
 
 
 class ToolCall:
     """Rappresenta una chiamata a tool estratta dalla risposta LLM."""
 
-    def __init__(self, name: str, arguments: Dict, tool_id: str = None):
+    def __init__(self, name: str, arguments: dict, tool_id: str = None):
         self.name = name
         self.arguments = arguments
         self.tool_id = tool_id
@@ -24,9 +23,9 @@ class LLMResponse:
     def __init__(
         self,
         content: str = None,
-        tool_calls: List[ToolCall] = None,
+        tool_calls: list[ToolCall] = None,
         stop_reason: str = None,
-        raw: Dict = None,
+        raw: dict = None,
     ):
         self.content = content
         self.tool_calls = tool_calls or []
@@ -47,8 +46,8 @@ class LLMAdapter(ABC):
     @abstractmethod
     def chat(
         self,
-        messages: List[Dict],
-        tools: List[Dict] = None,
+        messages: list[dict],
+        tools: list[dict] = None,
         model: str = None,
         temperature: float = 0.3,
         max_tokens: int = 2000,
@@ -70,7 +69,7 @@ class LLMAdapter(ABC):
         pass
 
     @abstractmethod
-    def extract_tool_calls(self, response_data: Dict) -> List[ToolCall]:
+    def extract_tool_calls(self, response_data: dict) -> list[ToolCall]:
         """Estrae le chiamate tool dalla risposta del provider."""
         pass
 
@@ -80,14 +79,14 @@ class LLMAdapter(ABC):
         """Nome del provider."""
         pass
 
-    def format_tools(self, tools: List[Dict]) -> List[Dict]:
+    def format_tools(self, tools: list[dict]) -> list[dict]:
         """
         Formatta gli strumenti per questo provider.
         Override per provider-specific formatting.
         """
         return tools
 
-    def parse_messages(self, messages: List[Dict]) -> List[Dict]:
+    def parse_messages(self, messages: list[dict]) -> list[dict]:
         """
         Normalizza i messaggi per il provider.
         """
@@ -101,8 +100,8 @@ class StreamingLLMAdapter(LLMAdapter):
 
     def stream_chat(
         self,
-        messages: List[Dict],
-        tools: List[Dict] = None,
+        messages: list[dict],
+        tools: list[dict] = None,
         model: str = None,
         temperature: float = 0.3,
         max_tokens: int = 2000,

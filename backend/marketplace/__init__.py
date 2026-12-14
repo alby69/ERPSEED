@@ -3,11 +3,11 @@ Marketplace Module
 """
 
 from .models import (
-    Category,
-    BlockListing,
-    Review,
-    PaymentTransaction,
     Author,
+    BlockListing,
+    Category,
+    PaymentTransaction,
+    Review,
     create_default_categories,
 )
 

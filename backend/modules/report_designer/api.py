@@ -1,9 +1,9 @@
 import time
-import json
-from flask.views import MethodView
+
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.extensions import db
 from backend.modules.report_designer.infrastructure.models import Report, ReportExecution
@@ -110,7 +110,6 @@ class ReportExecute(MethodView):
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
     def post(self, report_id):
-        from datetime import datetime
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = Report.query.filter_by(id=report_id, tenant_id=tenant_id, deleted_at=None).first()
         if not r: abort(404)
@@ -196,7 +195,7 @@ class ReportExecute(MethodView):
             query = query.limit(limit)
 
             result = db.session.execute(query).fetchall()
-            rows = [dict(zip(columns, row)) for row in result]
+            rows = [dict(zip(columns, row, strict=False)) for row in result]
             elapsed = int((time.time() - start) * 1000)
 
             # Save execution log

@@ -4,18 +4,18 @@ Application Package - Contains commands, queries and handlers.
 
 from .commands import (
     CreateProductCommand,
-    UpdateProductCommand,
     DeleteProductCommand,
-    ListProductsCommand,
     GetProductCommand,
+    ListProductsCommand,
+    UpdateProductCommand,
     UpdateStockCommand,
 )
 from .handlers import (
     CreateProductHandler,
-    UpdateProductHandler,
     DeleteProductHandler,
     GetProductHandler,
     ListProductsHandler,
+    UpdateProductHandler,
     UpdateStockHandler,
 )
 

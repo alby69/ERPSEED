@@ -7,9 +7,10 @@ con coordinate geografiche da https://geocoded.me (gratuito, no API key).
 """
 import sys
 import time
+
 from backend import create_app
 from backend.extensions import db
-from backend.modules.entities.comune import Comune, Regione, Provincia
+from backend.modules.entities.comune import Comune, Provincia, Regione
 from backend.services.geocoded_client import geocoded_client
 
 REGIONI = [
@@ -242,7 +243,7 @@ def seed_comuni():
             print(f"{inserted} inseriti, {skipped} già presenti")
             time.sleep(0.3)
 
-        print(f"\n📊 Riepilogo:")
+        print("\n📊 Riepilogo:")
         print(f"  Regioni: {Regione.query.count()}")
         print(f"  Province: {Provincia.query.count()}")
         print(f"  Comuni: {Comune.query.count()}")

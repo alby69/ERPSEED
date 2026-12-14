@@ -1,7 +1,7 @@
 from flask import request
 from flask.views import MethodView
-from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 from marshmallow import Schema, fields
 
 from backend.services.logistics_service import LogisticsService
@@ -69,8 +69,8 @@ class DirectionsByAddress(MethodView):
     def post(self, args):
         """Calcola percorso tra due indirizzi salvati (per ID)."""
         try:
-            from backend.modules.entities.indirizzo import Indirizzo
             from backend.extensions import db
+            from backend.modules.entities.indirizzo import Indirizzo
 
             start = db.session.get(Indirizzo, args["start_address_id"])
             end = db.session.get(Indirizzo, args["end_address_id"])

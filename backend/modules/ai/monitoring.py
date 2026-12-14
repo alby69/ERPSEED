@@ -4,12 +4,12 @@ Tracks LLM usage, token costs, and success rates.
 """
 
 import logging
-import os
-from typing import Dict, Any, Optional
 from datetime import datetime
+
+from sqlalchemy import JSON, Column, DateTime, Float, Integer, String
+
 from backend.extensions import db
-from backend.core.models.base import BaseModel
-from sqlalchemy import Column, Integer, String, Float, DateTime, JSON
+
 
 class AIMetrics(db.Model):
     """Stores AI usage metrics for monitoring and billing."""
@@ -43,7 +43,7 @@ class AIMonitorService:
     }
 
     def track_usage(self,
-                    tenant_id: Optional[int],
+                    tenant_id: int | None,
                     projectId: int,
                     userId: int,
                     provider: str,
@@ -53,7 +53,7 @@ class AIMonitorService:
                     capability: str = None,
                     status: str = "success",
                     latency: int = 0,
-                    meta: Dict = None):
+                    meta: dict = None):
         """Records a single AI interaction."""
 
         rate = self.RATES.get(model, self.RATES["default"])

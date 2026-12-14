@@ -1,29 +1,22 @@
 import json
 
+from flask import current_app, request, send_from_directory
 from flask.views import MethodView
-from flask import request, current_app, send_from_directory
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from sqlalchemy import text, select, desc
 
-from backend.extensions import db
 from backend.core.schemas.schemas import (
-    SysModelSchema,
-    SysModelCreateSchema,
-    SysFieldSchema,
     AuditLogSchema,
-    SysViewSchema,
-    SysViewCreateSchema,
-    SysComponentSchema,
-    SysComponentCreateSchema,
     SysActionSchema,
-    SysActionCreateSchema,
+    SysComponentSchema,
+    SysFieldSchema,
+    SysModelSchema,
+    SysViewSchema,
 )
-from backend.core.schemas.schemas import SysModelSchema as schemas_module
-from backend.core.utils.utils import apply_filters, apply_sorting, paginate
+from backend.extensions import db
 from backend.modules.builder.service import get_builder_service as BuilderService
-from backend.core.decorators.decorators import admin_required
-from .generator import CodeGenerator, TemplateValidator, AdaptiveBuilder
+
+from .generator import AdaptiveBuilder, CodeGenerator, TemplateValidator
 
 blp = Blueprint("builder", __name__, description="No-Code Builder Operations")
 
@@ -335,8 +328,9 @@ class BusinessRulesList(MethodView):
     @jwt_required()
     def post(self, projectId):
         """Create a business rule."""
-        from backend.modules.builder.infrastructure.models import SysModel
         from datetime import datetime
+
+        from backend.modules.builder.infrastructure.models import SysModel
 
         data = request.get_json()
 
@@ -412,7 +406,7 @@ class SysViewList(MethodView):
     @blp.response(200, SysViewSchema(many=True))
     def get(self):
         """List all system views"""
-        from backend.modules.builder.infrastructure.models import SysView, SysModel
+        from backend.modules.builder.infrastructure.models import SysModel, SysView
 
         projectId = request.args.get("projectId")
         modelId = request.args.get("modelId")
@@ -674,6 +668,7 @@ class ComponentRegistryResource(MethodView):
     def get(self):
         """Get component registry (built-in + custom)"""
         from backend.modules.builder.infrastructure.models import SysComponent
+
         from ..view_renderer import get_registry as get_view_renderer_registry
         from ..view_renderer.component_registry import ComponentRegistry
 

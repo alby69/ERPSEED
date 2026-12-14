@@ -8,8 +8,8 @@ class CreateInvoiceFromSalesOrderCommand:
     tenant_id: int = 0
     sales_order_id: int = 0
     user_id: int | None = None
-    date: date | None = None
-    due_date: date | None = None
+    date: Optional[date] = None
+    due_date: Optional[date] = None
     description: str = ""
     notes: str = ""
 
@@ -19,8 +19,8 @@ class CreateInvoiceCommand:
     tenant_id: int = 0
     party_id: int = 0
     sales_order_id: int | None = None
-    date: date | None = None
-    due_date: date | None = None
+    date: Optional[date] = None
+    due_date: Optional[date] = None
     description: str = ""
     notes: str = ""
     lines: list[dict] = field(default_factory=list)
@@ -35,8 +35,8 @@ class CreateInvoiceCommand:
 class UpdateInvoiceCommand:
     entity_id: int = 0
     tenant_id: int = 0
-    date: date | None = None
-    due_date: date | None = None
+    date: Optional[date] = None
+    due_date: Optional[date] = None
     description: str | None = None
     notes: str | None = None
     lines: list[dict] | None = None

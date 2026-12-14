@@ -1,9 +1,11 @@
 from flask.views import MethodView
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import abort
+
 from backend.core.schemas.schemas import AuditLogSchema
 from backend.core.utils.utils import paginate
 from backend.extensions import db
+
 
 def register_audit_routes(blp):
     @blp.route("/audit-logs")

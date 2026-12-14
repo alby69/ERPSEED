@@ -1,8 +1,15 @@
-from .application.handlers import UserCommandHandler
-from .application.commands.user_commands import RegisterUserCommand, UpdateUserCommand, DeleteUserCommand, ResetPasswordCommand
 from backend.core.utils.utils import apply_filters, apply_sorting, paginate
-from backend.modules.users.infrastructure.models import User
 from backend.extensions import db
+from backend.modules.users.infrastructure.models import User
+
+from .application.commands.user_commands import (
+    DeleteUserCommand,
+    RegisterUserCommand,
+    ResetPasswordCommand,
+    UpdateUserCommand,
+)
+from .application.handlers import UserCommandHandler
+
 
 class UserService:
     def __init__(self):

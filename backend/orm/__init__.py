@@ -22,37 +22,37 @@ Usage:
     env['crm.lead'].unlink([lead_id])
 """
 
-from backend.orm.registry import Registry, get_registry
-from backend.orm.environment import Environment, get_environment
-from backend.orm.fields import (
-    Field,
-    Char,
-    Text,
-    Integer,
-    Float,
-    Boolean,
-    Date,
-    DateTime,
-    Json,
-    Select,
-    Many2one,
-    One2many,
-    Many2many,
-    Computed,
-    get_field_class,
-)
-from backend.orm.query import QueryBuilder, parse_domain
 from backend.orm.computed import (
     ComputedFieldEngine,
-    get_computed_engine,
     compute_field_value,
+    get_computed_engine,
 )
-from backend.orm.relations import RelationHandler, get_relation_handler
+from backend.orm.environment import Environment, get_environment
+from backend.orm.fields import (
+    Boolean,
+    Char,
+    Computed,
+    Date,
+    DateTime,
+    Field,
+    Float,
+    Integer,
+    Json,
+    Many2many,
+    Many2one,
+    One2many,
+    Select,
+    Text,
+    get_field_class,
+)
 from backend.orm.module_loader import (
     ModuleLoader,
     get_module_loader,
     scan_and_load_modules,
 )
+from backend.orm.query import QueryBuilder, parse_domain
+from backend.orm.registry import Registry, get_registry
+from backend.orm.relations import RelationHandler, get_relation_handler
 
 __all__ = [
     # Registry & Environment

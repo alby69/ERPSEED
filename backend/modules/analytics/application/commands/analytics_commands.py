@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Dict, Any, List, Optional
+from typing import Any
+
 
 @dataclass
 class CreateChartCommand:
@@ -10,14 +11,14 @@ class CreateChartCommand:
     x_axis: str
     y_axis: str
     aggregation: str
-    filters: Optional[str] = None
-    filters_config: Optional[Dict] = None
-    library_options: Optional[Dict] = None
+    filters: str | None = None
+    filters_config: dict | None = None
+    library_options: dict | None = None
 
 @dataclass
 class UpdateChartCommand:
     chart_id: int
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class DeleteChartCommand:
@@ -26,17 +27,17 @@ class DeleteChartCommand:
 @dataclass
 class CreateDashboardCommand:
     title: str
-    description: Optional[str] = None
-    layout: Optional[str] = None
+    description: str | None = None
+    layout: str | None = None
     is_public: bool = False
     refresh_interval: int = 0
-    default_library: Optional[str] = None
-    created_by: Optional[int] = None
+    default_library: str | None = None
+    created_by: int | None = None
 
 @dataclass
 class UpdateDashboardCommand:
     dashboard_id: int
-    data: Dict[str, Any]
+    data: dict[str, Any]
 
 @dataclass
 class DeleteDashboardCommand:

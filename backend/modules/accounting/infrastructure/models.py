@@ -6,7 +6,8 @@ Provides double-entry accounting functionality:
 - General Journal
 - Invoices (Accounts Receivable/Payable)
 """
-from datetime import datetime, date
+from datetime import date, datetime
+
 from backend.extensions import db
 
 

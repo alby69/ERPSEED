@@ -4,10 +4,10 @@ https://openrouter.ai/docs/api
 """
 
 import json
-import os
-import requests
 import logging
-from typing import Dict, List, Any
+import os
+
+import requests
 
 from .base import LLMAdapter, LLMResponse, ToolCall
 
@@ -39,8 +39,8 @@ class OpenRouterAdapter(LLMAdapter):
 
     def chat(
         self,
-        messages: List[Dict],
-        tools: List[Dict] = None,
+        messages: list[dict],
+        tools: list[dict] = None,
         model: str = None,
         temperature: float = 0.3,
         max_tokens: int = 2000,
@@ -92,7 +92,7 @@ class OpenRouterAdapter(LLMAdapter):
             logger.error(f"OpenRouter exception: {e}")
             return LLMResponse(content=str(e), raw={"error": str(e)})
 
-    def _parse_response(self, data: Dict) -> LLMResponse:
+    def _parse_response(self, data: dict) -> LLMResponse:
         """Parsa la risposta OpenRouter."""
         try:
             choice = data.get("choices", [{}])[0]
@@ -111,7 +111,7 @@ class OpenRouterAdapter(LLMAdapter):
             logger.error(f"Error parsing OpenRouter response: {e}")
             return LLMResponse(content="Error parsing response", raw=data)
 
-    def extract_tool_calls(self, response_data: Dict) -> List[ToolCall]:
+    def extract_tool_calls(self, response_data: dict) -> list[ToolCall]:
         """Estrae tool calls dalla risposta OpenRouter."""
         tool_calls = []
 
@@ -141,13 +141,13 @@ class OpenRouterAdapter(LLMAdapter):
 
         return tool_calls
 
-    def format_tools(self, tools: List[Dict]) -> List[Dict]:
+    def format_tools(self, tools: list[dict]) -> list[dict]:
         """OpenRouter usa il formato OpenAI."""
         from backend.modules.ai.tool_registry import tool_registry
 
         return tool_registry.to_openai_format(tools)
 
-    def list_models(self) -> List[Dict]:
+    def list_models(self) -> list[dict]:
         """Lista modelli disponibili."""
         url = f"{self.base_url}/models"
         headers = {"Authorization": f"Bearer {self.api_key}"}

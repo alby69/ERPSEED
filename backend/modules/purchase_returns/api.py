@@ -1,11 +1,15 @@
 from datetime import date
-from flask.views import MethodView
+
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.extensions import db
-from backend.modules.purchase_returns.infrastructure.models import PurchaseReturn, PurchaseReturnLine
+from backend.modules.purchase_returns.infrastructure.models import (
+    PurchaseReturn,
+    PurchaseReturnLine,
+)
 
 blp = Blueprint("purchase_returns", __name__, description="Purchase Returns API")
 
@@ -158,6 +162,7 @@ class PurchaseReturnComplete(MethodView):
         for line in pr.lines:
             try:
                 from datetime import datetime
+
                 from backend.modules.inventory.infrastructure.models import (
                     ProductStock,
                     StockMovement,

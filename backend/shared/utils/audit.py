@@ -2,21 +2,21 @@
 Audit utilities.
 """
 
-from dataclasses import dataclass, field
-from typing import Optional, Dict, Any
-from datetime import datetime
 import json
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any
 
 
 @dataclass
 class AuditEntry:
     """Represents an audit log entry."""
 
-    userId: Optional[int] = None
+    userId: int | None = None
     model_name: str = ""
-    record_id: Optional[int] = None
+    record_id: int | None = None
     action: str = ""
-    changes: Optional[Dict[str, Any]] = None
+    changes: dict[str, Any] | None = None
     timestamp: datetime = field(default_factory=datetime.utcnow)
 
     def to_dict(self) -> dict:
@@ -31,11 +31,11 @@ class AuditEntry:
 
 
 def create_audit_entry(
-    userId: Optional[int],
+    userId: int | None,
     model_name: str,
-    record_id: Optional[int],
+    record_id: int | None,
     action: str,
-    changes: Optional[Dict[str, Any]] = None,
+    changes: dict[str, Any] | None = None,
 ) -> AuditEntry:
     """Create an audit entry.
 

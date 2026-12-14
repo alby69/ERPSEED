@@ -4,11 +4,13 @@ Implements cross-agent workflows using the EventBus.
 """
 
 import logging
-from backend.shared.events.event_bus import EventBus
-from backend.modules.sales.domain import SalesOrderCreatedEvent
+
 from backend.modules.purchases.application.commands import CreatePurchaseOrderCommand
+
 # Correcting imports based on actual module structure
 from backend.modules.purchases.service_api import get_purchase_service
+from backend.modules.sales.domain import SalesOrderCreatedEvent
+from backend.shared.events.event_bus import EventBus
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +58,7 @@ class AutoReplenishmentAgent:
             number=f"AUTO-PURCH-{sales_line.get('product_id')}",
             date=datetime.utcnow().strftime("%Y-%m-%d"),
             supplier_id=sales_line.get("supplier_id", 1),
-            notes=f"Auto-replenishment from sales order line",
+            notes="Auto-replenishment from sales order line",
             lines=[{
                 "product_id": sales_line.get("product_id"),
                 "quantity": sales_line.get("quantity") * 2, # Reorder double

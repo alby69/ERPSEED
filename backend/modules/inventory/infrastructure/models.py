@@ -5,9 +5,10 @@ Provides inventory management functionality:
 - Stock Movements (in/out transfers)
 - Inventory Counts
 """
-from datetime import datetime, date
-from backend.extensions import db
+from datetime import datetime
+
 from backend.core.models.base import BaseModel
+from backend.extensions import db
 
 
 class InventoryLocation(db.Model):

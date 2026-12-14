@@ -3,14 +3,14 @@ Interfaces Package - Abstract interfaces for service contracts.
 """
 
 from abc import ABC, abstractmethod
-from typing import Optional, List, Dict, Any
+from typing import Any
 
 
 class ITenantService(ABC):
     """Interface for tenant management."""
 
     @abstractmethod
-    def get_current_tenant(self) -> Optional[str]:
+    def get_current_tenant(self) -> str | None:
         """Get current tenant identifier."""
         pass
 
@@ -20,12 +20,12 @@ class ITenantService(ABC):
         pass
 
     @abstractmethod
-    def list_tenants(self, userId: int) -> List[Dict[str, Any]]:
+    def list_tenants(self, userId: int) -> list[dict[str, Any]]:
         """List all tenants accessible by user."""
         pass
 
     @abstractmethod
-    def create_tenant(self, name: str, owner_id: int) -> Dict[str, Any]:
+    def create_tenant(self, name: str, owner_id: int) -> dict[str, Any]:
         """Create a new tenant."""
         pass
 
@@ -34,17 +34,17 @@ class IAuthService(ABC):
     """Interface for authentication."""
 
     @abstractmethod
-    def authenticate(self, username: str, password: str) -> Optional[Dict[str, Any]]:
+    def authenticate(self, username: str, password: str) -> dict[str, Any] | None:
         """Authenticate user and return token."""
         pass
 
     @abstractmethod
-    def verify_token(self, token: str) -> Optional[Dict[str, Any]]:
+    def verify_token(self, token: str) -> dict[str, Any] | None:
         """Verify JWT token and return payload."""
         pass
 
     @abstractmethod
-    def refresh_token(self, refresh_token: str) -> Optional[str]:
+    def refresh_token(self, refresh_token: str) -> str | None:
         """Refresh access token."""
         pass
 
@@ -58,19 +58,19 @@ class ICrudService(ABC):
     """Interface for CRUD operations on entities."""
 
     @abstractmethod
-    def create(self, model_name: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def create(self, model_name: str, data: dict[str, Any]) -> dict[str, Any]:
         """Create a new record."""
         pass
 
     @abstractmethod
-    def read(self, model_name: str, record_id: int) -> Optional[Dict[str, Any]]:
+    def read(self, model_name: str, record_id: int) -> dict[str, Any] | None:
         """Read a single record."""
         pass
 
     @abstractmethod
     def update(
-        self, model_name: str, record_id: int, data: Dict[str, Any]
-    ) -> Optional[Dict[str, Any]]:
+        self, model_name: str, record_id: int, data: dict[str, Any]
+    ) -> dict[str, Any] | None:
         """Update a record."""
         pass
 
@@ -81,7 +81,7 @@ class ICrudService(ABC):
 
     @abstractmethod
     def list(
-        self, model_name: str, domain: List = None, **kwargs
-    ) -> List[Dict[str, Any]]:
+        self, model_name: str, domain: list = None, **kwargs
+    ) -> list[dict[str, Any]]:
         """List records with filtering."""
         pass

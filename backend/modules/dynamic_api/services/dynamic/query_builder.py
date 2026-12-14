@@ -1,7 +1,10 @@
 import json
 import re
-from sqlalchemy import select, func
+
+from sqlalchemy import func, select
+
 from backend.core.utils.utils import get_table_object
+
 
 class QueryBuilder:
     """Handles construction of relational queries for dynamic models."""

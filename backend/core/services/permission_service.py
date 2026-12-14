@@ -3,8 +3,8 @@ Permission system - role-based access control.
 """
 import json
 from functools import wraps
+
 from flask import abort
-from flask_jwt_extended import get_jwt
 
 
 class Permission:
@@ -168,6 +168,7 @@ class PermissionService:
             @wraps(f)
             def decorated(*args, **kwargs):
                 from flask_jwt_extended import get_jwt_identity
+
                 from backend.core.models import User
 
                 userId = get_jwt_identity()
@@ -190,6 +191,7 @@ class PermissionService:
             @wraps(f)
             def decorated(*args, **kwargs):
                 from flask_jwt_extended import get_jwt_identity
+
                 from backend.core.models import User
 
                 userId = get_jwt_identity()

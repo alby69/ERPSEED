@@ -1,12 +1,14 @@
 from flask.views import MethodView
-from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint
 
 blp = Blueprint("visual_builder", __name__, description="Visual Drag-and-Drop Builder API")
 
-from backend.modules.builder.infrastructure.models import SysView
-from backend.extensions import db
 from marshmallow import Schema, fields
+
+from backend.extensions import db
+from backend.modules.builder.infrastructure.models import SysView
+
 
 class ViewLayoutSchema(Schema):
     layout = fields.List(fields.Dict(), required=True)

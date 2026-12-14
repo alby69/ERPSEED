@@ -3,8 +3,9 @@ Marketplace Models - BlockListing, Category, Review, Payment
 This module defines models for the Marketplace functionality.
 """
 
-from backend.extensions import db
 import datetime
+
+from backend.extensions import db
 
 
 class Category(db.Model):

@@ -1,9 +1,9 @@
 """Compatibility shim: canonical schema renderer lives in ``backend.schema``."""
 
 from backend.schema.code_generator import (
-    CodeGenerator,
     MM_TYPE_MAP,
     SA_TYPE_MAP,
+    CodeGenerator,
     camel_to_snake,
 )
 

@@ -1,6 +1,9 @@
+import contextlib
 import json
 import re
+
 from backend.core.utils.utils import serialize_value
+
 
 class ResultProcessor:
     """Handles processing of raw database results into structured data."""
@@ -22,10 +25,8 @@ class ResultProcessor:
         context = {p: record.get(p) for p in all_placeholders}
 
         for key, val in context.items():
-            try:
+            with contextlib.suppress(ValueError, TypeError):
                 context[key] = float(val if val is not None else 0)
-            except (ValueError, TypeError):
-                pass
 
         for field in formula_fields:
             try:
@@ -69,10 +70,8 @@ class ResultProcessor:
                 if not is_relational:
                     val = safe_value
                     if field_types.get(key) == "tags" and isinstance(val, str):
-                        try:
+                        with contextlib.suppress(BaseException):
                             val = json.loads(val)
-                        except:
-                            pass
                     processed_row[key] = val
 
             for rel_field_name, nested_data in nested_objects.items():

@@ -1,6 +1,8 @@
-from backend.modules.builder.infrastructure.models import SysChart, SysDashboard
-from backend.extensions import db
 from flask_smorest import abort
+
+from backend.extensions import db
+from backend.modules.builder.infrastructure.models import SysChart, SysDashboard
+
 
 class AnalyticsCommandHandler:
     def handle_create_chart(self, cmd):

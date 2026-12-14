@@ -2,8 +2,8 @@
 Sales Repository - SQLAlchemy implementation for Sales Orders.
 """
 import logging
-from typing import Optional, List, Dict, Any
-from datetime import datetime, date
+from datetime import date, datetime
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ class SalesOrderRepository:
         else:
             self.db.session.flush()
 
-    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
+    def create(self, data: dict[str, Any], commit: bool = True) -> dict[str, Any]:
         SalesOrder = self._get_order_class()
         SalesOrderLine = self._get_line_class()
 
@@ -87,7 +87,7 @@ class SalesOrderRepository:
 
         return self._to_dict(order)
 
-    def find_by_id(self, order_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def find_by_id(self, order_id: int, tenant_id: int) -> dict[str, Any] | None:
         SalesOrder = self._get_order_class()
         order = SalesOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
         if not order:
@@ -105,7 +105,7 @@ class SalesOrderRepository:
         per_page: int = 20,
         sort_by: str = "date",
         sort_order: str = "desc"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         SalesOrder = self._get_order_class()
 
         query = SalesOrder.query.filter_by(tenant_id=tenant_id)
@@ -139,7 +139,7 @@ class SalesOrderRepository:
             "per_page": per_page,
         }
 
-    def update(self, order_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
+    def update(self, order_id: int, tenant_id: int, changes: dict[str, Any], commit: bool = True) -> dict[str, Any] | None:
         SalesOrder = self._get_order_class()
 
         order = SalesOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
@@ -162,7 +162,7 @@ class SalesOrderRepository:
 
         return {"old": old_data, "new": new_data}
 
-    def delete(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def delete(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         SalesOrder = self._get_order_class()
 
         order = SalesOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
@@ -176,13 +176,13 @@ class SalesOrderRepository:
 
         return order_data
 
-    def confirm(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def confirm(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         return self.update(order_id, tenant_id, {"status": "confirmed"}, commit=commit)
 
-    def cancel(self, order_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def cancel(self, order_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         return self.update(order_id, tenant_id, {"status": "cancelled"}, commit=commit)
 
-    def check_can_delete(self, order_id: int, tenant_id: int) -> Dict[str, Any]:
+    def check_can_delete(self, order_id: int, tenant_id: int) -> dict[str, Any]:
         SalesOrder = self._get_order_class()
         order = SalesOrder.query.filter_by(id=order_id, tenant_id=tenant_id).first()
 
@@ -194,7 +194,7 @@ class SalesOrderRepository:
 
         return {"can_delete": True}
 
-    def _to_dict(self, order) -> Dict[str, Any]:
+    def _to_dict(self, order) -> dict[str, Any]:
         return {
             "id": order.id,
             "tenant_id": order.tenant_id,

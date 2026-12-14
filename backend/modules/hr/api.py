@@ -9,14 +9,28 @@ API endpoints for HR operations:
 - Payroll
 - Training & Skills
 """
-from flask.views import MethodView
-from flask import request, jsonify
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
+import contextlib
 import datetime
 
-from backend.modules.hr.infrastructure.models import Department, Employee, Attendance, LeaveRequest
-from backend.modules.hr.infrastructure.models import PayrollPeriod, Payslip, PayslipLine, Course, TrainingRecord, Certification, Skill, SkillMatrix
+from flask import jsonify, request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
+
+from backend.modules.hr.infrastructure.models import (
+    Attendance,
+    Certification,
+    Course,
+    Department,
+    Employee,
+    LeaveRequest,
+    PayrollPeriod,
+    Payslip,
+    PayslipLine,
+    Skill,
+    SkillMatrix,
+    TrainingRecord,
+)
 
 
 def _to_dict(obj):
@@ -379,8 +393,9 @@ class AttendanceSummary(MethodView):
 
         employees = Employee.query.filter_by(status='active').all()
 
-        from backend.extensions import db
         from sqlalchemy import func
+
+        from backend.extensions import db
 
         result = []
         for emp in employees:
@@ -487,10 +502,8 @@ class PayslipList(MethodView):
         last = Payslip.query.order_by(Payslip.payslip_number.desc()).first()
         next_num = 1
         if last:
-            try:
+            with contextlib.suppress(ValueError, IndexError):
                 next_num = int(last.payslip_number.split('-')[-1]) + 1
-            except (ValueError, IndexError):
-                pass
         payslip = Payslip(
             employee_id=data['employee_id'],
             period_id=data['period_id'],

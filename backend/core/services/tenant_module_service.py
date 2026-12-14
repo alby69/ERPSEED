@@ -2,30 +2,30 @@
 Tenant Module Service - Service per gestione moduli a livello di tenant.
 """
 
-from typing import List, Optional, Dict, Any
 from datetime import datetime
-from backend.extensions import db
-from backend.core.models.tenant_module import TenantModule
+
 from backend.core.models.tenant import Tenant
+from backend.core.models.tenant_module import TenantModule
 from backend.core.services.module_service import (
-    ModuleService,
-    ModuleNotFoundError,
-    ModuleDependencyError,
-    PlanNotCompatibleError,
     LicenseInvalidError,
+    ModuleDependencyError,
+    ModuleNotFoundError,
+    ModuleService,
+    PlanNotCompatibleError,
 )
+from backend.extensions import db
 
 
 class TenantModuleService:
     """Service per gestire moduli a livello di tenant."""
 
     @staticmethod
-    def get_enabled_modules(tenant_id: int) -> List[TenantModule]:
+    def get_enabled_modules(tenant_id: int) -> list[TenantModule]:
         """Restituisce i moduli attivi per un tenant."""
         return TenantModule.query.filter_by(tenant_id=tenant_id, is_enabled=True).all()
 
     @staticmethod
-    def get_enabled_module_ids(tenant_id: int) -> List[str]:
+    def get_enabled_module_ids(tenant_id: int) -> list[str]:
         """Restituisce gli ID dei moduli attivi per un tenant."""
         modules = TenantModule.query.filter_by(
             tenant_id=tenant_id, is_enabled=True
@@ -41,7 +41,7 @@ class TenantModuleService:
         return tm is not None
 
     @staticmethod
-    def get_tenant_module(tenant_id: int, module_id: str) -> Optional[TenantModule]:
+    def get_tenant_module(tenant_id: int, module_id: str) -> TenantModule | None:
         """Restituisce la configurazione del modulo per un tenant."""
         return TenantModule.query.filter_by(
             tenant_id=tenant_id, module_id=module_id
@@ -204,7 +204,7 @@ class TenantModuleService:
     @staticmethod
     def enable_modules_for_new_tenant(
         tenant_id: int, plan: str = "starter"
-    ) -> List[TenantModule]:
+    ) -> list[TenantModule]:
         """
         Abilita i moduli base per un nuovo tenant in base al piano.
         """

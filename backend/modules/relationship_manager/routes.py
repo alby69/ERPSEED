@@ -1,10 +1,12 @@
-from flask.views import MethodView
 from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
+
 from backend.extensions import db
-from backend.modules.builder.infrastructure.models import SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysField, SysModel
 from backend.modules.builder.models import Block, BlockRelationship
+
 from .scanner import scan_static_models
 
 relmgr_blp = Blueprint(

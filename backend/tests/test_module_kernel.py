@@ -8,7 +8,6 @@ import pytest
 from backend.app import BlueprintSpec, ModuleManifest, ModuleRegistry
 from backend.kernel import CommandBus, Money, Result
 
-
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 MODULES_ROOT = REPOSITORY_ROOT / "backend" / "modules"
 

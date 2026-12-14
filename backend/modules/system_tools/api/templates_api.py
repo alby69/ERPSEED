@@ -1,7 +1,8 @@
 from flask import request
 from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
+
 from backend.modules.system_tools.services.template_service import TemplateService
 
 blp = Blueprint("templates", __name__, description="Starter templates gallery")

@@ -1,15 +1,19 @@
 from datetime import date, datetime
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required
-from flask_babel import gettext as _
 
-from backend.extensions import db
+from flask import request
+from flask.views import MethodView
+from flask_babel import gettext as _
+from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
+
 from backend.core.utils.cache_utils import cache_get, cache_set
-from backend.modules.vat.infrastructure.models import VatRegisterEntry, VatLiquidation, IntrastatDeclaration
-from backend.modules.tax.infrastructure.models import TaxRate
+from backend.extensions import db
 from backend.modules.accounting.infrastructure.models import Invoice
+from backend.modules.vat.infrastructure.models import (
+    IntrastatDeclaration,
+    VatLiquidation,
+    VatRegisterEntry,
+)
 
 blp = Blueprint("vat", __name__, description="VAT & Intrastat API")
 
@@ -260,7 +264,7 @@ class VatLiquidationList(MethodView):
             VatRegisterEntry.fiscal_year == fiscal_year,
             VatRegisterEntry.period == period,
             VatRegisterEntry.register_type == "sales",
-            VatRegisterEntry.deleted_at == None,
+            VatRegisterEntry.deleted_at is None,
         ).first()
 
         purchases = db.session.query(
@@ -271,7 +275,7 @@ class VatLiquidationList(MethodView):
             VatRegisterEntry.fiscal_year == fiscal_year,
             VatRegisterEntry.period == period,
             VatRegisterEntry.register_type == "purchases",
-            VatRegisterEntry.deleted_at == None,
+            VatRegisterEntry.deleted_at is None,
         ).first()
 
         lt = VatLiquidation(

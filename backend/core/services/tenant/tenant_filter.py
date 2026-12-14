@@ -9,9 +9,9 @@ Questo modulo unifica la logica di:
 Per使用时, importare da questo modulo:
     from backend.core.services.tenant import TenantContext, TenantFilter
 """
-from flask import g
 from functools import wraps
-from typing import Optional, Any
+
+from flask import g
 from sqlalchemy import event
 from sqlalchemy.orm import Query
 
@@ -48,13 +48,13 @@ class TenantContext:
         setattr(g, cls.USER_KEY, user)
 
     @classmethod
-    def get_tenant_id(cls) -> Optional[int]:
+    def get_tenant_id(cls) -> int | None:
         """Get current tenant ID."""
         tenant = cls.get_tenant()
         return tenant.id if tenant else None
 
     @classmethod
-    def get_userId(cls) -> Optional[int]:
+    def get_userId(cls) -> int | None:
         """Get current user ID."""
         user = cls.get_user()
         return user.id if user else None
@@ -156,14 +156,14 @@ class SoftDeleteFilter:
                 if hasattr(mapper, 'local_columns'):
                     for col in mapper.local_columns:
                         if col.key == 'deleted_at':
-                            query = query.filter(mapper.c.deleted_at == None)
+                            query = query.filter(mapper.c.deleted_at is None)
                             break
         except (AttributeError, TypeError):
             try:
                 for entity in query._mapper_entities:
                     mapper = entity.mapper
                     if hasattr(mapper.c, 'deleted_at'):
-                        query = query.filter(mapper.c.deleted_at == None)
+                        query = query.filter(mapper.c.deleted_at is None)
             except (AttributeError, TypeError):
                 pass
         return query

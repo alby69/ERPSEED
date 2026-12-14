@@ -2,8 +2,8 @@
 Utils Package - Shared utility functions.
 """
 
-from .pagination import paginate_result, PaginationInfo
 from .filters import apply_domain_filter, normalize_domain
+from .pagination import PaginationInfo, paginate_result
 
 __all__ = [
     "paginate_result",

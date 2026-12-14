@@ -2,12 +2,12 @@
 AI Adapters - Supporto per molteplici provider LLM.
 """
 
-from .base import LLMAdapter, LLMResponse, ToolCall, StreamingLLMAdapter
-from .openrouter import OpenRouterAdapter, openrouter_adapter
-from .anthropic import AnthropicAdapter, anthropic_adapter
-from .openai import OpenAIAdapter, openai_adapter
-from .ollama import OllamaAdapter, ollama_adapter
 from .agentmesh import AgentMeshAdapter
+from .anthropic import AnthropicAdapter, anthropic_adapter
+from .base import LLMAdapter, LLMResponse, StreamingLLMAdapter, ToolCall
+from .ollama import OllamaAdapter, ollama_adapter
+from .openai import OpenAIAdapter, openai_adapter
+from .openrouter import OpenRouterAdapter, openrouter_adapter
 
 
 def get_adapter(provider: str = None) -> LLMAdapter:

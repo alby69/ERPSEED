@@ -9,7 +9,7 @@ from backend.core.models import Tenant, TenantMember
 from backend.core.models.module_definition import ModuleDefinition
 from backend.core.models.tenant_module import TenantModule
 from backend.extensions import db
-from backend.modules.entities import Contatto, Indirizzo, Ruolo, Soggetto
+from backend.modules.entities import Ruolo
 from backend.modules.users.infrastructure.models import User
 
 
@@ -130,9 +130,9 @@ def init_db():
         print("\n" + "="*50)
         print("Database initialized successfully!")
         print("="*50)
-        print(f"\nOwner User:")
+        print("\nOwner User:")
         print(f"  Email: {owner.email}")
-        print(f"\nDefault Tenant:")
+        print("\nDefault Tenant:")
         print(f"  Name: {tenant.name}")
         print(f"  Slug: {tenant.slug}")
         print(f"  Plan: {tenant.plan}")

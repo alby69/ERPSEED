@@ -2,14 +2,18 @@
 Workflow Executor - Motore di esecuzione granulare per nodi di workflow.
 """
 
-import logging
 import json
+import logging
 from datetime import datetime
-from typing import Dict, Any, List, Optional
-from flask import current_app
+from typing import Any
 
 from backend.extensions import db
-from backend.modules.automation.infrastructure.models import Workflow, WorkflowStep, WorkflowExecution, WorkflowLog
+from backend.modules.automation.infrastructure.models import (
+    Workflow,
+    WorkflowExecution,
+    WorkflowLog,
+    WorkflowStep,
+)
 from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
 logger = logging.getLogger(__name__)
@@ -17,11 +21,11 @@ logger = logging.getLogger(__name__)
 class NodeExecutor:
     """Esegue la logica specifica per ogni tipo di nodo nel workflow."""
 
-    def __init__(self, projectId: Optional[int] = None):
+    def __init__(self, projectId: int | None = None):
         self.projectId = projectId
         self.dynamic_api = DynamicApiService()
 
-    def execute(self, step: WorkflowStep, data: Dict[str, Any], execution: WorkflowExecution) -> Dict[str, Any]:
+    def execute(self, step: WorkflowStep, data: dict[str, Any], execution: WorkflowExecution) -> dict[str, Any]:
         """Esegue un singolo step del workflow."""
         step_type = step.step_type
         config = step.get_config()
@@ -92,7 +96,7 @@ class WorkflowEngine:
     """Motore orchestratore per l'esecuzione dei workflow."""
 
     @staticmethod
-    def run(workflowId: int, trigger_event: str, trigger_data: Dict[str, Any], projectId: Optional[int] = None):
+    def run(workflowId: int, trigger_event: str, trigger_data: dict[str, Any], projectId: int | None = None):
         """Avvia l'esecuzione di un workflow."""
         workflow = db.session.get(Workflow, workflowId)
         if not workflow or not workflow.is_active:

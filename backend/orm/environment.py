@@ -8,12 +8,12 @@ It provides:
 - Transaction management
 """
 
-from typing import Dict, Any, Optional, List
 import logging
+from typing import Any
 
 from backend.extensions import db
-from backend.orm.registry import get_registry
 from backend.orm.query import QueryBuilder
+from backend.orm.registry import get_registry
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ class Environment:
         """
         return DynamicModelProxy(model_name, self)
 
-    def __call__(self, model_name: str, domain: List = None) -> Any:
+    def __call__(self, model_name: str, domain: list = None) -> Any:
         """Search records.
 
         Usage:
@@ -75,14 +75,14 @@ class Environment:
         """Invalidate the environment cache."""
         self._cache.clear()
 
-    def get_model_definition(self, model_name: str) -> Optional[Dict]:
+    def get_model_definition(self, model_name: str) -> dict | None:
         """Get the full definition of a model from SysModel."""
         from backend.modules.builder.infrastructure.models import SysModel
 
         sys_model = SysModel.query.filter(
             SysModel.technical_name == model_name,
             SysModel.projectId == self.projectId,
-            SysModel.is_active == True,
+            SysModel.is_active,
         ).first()
 
         if not sys_model:
@@ -165,8 +165,8 @@ class DynamicModelProxy:
         return table
 
     def search(
-        self, domain: List = None, offset: int = 0, limit: int = None, order: str = None
-    ) -> List[Dict]:
+        self, domain: list = None, offset: int = 0, limit: int = None, order: str = None
+    ) -> list[dict]:
         """Search for records matching the domain.
 
         Args:
@@ -194,7 +194,7 @@ class DynamicModelProxy:
 
         return query.all()
 
-    def create(self, vals: Dict) -> int:
+    def create(self, vals: dict) -> int:
         """Create a new record.
 
         Args:
@@ -221,7 +221,7 @@ class DynamicModelProxy:
 
         return result.inserted_primary_key[0]
 
-    def write(self, ids: List[int], vals: Dict) -> bool:
+    def write(self, ids: list[int], vals: dict) -> bool:
         """Update records.
 
         Args:
@@ -243,7 +243,7 @@ class DynamicModelProxy:
 
         return True
 
-    def unlink(self, ids: List[int]) -> bool:
+    def unlink(self, ids: list[int]) -> bool:
         """Delete records.
 
         Args:
@@ -260,7 +260,7 @@ class DynamicModelProxy:
 
         return True
 
-    def read(self, ids: List[int], fields: List[str] = None) -> List[Dict]:
+    def read(self, ids: list[int], fields: list[str] = None) -> list[dict]:
         """Read records by IDs.
 
         Args:
@@ -283,7 +283,7 @@ class DynamicModelProxy:
         result = db.session.execute(query)
         return [dict(row) for row in result]
 
-    def _validate(self, sys_model, vals: Dict, update: bool = False):
+    def _validate(self, sys_model, vals: dict, update: bool = False):
         """Validate field values against SysField definitions."""
         errors = []
 

@@ -1,8 +1,8 @@
 """Persistence adapters owned by the logistics module."""
 
 from .models import (
-    Incoterm,
     Carrier,
+    Incoterm,
 )
 
 __all__ = [

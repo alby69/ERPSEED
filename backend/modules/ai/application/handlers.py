@@ -1,8 +1,9 @@
 import logging
-from backend.modules.ai.service import AIService
-from backend.modules.ai.infrastructure.models import AIConversation
+
 from backend.extensions import db
 from backend.modules.ai.context import get_project_context
+from backend.modules.ai.infrastructure.models import AIConversation
+from backend.modules.ai.service import AIService
 
 logger = logging.getLogger(__name__)
 

@@ -3,8 +3,9 @@ Capabilities API - Exposes the AgentMesh Manifest.
 """
 
 from flask.views import MethodView
-from flask_smorest import Blueprint
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint
+
 from backend.core.events.capabilities import capability_registry
 
 blp = Blueprint("capabilities", __name__, url_prefix="/api/v1/ai/capabilities", description="Agent Capabilities API")

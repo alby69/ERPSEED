@@ -2,16 +2,18 @@
 Endpoint per gestione comuni italiani via database.
 Supporta sync con ISTAT e aggiunta manuale.
 """
-from flask.views import MethodView
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required
-from flask import request
 from datetime import datetime
-from backend.modules.entities.comune import Comune, Regione, Provincia
-from backend.extensions import db, ma
+
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
+from marshmallow import Schema, fields
+
 from backend.core.schemas.schemas import BaseSchema
 from backend.core.services.generic_service import generic_service
-from marshmallow import Schema, fields
+from backend.extensions import db
+from backend.modules.entities.comune import Comune, Provincia, Regione
 
 comuni_blp = Blueprint("comuni", __name__, url_prefix="/api/v1", description="Gestione Comuni Italiani")
 

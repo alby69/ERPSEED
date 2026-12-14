@@ -1,14 +1,15 @@
-from marshmallow import fields as mm_fields, EXCLUDE
-from backend.extensions import ma
+from marshmallow import EXCLUDE
+from marshmallow import fields as mm_fields
+
 from backend.core.schemas.schemas import BaseSchema
 from backend.modules.entities import (
-    Soggetto,
-    Ruolo,
-    SoggettoRuolo,
-    Indirizzo,
-    SoggettoIndirizzo,
     Contatto,
+    Indirizzo,
+    Ruolo,
+    Soggetto,
     SoggettoContatto,
+    SoggettoIndirizzo,
+    SoggettoRuolo,
 )
 
 

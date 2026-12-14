@@ -7,22 +7,22 @@ Provides:
 - User management
 - Audit logging
 """
-from backend.core.models import BaseModel, TimestampMixin, Tenant, AuditLog
-from backend.modules.users.infrastructure.models import User
+from backend.core.api import auth_bp, tenant_bp
+from backend.core.events.capabilities import capability, capability_registry
+from backend.core.middleware import TenantMiddleware, setup_tenant_middleware
+from backend.core.models import AuditLog, BaseModel, Tenant, TimestampMixin
 from backend.core.services import (
-    TenantContext,
     AuthService,
     Permission,
     PermissionService,
-    tenant_required,
+    TenantContext,
     get_current_tenant,
-    get_current_user,
     get_current_tenant_id,
+    get_current_user,
     get_current_userId,
+    tenant_required,
 )
-from backend.core.middleware import TenantMiddleware, setup_tenant_middleware
-from backend.core.api import auth_bp, tenant_bp
-from backend.core.events.capabilities import capability_registry, capability
+from backend.modules.users.infrastructure.models import User
 
 __version__ = '1.0.0'
 

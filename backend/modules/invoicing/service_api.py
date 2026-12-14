@@ -1,18 +1,26 @@
 import logging
-from typing import Optional
 
 from backend.shared.handlers import CommandResult
-from .application.handlers import (
-    CreateInvoiceHandler, CreateInvoiceFromSalesOrderHandler,
-    UpdateInvoiceHandler, IssueInvoiceHandler,
-    CancelInvoiceHandler, PayInvoiceHandler,
-    GetInvoiceHandler, ListInvoicesHandler,
-)
+
 from .application.commands import (
-    CreateInvoiceCommand, CreateInvoiceFromSalesOrderCommand,
-    UpdateInvoiceCommand, IssueInvoiceCommand,
-    CancelInvoiceCommand, PayInvoiceCommand,
-    GetInvoiceCommand, ListInvoicesCommand,
+    CancelInvoiceCommand,
+    CreateInvoiceCommand,
+    CreateInvoiceFromSalesOrderCommand,
+    GetInvoiceCommand,
+    IssueInvoiceCommand,
+    ListInvoicesCommand,
+    PayInvoiceCommand,
+    UpdateInvoiceCommand,
+)
+from .application.handlers import (
+    CancelInvoiceHandler,
+    CreateInvoiceFromSalesOrderHandler,
+    CreateInvoiceHandler,
+    GetInvoiceHandler,
+    IssueInvoiceHandler,
+    ListInvoicesHandler,
+    PayInvoiceHandler,
+    UpdateInvoiceHandler,
 )
 from .infrastructure.repository import InvoiceRepository
 

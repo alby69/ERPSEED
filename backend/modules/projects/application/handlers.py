@@ -1,9 +1,13 @@
-from backend.modules.users.infrastructure.models import User
-from backend.modules.projects.infrastructure.models import Project
-from backend.extensions import db
+import contextlib
+
 from flask_smorest import abort
 from sqlalchemy import text
-from backend.core.events.triggers import on_project_created, on_project_updated, on_project_deleted
+
+from backend.core.events.triggers import on_project_created, on_project_deleted, on_project_updated
+from backend.extensions import db
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.users.infrastructure.models import User
+
 
 class ProjectCommandHandler:
     def handle_create(self, cmd):
@@ -33,10 +37,8 @@ class ProjectCommandHandler:
             db.session.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema_name}"'))
         db.session.commit()
 
-        try:
+        with contextlib.suppress(Exception):
             on_project_created(project)
-        except Exception:
-            pass
         return project
 
     def handle_update(self, cmd):
@@ -53,10 +55,8 @@ class ProjectCommandHandler:
                 setattr(project, key, value)
 
         db.session.commit()
-        try:
+        with contextlib.suppress(Exception):
             on_project_updated(project)
-        except Exception:
-            pass
         return project
 
     def handle_delete(self, cmd):
@@ -76,10 +76,8 @@ class ProjectCommandHandler:
 
         db.session.delete(project)
         db.session.commit()
-        try:
+        with contextlib.suppress(Exception):
             on_project_deleted(projectId, project_name)
-        except Exception:
-            pass
         return True
 
     def handle_add_member(self, cmd):

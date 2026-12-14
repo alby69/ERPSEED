@@ -1,22 +1,20 @@
-from datetime import datetime, date
-from flask.views import MethodView
+from datetime import datetime
+
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 
 from backend.extensions import db
-from backend.modules.mrp.infrastructure.models import MRPRun, MRPSuggestion
 from backend.modules.manufacturing.infrastructure.models import (
     BillOfMaterial,
-    BOMLine,
     ProductionOrder,
-    ProductionOrderMaterial,
 )
+from backend.modules.mrp.infrastructure.models import MRPRun, MRPSuggestion
 from backend.modules.products.infrastructure.models import (
-    Product,
     ProductStockModel as ProductStock,
 )
-from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
+from backend.modules.sales.infrastructure.models import SalesOrder
 
 blp = Blueprint("mrp", __name__, description="MRP API")
 
@@ -70,7 +68,7 @@ class MRPRunList(MethodView):
             sales_orders = SalesOrder.query.filter(
                 SalesOrder.tenant_id == tenant_id,
                 SalesOrder.status.in_(["draft", "confirmed"]),
-                SalesOrder.deleted_at == None,
+                SalesOrder.deleted_at is None,
             ).all()
 
             for so in sales_orders:
@@ -87,7 +85,7 @@ class MRPRunList(MethodView):
             prod_orders = ProductionOrder.query.filter(
                 ProductionOrder.tenant_id == tenant_id,
                 ProductionOrder.status.in_(["planned", "released"]),
-                ProductionOrder.deleted_at == None,
+                ProductionOrder.deleted_at is None,
             ).all()
 
             for po in prod_orders:

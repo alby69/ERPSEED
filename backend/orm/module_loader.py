@@ -18,11 +18,9 @@ Structure:
             hooks.py
 """
 
-import os
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Any
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +28,7 @@ logger = logging.getLogger(__name__)
 class ModuleManifest:
     """Represents a module's manifest (__manifest__.json)."""
 
-    def __init__(self, path: Path, data: Dict):
+    def __init__(self, path: Path, data: dict):
         self.path = path
         self.data = data
         self.name = data.get("name", path.name)
@@ -55,10 +53,10 @@ class ModuleLoader:
         else:
             self.modules_dir = Path(modules_dir)
 
-        self.modules: Dict[str, ModuleManifest] = {}
-        self.loaded_modules: List[str] = []
+        self.modules: dict[str, ModuleManifest] = {}
+        self.loaded_modules: list[str] = []
 
-    def scan_modules(self) -> List[ModuleManifest]:
+    def scan_modules(self) -> list[ModuleManifest]:
         """Scan modules directory for modules with __manifest__.json."""
         modules = []
 
@@ -75,7 +73,7 @@ class ModuleLoader:
                 continue
 
             try:
-                with open(manifest_file, "r") as f:
+                with open(manifest_file) as f:
                     data = json.load(f)
 
                 manifest = ModuleManifest(item, data)
@@ -89,8 +87,8 @@ class ModuleLoader:
         return modules
 
     def resolve_dependencies(
-        self, module_name: str, visited: List[str] = None
-    ) -> List[str]:
+        self, module_name: str, visited: list[str] = None
+    ) -> list[str]:
         """Resolve module dependencies using topological sort.
 
         Returns list of module names in load order.
@@ -114,7 +112,7 @@ class ModuleLoader:
 
         return visited
 
-    def load_manifest(self, module_name: str) -> Optional[ModuleManifest]:
+    def load_manifest(self, module_name: str) -> ModuleManifest | None:
         """Load a single module's manifest."""
         return self.modules.get(module_name)
 
@@ -190,8 +188,8 @@ class ModuleLoader:
 
         for file in views_dir.glob("*.json"):
             try:
-                with open(file, "r") as f:
-                    data = json.load(f)
+                with open(file) as f:
+                    json.load(f)
                 logger.debug(f"Loaded view: {file.name}")
             except Exception as e:
                 logger.error(f"Error loading view {file}: {e}")
@@ -204,8 +202,8 @@ class ModuleLoader:
 
         for file in data_dir.glob("*.json"):
             try:
-                with open(file, "r") as f:
-                    data = json.load(f)
+                with open(file) as f:
+                    json.load(f)
                 logger.debug(f"Loaded data: {file.name}")
             except Exception as e:
                 logger.error(f"Error loading data {file}: {e}")
@@ -232,7 +230,7 @@ class ModuleLoader:
         except Exception as e:
             logger.error(f"Error loading hooks {manifest.path.name}: {e}")
 
-    def get_module_info(self, module_name: str) -> Optional[Dict]:
+    def get_module_info(self, module_name: str) -> dict | None:
         """Get module information."""
         manifest = self.modules.get(module_name)
         if not manifest:
@@ -249,17 +247,17 @@ class ModuleLoader:
             "path": str(manifest.path),
         }
 
-    def list_modules(self) -> List[str]:
+    def list_modules(self) -> list[str]:
         """List all available modules."""
         return list(self.modules.keys())
 
-    def get_loaded_modules(self) -> List[str]:
+    def get_loaded_modules(self) -> list[str]:
         """List all loaded modules."""
         return self.loaded_modules.copy()
 
 
 # Global loader instance
-_loader: Optional[ModuleLoader] = None
+_loader: ModuleLoader | None = None
 
 
 def get_module_loader(modules_dir: str = None) -> ModuleLoader:
@@ -270,7 +268,7 @@ def get_module_loader(modules_dir: str = None) -> ModuleLoader:
     return _loader
 
 
-def scan_and_load_modules() -> List[str]:
+def scan_and_load_modules() -> list[str]:
     """Scan for modules and load them."""
     loader = get_module_loader()
     loader.scan_modules()

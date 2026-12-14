@@ -3,7 +3,7 @@ Pagination utilities.
 """
 
 from dataclasses import dataclass
-from typing import List, Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -33,7 +33,7 @@ class PaginationInfo:
 
 
 def paginate_result(
-    items: List[Any], page: int = 1, per_page: int = 10, total: int = None
+    items: list[Any], page: int = 1, per_page: int = 10, total: int = None
 ) -> tuple:
     """Paginate a list of items.
 

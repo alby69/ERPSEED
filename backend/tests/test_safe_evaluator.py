@@ -1,5 +1,5 @@
-import pytest
 from backend.core.services.security.safe_evaluator import SafeEvaluator
+
 
 def test_safe_evaluator_basic_math():
     assert SafeEvaluator.evaluate("1 + 1") == 2

@@ -1,11 +1,15 @@
-from flask.views import MethodView
+
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
-from datetime import date
+from flask_smorest import Blueprint, abort
 
 from backend.extensions import db
-from backend.modules.project_management.infrastructure.models import BusinessProject, Timesheet, TimesheetLine
+from backend.modules.project_management.infrastructure.models import (
+    BusinessProject,
+    Timesheet,
+    TimesheetLine,
+)
 
 blp = Blueprint("project_management", __name__, description="Project Management API")
 
@@ -222,10 +226,10 @@ class ProjectManagementSummary(MethodView):
         total_hours = sum(p.estimated_hours or 0 for p in projects)
         active = sum(1 for p in projects if p.status == "active")
 
-        timesheets = Timesheet.query.filter_by(tenant_id=tenant_id, deleted_at=None).all()
+        Timesheet.query.filter_by(tenant_id=tenant_id, deleted_at=None).all()
         logged_hours = db.session.query(db.func.coalesce(db.func.sum(TimesheetLine.hours), 0))\
             .join(Timesheet, TimesheetLine.timesheet_id == Timesheet.id)\
-            .filter(Timesheet.tenant_id == tenant_id, Timesheet.deleted_at == None).scalar()
+            .filter(Timesheet.tenant_id == tenant_id, Timesheet.deleted_at is None).scalar()
 
         return {
             "total_projects": len(projects),

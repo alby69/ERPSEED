@@ -1,9 +1,10 @@
+from flask import request
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
-from flask import request
+
 from backend.extensions import db
+from backend.modules.entities.comune import Comune, Provincia, Regione
 from backend.modules.geografia.nazione import Nazione
-from backend.modules.entities.comune import Regione, Provincia, Comune
 
 nazioni_blp = Blueprint(
     "nazioni", __name__,

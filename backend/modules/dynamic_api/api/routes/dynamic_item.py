@@ -1,7 +1,7 @@
-from flask.views import MethodView
 from flask import request
-from flask_smorest import Blueprint
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
+
 from backend.modules.dynamic_api.service import get_dynamic_api_service
 
 dynamic_api_service = get_dynamic_api_service()

@@ -1,11 +1,11 @@
 from dataclasses import dataclass
-from typing import Dict, Any, Optional
+
 
 @dataclass
 class GenerateConfigCommand:
     user_request: str
     projectId: int
-    userId: Optional[int] = None
+    userId: int | None = None
     apply_directly: bool = False
 
 @dataclass
@@ -15,5 +15,5 @@ class SaveConversationCommand:
     user_message: str
     ai_response: str
     was_successful: bool = False
-    user_correction: Optional[str] = None
-    action_taken: Optional[str] = None
+    user_correction: str | None = None
+    action_taken: str | None = None

@@ -1,9 +1,9 @@
 """
 Wizard Session Models.
 """
-from backend.extensions import db
 from backend.core.models.base import BaseModel
 from backend.core.models.mixins import CoreEntityMixin
+from backend.extensions import db
 
 
 class WizardSession(BaseModel, CoreEntityMixin):

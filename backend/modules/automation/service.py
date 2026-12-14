@@ -1,11 +1,13 @@
-from .application.handlers import AutomationCommandHandler
+from backend.modules.automation.infrastructure.models import WebhookEndpoint, Workflow
+
 from .application.commands.automation_commands import (
-    CreateWorkflowCommand, UpdateWorkflowCommand, DeleteWorkflowCommand,
-    CreateWebhookCommand
+    CreateWebhookCommand,
+    CreateWorkflowCommand,
+    DeleteWorkflowCommand,
+    UpdateWorkflowCommand,
 )
-from backend.modules.automation.infrastructure.models import Workflow
-from backend.modules.automation.infrastructure.models import WebhookEndpoint
-from backend.extensions import db
+from .application.handlers import AutomationCommandHandler
+
 
 class AutomationService:
     def __init__(self):

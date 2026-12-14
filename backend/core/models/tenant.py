@@ -4,6 +4,7 @@ Each tenant has isolated data and configuration.
 """
 
 from datetime import datetime
+
 from backend.core.models.base import BaseModel
 from backend.extensions import db
 

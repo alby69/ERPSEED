@@ -9,7 +9,8 @@ Human Resources functionality:
 - Payroll
 - Training & Skills
 """
-from datetime import datetime, date
+from datetime import datetime
+
 from backend.extensions import db
 
 
@@ -91,7 +92,7 @@ class Attendance(db.Model):
     @property
     def work_hours(self):
         if self.check_in and self.check_out:
-            from datetime import datetime, timedelta
+            from datetime import datetime
             if isinstance(self.check_in, datetime):
                 check_in = self.check_in.time()
             else:

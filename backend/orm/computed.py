@@ -6,7 +6,7 @@ Evaluates Python expressions for computed fields based on other field values.
 
 import json
 import logging
-from typing import Any, Dict, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ class ComputedFieldEngine:
         """Register a custom function for use in computed fields."""
         self._functions[name.upper()] = func
 
-    def compute(self, record: Dict, field_def: Dict) -> Any:
+    def compute(self, record: dict, field_def: dict) -> Any:
         """Compute the value of a computed field.
 
         Args:
@@ -90,7 +90,7 @@ class ComputedFieldEngine:
             logger.error(f"Error computing field {field_def.get('name')}: {e}")
             return None
 
-    def get_dependencies(self, field_def: Dict) -> list:
+    def get_dependencies(self, field_def: dict) -> list:
         """Get list of fields this computed field depends on."""
         depends_on = field_def.get("depends_on", "")
         if not depends_on:
@@ -98,7 +98,7 @@ class ComputedFieldEngine:
 
         return [d.strip() for d in depends_on.split(",") if d.strip()]
 
-    def is_stale(self, record: Dict, field_def: Dict) -> bool:
+    def is_stale(self, record: dict, field_def: dict) -> bool:
         """Check if computed field needs to be recalculated.
 
         For now, always recalculate. In production, could track
@@ -119,7 +119,7 @@ def get_computed_engine() -> ComputedFieldEngine:
     return _computed_engine
 
 
-def compute_field_value(record: Dict, field_def: Dict) -> Any:
+def compute_field_value(record: dict, field_def: dict) -> Any:
     """Convenience function to compute a field value."""
     engine = get_computed_engine()
     return engine.compute(record, field_def)

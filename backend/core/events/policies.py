@@ -4,9 +4,9 @@ Defines and enforces rules for Agent capabilities.
 """
 
 import logging
-from typing import Dict, Any, List, Optional, Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -17,22 +17,22 @@ class Policy:
     description: str
     capability_pattern: str  # e.g., "confirm_*"
     effect: str = "allow"    # "allow" or "deny"
-    conditions: List[Dict[str, Any]] = field(default_factory=list)
+    conditions: list[dict[str, Any]] = field(default_factory=list)
     require_approval: bool = False
-    rate_limit: Optional[int] = None  # calls per hour
+    rate_limit: int | None = None  # calls per hour
 
 class PolicyEngine:
     """Enforces policies on capability execution."""
 
     def __init__(self):
-        self._policies: List[Policy] = []
-        self._execution_log: List[Dict[str, Any]] = []
+        self._policies: list[Policy] = []
+        self._execution_log: list[dict[str, Any]] = []
 
     def add_policy(self, policy: Policy):
         self._policies.append(policy)
         logger.info(f"Added policy: {policy.name}")
 
-    def check_access(self, capability_name: str, context: Dict[str, Any]) -> Dict[str, Any]:
+    def check_access(self, capability_name: str, context: dict[str, Any]) -> dict[str, Any]:
         """
         Checks if a capability can be executed in the given context.
         Returns a dict with 'allowed', 'reason', and 'require_approval'.
@@ -70,7 +70,7 @@ class PolicyEngine:
 
         return result
 
-    def log_execution(self, capability_name: str, context: Dict[str, Any], success: bool):
+    def log_execution(self, capability_name: str, context: dict[str, Any], success: bool):
         self._execution_log.append({
             "capability": capability_name,
             "timestamp": datetime.utcnow(),

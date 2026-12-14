@@ -1,6 +1,6 @@
 from flask.views import MethodView
-from flask_smorest import Blueprint
 from flask_jwt_extended import jwt_required
+
 from backend.core.schemas.schemas import SysModelSchema
 from backend.modules.dynamic_api.service import get_dynamic_api_service
 

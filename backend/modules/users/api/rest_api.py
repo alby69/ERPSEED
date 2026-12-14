@@ -1,11 +1,16 @@
 from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from backend.modules.users.infrastructure.models import User
-from backend.core.schemas.schemas import UserDisplaySchema, UserRegisterSchema, AdminPasswordResetSchema, UserUpdateSchema
 from backend.core.decorators.decorators import admin_required
 from backend.core.middleware.permission import get_user_permissions_summary
+from backend.core.schemas.schemas import (
+    AdminPasswordResetSchema,
+    UserDisplaySchema,
+    UserRegisterSchema,
+    UserUpdateSchema,
+)
+from backend.modules.users.infrastructure.models import User
 from backend.modules.users.service import get_user_service
 
 blp = Blueprint("users", __name__, description="Operations on users")

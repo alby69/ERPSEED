@@ -1,17 +1,20 @@
 import logging
-from typing import Optional
 from datetime import date
 
 from backend.shared.handlers import CommandResult
 
-from .commands import (
-    CreateInvoiceCommand, CreateInvoiceFromSalesOrderCommand,
-    UpdateInvoiceCommand, IssueInvoiceCommand,
-    CancelInvoiceCommand, PayInvoiceCommand,
-    GetInvoiceCommand, ListInvoicesCommand,
-)
 from ..domain.models import SalesInvoice, SalesInvoiceLine
 from ..infrastructure.repository import InvoiceRepository
+from .commands import (
+    CancelInvoiceCommand,
+    CreateInvoiceCommand,
+    CreateInvoiceFromSalesOrderCommand,
+    GetInvoiceCommand,
+    IssueInvoiceCommand,
+    ListInvoicesCommand,
+    PayInvoiceCommand,
+    UpdateInvoiceCommand,
+)
 
 logger = logging.getLogger(__name__)
 

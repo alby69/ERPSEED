@@ -5,8 +5,8 @@ os.environ["JWT_SECRET_KEY"] = "this-is-a-32-character-long-secret-key-for-testi
 
 from backend import create_app
 from backend.extensions import db
-from backend.modules.projects.infrastructure.models import Project
 from backend.modules.builder.infrastructure.models import SysModel
+from backend.modules.projects.infrastructure.models import Project
 from backend.modules.system_tools.services.template_service import TemplateService
 
 

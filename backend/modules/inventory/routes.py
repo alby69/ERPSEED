@@ -7,13 +7,19 @@ API endpoints for inventory operations:
 - Stock Movements
 - Inventory Counts
 """
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 import datetime
+
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
 from marshmallow import fields
 
+from backend.core.decorators.decorators import tenant_required
+from backend.core.schemas.schemas import BaseSchema
+from backend.core.services.generic_service import generic_service
+from backend.core.utils.utils import apply_filters, apply_sorting, paginate
+from backend.extensions import db
 from backend.modules.inventory.infrastructure.models import (
     InventoryCount,
     InventoryCountLine,
@@ -21,12 +27,6 @@ from backend.modules.inventory.infrastructure.models import (
     ProductStock,
     StockMovement,
 )
-from backend.core.services.tenant_context import TenantContext
-from backend.extensions import db, ma
-from backend.core.schemas.schemas import BaseSchema
-from backend.core.services.generic_service import generic_service
-from backend.core.utils.utils import paginate, apply_filters, apply_sorting
-from backend.core.decorators.decorators import tenant_required
 
 blp = Blueprint("inventory", __name__, url_prefix="/api/v1/inventory", description="Inventory Operations")
 
@@ -378,7 +378,7 @@ class InventoryCountList(MethodView):
 
         last_count = InventoryCount.query.filter(
             InventoryCount.tenant_id == tenant_id,
-            InventoryCount.count_number.like(f'INV%')
+            InventoryCount.count_number.like('INV%')
         ).order_by(InventoryCount.count_number.desc()).first()
 
         if last_count:
@@ -497,8 +497,9 @@ class StockSummary(MethodView):
     def get(self, tenant_id):
         """Get stock summary (all products with total stock levels)."""
 
-        from backend.modules.products.infrastructure.models import Product
         from sqlalchemy import func
+
+        from backend.modules.products.infrastructure.models import Product
 
         # Get total stock per product
         results = db.session.query(
@@ -538,8 +539,9 @@ class LowStockReport(MethodView):
         """Get products below reorder level."""
 
         # Products where available stock <= reorder level
+        from sqlalchemy import func
+
         from backend.modules.products.infrastructure.models import Product
-        from sqlalchemy import func, case
 
         results = db.session.query(
             Product.id,

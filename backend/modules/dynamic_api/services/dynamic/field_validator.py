@@ -1,6 +1,8 @@
-import re
 import json
+import re
+
 from flask_smorest import abort
+
 
 class FieldValidator:
     """Handles validation and conversion of dynamic field values."""

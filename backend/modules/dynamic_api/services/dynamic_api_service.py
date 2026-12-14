@@ -12,29 +12,30 @@ Key features:
 - CSV Import/Export functionality
 """
 
-import json
 import csv
-import io
 import datetime
+import io
+import json
+
+from flask import current_app, has_request_context, request
+from flask_jwt_extended import get_jwt_identity
 from sqlalchemy import (
-    select,
-    insert,
-    update,
-    delete,
-    func,
-    or_,
-    desc,
-    asc,
     String,
     Text,
+    asc,
+    delete,
+    desc,
+    func,
+    insert,
+    or_,
+    select,
     text,
+    update,
 )
 from werkzeug.utils import secure_filename
-from flask import request, current_app, has_request_context
-from flask_jwt_extended import get_jwt_identity
 
 from backend.core.services.base import BaseService
-from backend.core.utils.utils import get_table_object, serialize_value, log_audit
+from backend.core.utils.utils import get_table_object, log_audit, serialize_value
 
 from .dynamic.field_validator import FieldValidator
 from .dynamic.query_builder import QueryBuilder
@@ -59,8 +60,9 @@ class DynamicApiService(BaseService):
         Raises:
             HTTPException: 401 (Unauthorized), 403 (Forbidden), or 404 (Not Found).
         """
-        from backend.modules.users.infrastructure.models import User
         from flask_smorest import abort
+
+        from backend.modules.users.infrastructure.models import User
 
         if projectId is not None and sys_model.projectId != projectId:
             abort(404, message=f"Model '{sys_model.name}' not found in project {projectId}.")
@@ -87,8 +89,9 @@ class DynamicApiService(BaseService):
 
     def get_model(self, projectId, model_name, require_published=True):
         """Get a SysModel by name."""
-        from backend.modules.builder.infrastructure.models import SysModel
         from flask_smorest import abort
+
+        from backend.modules.builder.infrastructure.models import SysModel
 
         query = SysModel.query.filter_by(projectId=projectId, name=model_name)
         if require_published:
@@ -590,9 +593,7 @@ class DynamicApiService(BaseService):
             # Flatten nested objects for CSV
             flat_row = {}
             for k, v in row.items():
-                if isinstance(v, dict):
-                    flat_row[k] = json.dumps(v)
-                elif isinstance(v, list):
+                if isinstance(v, (dict, list)):
                     flat_row[k] = json.dumps(v)
                 else:
                     flat_row[k] = v

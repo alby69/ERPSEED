@@ -6,21 +6,28 @@ API endpoints for accounting operations:
 - Journal Entry management
 - Invoice management
 """
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from sqlalchemy import func
 import datetime
-from marshmallow import fields
 
-from backend.modules.accounting.infrastructure.models import ChartOfAccounts, Account, JournalEntry, JournalEntryLine, Invoice, InvoiceLine
-from backend.core.services.tenant_context import TenantContext
+from flask import request
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
+from marshmallow import fields
+from sqlalchemy import func
+
 from backend.core.decorators.decorators import tenant_required
-from backend.extensions import db, ma
 from backend.core.schemas.schemas import BaseSchema
 from backend.core.services.generic_service import generic_service
-from backend.core.utils.utils import paginate, apply_filters, apply_sorting
+from backend.core.utils.utils import apply_filters, apply_sorting, paginate
+from backend.extensions import db
+from backend.modules.accounting.infrastructure.models import (
+    Account,
+    ChartOfAccounts,
+    Invoice,
+    InvoiceLine,
+    JournalEntry,
+    JournalEntryLine,
+)
 
 blp = Blueprint("accounting", __name__, description="Accounting Operations")
 

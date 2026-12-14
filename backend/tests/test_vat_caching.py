@@ -1,7 +1,8 @@
-import pytest
 from datetime import date
+
 from backend.extensions import cache
 from backend.modules.vat.infrastructure.models import VatRegisterEntry
+
 
 def test_vat_register_caching(client, auth_headers, app):
     # Setup: Ensure cache is clear

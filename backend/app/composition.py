@@ -4,6 +4,7 @@ from typing import Any
 
 from backend.kernel import CommandBus, SystemClock
 from backend.shared.events.event_bus import get_event_bus
+
 from .module_registry import ModuleRegistry
 
 

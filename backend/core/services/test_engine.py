@@ -1,16 +1,15 @@
 """
 Test Engine - Core testing logic for ERPSeed modules
 """
-import time
-import json
 import os
+import time
 import uuid
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+
 import requests
 
+from backend.core.models.test_models import ModuleStatusHistory, TestCase, TestExecution, TestSuite
 from backend.extensions import db
-from backend.core.models.test_models import TestSuite, TestCase, TestExecution, ModuleStatusHistory
 
 
 class TestResult:
@@ -454,7 +453,7 @@ class ModuleStatusManager:
         return True, f'Modulo {moduleName} -> {nuovo_stato}'
 
     @staticmethod
-    def get_stato_modulo(moduleName: str) -> Optional[str]:
+    def get_stato_modulo(moduleName: str) -> str | None:
         """Restituisce lo stato corrente di un modulo."""
         suite = TestSuite.query.filter_by(modulo_target=moduleName).first()
         return suite.stato if suite else None

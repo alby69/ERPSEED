@@ -5,8 +5,10 @@ This module defines the BaseService class, which provides a common foundation
 for all business logic services in the application. It includes standard
 CRUD operations, pagination, and uniqueness checks.
 """
-from datetime import datetime, timezone
-from backend.core.utils.utils import paginate, check_unique, log_audit
+from datetime import UTC, datetime
+
+from backend.core.utils.utils import check_unique, log_audit, paginate
+
 
 class BaseService:
     """
@@ -62,7 +64,7 @@ class BaseService:
         Mark record as deleted using deleted_at timestamp.
         """
         if hasattr(instance, 'deleted_at'):
-            instance.deleted_at = datetime.now(timezone.utc)
+            instance.deleted_at = datetime.now(UTC)
             self.db.session.commit()
         else:
             self.delete(instance, soft=False)

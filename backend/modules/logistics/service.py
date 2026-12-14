@@ -1,6 +1,7 @@
 import requests
 from flask import current_app
 
+
 class LogisticsService:
     """
     Servizio per la gestione del routing, distance matrix e geocoding
@@ -25,7 +26,7 @@ class LogisticsService:
         response = requests.post(url, json=body, headers=self._get_headers())
         response.raise_for_status()
         data = response.json()
-        
+
         # Estraiamo i dati principali: distanza (m) e durata (s)
         summary = data['routes'][0]['summary']
         return {
@@ -34,8 +35,10 @@ class LogisticsService:
             "geometry": data['routes'][0]['geometry']
         }
 
-    def get_matrix(self, locations, profile='driving-car', metrics=['distance', 'duration']):
+    def get_matrix(self, locations, profile='driving-car', metrics=None):
         """Calcola la matrice di distanze tra molteplici punti."""
+        if metrics is None:
+            metrics = ['distance', 'duration']
         url = f"{self.base_url}/v2/matrix/{profile}"
         body = {
             "locations": locations,
@@ -56,10 +59,10 @@ class LogisticsService:
         response = requests.get(url, params=params)
         response.raise_for_status()
         data = response.json()
-        
+
         if not data['features']:
             return None
-            
+
         feature = data['features'][0]
         return {
             "label": feature['properties']['label'],

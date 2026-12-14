@@ -1,7 +1,7 @@
 """
 Accounting Plugin Entry Point.
 """
-from typing import List
+
 from backend.app.plugin_registry import BasePlugin, register_plugin
 
 
@@ -27,7 +27,7 @@ class AccountingPlugin(BasePlugin):
         """Initialize accounting tables."""
         pass
 
-    def get_menu_items(self, tenant_id: int) -> List[dict]:
+    def get_menu_items(self, tenant_id: int) -> list[dict]:
         """Voci menu contabilità."""
         return [
             {
@@ -64,7 +64,7 @@ class AccountingPlugin(BasePlugin):
             }
         ]
 
-    def get_widgets(self, tenant_id: int) -> List[dict]:
+    def get_widgets(self, tenant_id: int) -> list[dict]:
         """Widget dashboard."""
         return [
             {

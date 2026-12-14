@@ -5,7 +5,7 @@ This is the infrastructure layer that handles persistence.
 """
 import logging
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ class ProductRepository:
         else:
             self.db.session.flush()
 
-    def create(self, data: Dict[str, Any], commit: bool = True) -> Dict[str, Any]:
+    def create(self, data: dict[str, Any], commit: bool = True) -> dict[str, Any]:
         """Create a new product."""
         Product = self._get_model_class()
 
@@ -46,7 +46,7 @@ class ProductRepository:
 
         return self._to_dict(product)
 
-    def find_by_id(self, product_id: int, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def find_by_id(self, product_id: int, tenant_id: int) -> dict[str, Any] | None:
         """Find a product by ID."""
         Product = self._get_model_class()
 
@@ -56,7 +56,7 @@ class ProductRepository:
 
         return self._to_dict(product)
 
-    def find_by_code(self, code: str, tenant_id: int) -> Optional[Dict[str, Any]]:
+    def find_by_code(self, code: str, tenant_id: int) -> dict[str, Any] | None:
         """Find a product by code."""
         Product = self._get_model_class()
 
@@ -78,7 +78,7 @@ class ProductRepository:
         per_page: int = 20,
         sort_by: str = "name",
         sort_order: str = "asc"
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Find products with filtering and pagination."""
         Product = self._get_model_class()
 
@@ -122,7 +122,7 @@ class ProductRepository:
             "per_page": per_page,
         }
 
-    def update(self, product_id: int, tenant_id: int, changes: Dict[str, Any], commit: bool = True) -> Optional[Dict[str, Any]]:
+    def update(self, product_id: int, tenant_id: int, changes: dict[str, Any], commit: bool = True) -> dict[str, Any] | None:
         """Update a product."""
         Product = self._get_model_class()
 
@@ -150,7 +150,7 @@ class ProductRepository:
             "new": new_data,
         }
 
-    def delete(self, product_id: int, tenant_id: int, commit: bool = True) -> Optional[Dict[str, Any]]:
+    def delete(self, product_id: int, tenant_id: int, commit: bool = True) -> dict[str, Any] | None:
         """Delete a product."""
         Product = self._get_model_class()
 
@@ -165,11 +165,11 @@ class ProductRepository:
 
         return product_data
 
-    def check_dependencies(self, product_id: int, tenant_id: int) -> Dict[str, Any]:
+    def check_dependencies(self, product_id: int, tenant_id: int) -> dict[str, Any]:
         """Check if product has dependencies (orders, stock)."""
-        from backend.modules.sales.infrastructure.models import SalesOrderLine
-        from backend.modules.purchases.infrastructure.models import PurchaseOrderLine
         from backend.modules.products.infrastructure.models import ProductStockModel
+        from backend.modules.purchases.infrastructure.models import PurchaseOrderLine
+        from backend.modules.sales.infrastructure.models import SalesOrderLine
 
         Product = self._get_model_class()
         product = Product.query.filter_by(id=product_id, tenant_id=tenant_id).first()
@@ -192,7 +192,7 @@ class ProductRepository:
             "has_stock_records": has_stock,
         }
 
-    def _to_dict(self, product) -> Dict[str, Any]:
+    def _to_dict(self, product) -> dict[str, Any]:
         """Convert model to dictionary."""
         return {
             "id": product.id,

@@ -5,12 +5,12 @@ Builds context from project schema for RAG injection
 
 import json
 import logging
-from typing import Dict, Any, List, Optional
-from backend.extensions import db
-from backend.modules.projects.infrastructure.models import Project
-from backend.modules.builder.infrastructure.models import SysModel, SysField
-from backend.modules.builder.models import Block as BlockModel
+from typing import Any
+
 from backend.modules.automation.infrastructure.models import Workflow
+from backend.modules.builder.infrastructure.models import SysModel
+from backend.modules.builder.models import Block as BlockModel
+from backend.modules.projects.infrastructure.models import Project
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +138,7 @@ class AIContextBuilder:
 
         return "\n".join(wf_info)
 
-    def get_summary(self) -> Dict[str, Any]:
+    def get_summary(self) -> dict[str, Any]:
         """Get a summary of project for quick reference"""
         models = SysModel.query.filter_by(
             projectId=self.projectId, status="published"

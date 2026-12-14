@@ -1,9 +1,10 @@
 """
 Seed Modules - Inizializza i moduli nel database.
 """
-import yaml
 from pathlib import Path
-from backend.extensions import db
+
+import yaml
+
 from backend.core.services.module_service import ModuleService
 from backend.core.services.tenant_module_service import TenantModuleService
 
@@ -22,7 +23,7 @@ def load_module_config():
     if not config_path.exists():
         return None
 
-    with open(config_path, 'r') as f:
+    with open(config_path) as f:
         return yaml.safe_load(f)
 
 
@@ -117,7 +118,6 @@ if __name__ == '__main__':
     with app.app_context():
         seed_modules()
         # Also seed modules for the default tenant
-        from backend.extensions import db
         from backend.core.models.tenant import Tenant
         tenant = Tenant.query.first()
         if tenant:

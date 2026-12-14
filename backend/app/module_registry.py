@@ -1,12 +1,11 @@
+import os
+import re
+import tempfile
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-import re
-import os
-import tempfile
-from typing import Iterable
 
 import yaml
-
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")

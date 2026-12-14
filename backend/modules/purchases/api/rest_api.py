@@ -1,9 +1,9 @@
 from flask.views import MethodView
-from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required
-from backend.extensions import db
+from flask_smorest import Blueprint, abort
+
 from backend.core.decorators.decorators import tenant_required
-from backend.core.schemas.schemas import PurchaseOrderSchema, BaseSchema
+from backend.core.schemas.schemas import BaseSchema, PurchaseOrderSchema
 from backend.modules.purchases import get_purchase_service
 
 blp = Blueprint("purchases", __name__, description="Operations on purchase orders")

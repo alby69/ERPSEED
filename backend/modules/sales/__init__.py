@@ -36,7 +36,6 @@ Architecture:
 
 from importlib import import_module
 
-
 _EXPORT_MODULES = {
     "SalesService": ".service_api",
     "execute": ".service_api",

@@ -1,16 +1,13 @@
 """
 Wizard Services for Domain Analysis & ERP Provisioning.
 """
-import json
 import logging
-from typing import Dict, Any, List
+from typing import Any
 
 from backend.extensions import db
-from backend.modules.builder.service import get_builder_service
-from backend.modules.builder.infrastructure.models import SysModel, SysField
-from backend.modules.wizard.models import WizardSession
 from backend.modules.ai.service import ai_service
-from backend.cli.scaffold import scaffold_module
+from backend.modules.builder.infrastructure.models import SysField, SysModel
+from backend.modules.builder.service import get_builder_service
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +15,7 @@ logger = logging.getLogger(__name__)
 class DomainAnalysisService:
     """Analyzes questionnaire answers and natural language input to generate candidate ER schemas."""
 
-    def analyze_domain(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def analyze_domain(self, payload: dict[str, Any]) -> dict[str, Any]:
         company_name = payload.get("company_name", "Mia Azienda")
         industry = payload.get("industry", "Generico")
         has_inventory = payload.get("has_inventory", True)
@@ -74,7 +71,7 @@ class DomainAnalysisService:
             "entities": suggested_entities
         }
 
-    def _extract_custom_entities_via_ai(self, description: str) -> List[Dict[str, Any]]:
+    def _extract_custom_entities_via_ai(self, description: str) -> list[dict[str, Any]]:
         """Invokes LLM with strict system prompt to extract entities from open text."""
         prompt = f"""Estrai entità aziendali personalizzate dal seguente testo descrittivo.
 Testo: "{description}"
@@ -144,7 +141,7 @@ class WizardProvisioningService:
     def __init__(self):
         self.builder_service = get_builder_service()
 
-    def provision_domain(self, domain_spec: Dict[str, Any], project_id: int = 1, tenant_id: int = 1) -> Dict[str, Any]:
+    def provision_domain(self, domain_spec: dict[str, Any], project_id: int = 1, tenant_id: int = 1) -> dict[str, Any]:
         created_models = []
         entities = domain_spec.get("entities", [])
 

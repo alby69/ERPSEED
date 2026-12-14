@@ -1,7 +1,10 @@
-import pytest
 from unittest.mock import Mock
-from .event_bus import EventBus
+
+import pytest
+
 from .event import DomainEvent
+from .event_bus import EventBus
+
 
 @pytest.fixture
 def event_bus():

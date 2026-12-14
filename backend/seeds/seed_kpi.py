@@ -1,10 +1,12 @@
+from sqlalchemy import text
+
 from backend import create_app
+from backend.core.utils.utils import generate_create_table_sql
 from backend.extensions import db
-from backend.modules.builder.infrastructure.models import SysModel, SysField
+from backend.modules.builder.infrastructure.models import SysField, SysModel
 from backend.modules.projects.infrastructure.models import Project
 from backend.modules.users.infrastructure.models import User
-from backend.core.utils.utils import generate_create_table_sql
-from sqlalchemy import text
+
 
 def seed_kpi(app=None):
     if app is None:

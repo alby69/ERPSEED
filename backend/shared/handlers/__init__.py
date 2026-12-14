@@ -5,8 +5,8 @@ A Handler processes a Command and returns a CommandResult.
 Handlers are stateless and should be easily testable.
 """
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
 from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
 
 from backend.shared.commands import Command
 from backend.shared.events.event import DomainEvent
@@ -18,12 +18,12 @@ class CommandResult:
 
     success: bool = True
     data: Any = None
-    error: Optional[str] = None
-    errors: List[str] = field(default_factory=list)
-    events: List[DomainEvent] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    error: str | None = None
+    errors: list[str] = field(default_factory=list)
+    events: list[DomainEvent] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert result to dictionary (JSON-serializable)."""
         return {
             "success": self.success,
@@ -38,12 +38,12 @@ class CommandResult:
         }
 
     @classmethod
-    def ok(cls, data: Any = None, metadata: Dict = None) -> "CommandResult":
+    def ok(cls, data: Any = None, metadata: dict = None) -> "CommandResult":
         """Create a success result."""
         return cls(success=True, data=data, metadata=metadata or {})
 
     @classmethod
-    def error(cls, message: str, errors: List[str] = None) -> "CommandResult":
+    def error(cls, message: str, errors: list[str] = None) -> "CommandResult":
         """Create an error result."""
         return cls(
             success=False,

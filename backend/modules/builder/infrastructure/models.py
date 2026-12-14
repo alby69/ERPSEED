@@ -6,8 +6,8 @@ These models store the definitions for dynamic models (SysModel), their fields
 (SysField), visual representations (SysView, SysComponent, SysAction, SysChart),
 and versioning/performance optimizations (SysModelVersion, SysReadModel).
 """
-from backend.extensions import db
 from backend.core.models.base import BaseModel
+from backend.extensions import db
 
 
 class SysModel(BaseModel):
@@ -375,6 +375,7 @@ class SysModelVersion(BaseModel):
 
 
 from sqlalchemy.dialects.postgresql import JSONB
+
 
 class SysReadModel(BaseModel):
     """

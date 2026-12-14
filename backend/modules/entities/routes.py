@@ -1,35 +1,36 @@
-from flask.views import MethodView
-from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required
-from flask_babel import gettext as _
-from backend.modules.entities import (
-    Soggetto,
-    SoggettoRuolo,
-    Indirizzo,
-    SoggettoIndirizzo,
-    Contatto,
-    SoggettoContatto,
-    Ruolo,
-)
-from backend.modules.entities.schemas import (
-    SoggettoSchema,
-    SoggettoCreateSchema,
-    RuoloSchema,
-    IndirizzoSchema,
-    ContattoSchema,
-)
-from backend.extensions import db, ma
 import logging
+
+from flask import request
+from flask.views import MethodView
+from flask_babel import gettext as _
+from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 from sqlalchemy.exc import IntegrityError
 from werkzeug.exceptions import HTTPException
 
+from backend.extensions import db
+from backend.modules.entities import (
+    Contatto,
+    Indirizzo,
+    Ruolo,
+    Soggetto,
+    SoggettoContatto,
+    SoggettoIndirizzo,
+    SoggettoRuolo,
+)
+from backend.modules.entities.schemas import (
+    ContattoSchema,
+    IndirizzoSchema,
+    RuoloSchema,
+    SoggettoCreateSchema,
+    SoggettoSchema,
+)
+
 logger = logging.getLogger(__name__)
-from backend.core.utils.utils import paginate, apply_filters, apply_sorting
 from backend.core.decorators.decorators import tenant_required
 from backend.core.services.generic_service import generic_service
-from backend.core.utils.cache_utils import cached, cache_delete
-
+from backend.core.utils.cache_utils import cache_delete, cached
+from backend.core.utils.utils import apply_filters, apply_sorting, paginate
 
 soggetto_blp = Blueprint("soggetti", __name__, description="Operazioni su Soggetti")
 ruolo_blp = Blueprint("ruoli", __name__, description="Operazioni su Ruoli")
@@ -247,8 +248,8 @@ class SoggettoResource(MethodView):
         """Elimina soggetto"""
 
         def check_dependencies(soggetto):
-            from backend.modules.sales.infrastructure.models import SalesOrder
             from backend.modules.purchases.infrastructure.models import PurchaseOrder
+            from backend.modules.sales.infrastructure.models import SalesOrder
 
             if (
                 SalesOrder.query.filter_by(customer_id=soggetto.id).first()

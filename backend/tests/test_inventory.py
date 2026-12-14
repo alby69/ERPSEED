@@ -3,7 +3,6 @@
 Verifica CRUD ubicazioni, giacenze, movimenti, e conteggi inventario.
 """
 
-from backend.modules.inventory.infrastructure.models import ProductStock
 
 
 def test_list_locations(client, auth_headers):

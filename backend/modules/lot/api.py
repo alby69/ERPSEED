@@ -1,11 +1,10 @@
-from flask.views import MethodView
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint, abort
 
 from backend.extensions import db
 from backend.modules.lot.infrastructure.models import Lot, SerialNumber
-from backend.modules.products.infrastructure.models import Product
 
 blp = Blueprint("lot", __name__, description="Lot & Serial Number API")
 

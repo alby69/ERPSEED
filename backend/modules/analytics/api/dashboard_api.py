@@ -1,12 +1,12 @@
-from flask.views import MethodView
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required
-from sqlalchemy import func
-from datetime import datetime, timedelta
-from marshmallow import fields, Schema
 
-from backend.extensions import db
+from flask.views import MethodView
+from flask_jwt_extended import jwt_required
+from flask_smorest import Blueprint
+from marshmallow import Schema, fields
+from sqlalchemy import func
+
 from backend.core.decorators.decorators import tenant_required
+from backend.extensions import db
 
 blp = Blueprint("dashboard", __name__, description="Dashboard & KPI Operations")
 
@@ -38,11 +38,11 @@ class DashboardKPI(MethodView):
     @blp.response(200, KpiSchema)
     def get(self, tenant_id):
         """Get dashboard KPI summary"""
-        from backend.modules.products.infrastructure.models import Product
-        from backend.modules.sales.infrastructure.models import SalesOrder
-        from backend.modules.purchases.infrastructure.models import PurchaseOrder
+        from backend.modules.entities.ruolo import Ruolo, SoggettoRuolo
         from backend.modules.entities.soggetto import Soggetto
-        from backend.modules.entities.ruolo import SoggettoRuolo, Ruolo
+        from backend.modules.products.infrastructure.models import Product
+        from backend.modules.purchases.infrastructure.models import PurchaseOrder
+        from backend.modules.sales.infrastructure.models import SalesOrder
 
         # Count customers (soggetti with Cliente role)
         cliente_ruolo = Ruolo.query.filter_by(codice='Cliente', tenant_id=tenant_id).first()

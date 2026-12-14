@@ -1,7 +1,6 @@
 """
 TenantMember - association between User and Tenant.
 """
-from datetime import datetime
 from backend.core.models.base import BaseModel
 from backend.extensions import db
 

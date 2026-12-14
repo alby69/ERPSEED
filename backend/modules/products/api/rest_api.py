@@ -4,10 +4,10 @@ Products Service REST API - Flask endpoints for Products Service.
 Provides REST API to access ProductService functionality.
 """
 
+from flask import request
 from flask.views import MethodView
-from flask import request, jsonify
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.core.utils.cache_utils import cache_get, cache_set
 from backend.modules.products import get_product_service

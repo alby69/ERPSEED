@@ -6,6 +6,7 @@ keeps lazy proxies for callers that still import from ``backend.services``.
 
 from backend.core.services.base import BaseService
 
+
 class ServiceProxy:
     """Proxy class to handle lazy imports of services."""
     def __init__(self, module_path, class_name):

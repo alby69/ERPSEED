@@ -1,24 +1,31 @@
+import contextlib
+
 from marshmallow import fields as mm_fields
+
 from backend.extensions import ma
-from backend.modules.users.infrastructure.models import User
-from backend.modules.projects.infrastructure.models import Project
-from backend.modules.builder.infrastructure.models import SysModel, SysField, SysView, SysComponent, SysAction, SysChart, SysDashboard
-from backend.modules.products.infrastructure.models import Product
-from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
-from backend.modules.purchases.infrastructure.models import PurchaseOrder, PurchaseOrderLine
 from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
+from backend.modules.builder.infrastructure.models import (
+    SysAction,
+    SysChart,
+    SysComponent,
+    SysDashboard,
+    SysField,
+    SysModel,
+    SysView,
+)
+from backend.modules.products.infrastructure.models import Product
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.purchases.infrastructure.models import PurchaseOrder, PurchaseOrderLine
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
+from backend.modules.users.infrastructure.models import User
 
 # Import new AuditLog if available
-try:
+with contextlib.suppress(ImportError):
     from backend.core.models import AuditLog
-except ImportError:
-    pass
 
 # Import Soggetto (replaces Party)
-try:
+with contextlib.suppress(ImportError):
     from backend.modules.entities.soggetto import Soggetto
-except ImportError:
-    pass
 
 class TimestampMixin:
     created_at = mm_fields.DateTime(dump_only=True)

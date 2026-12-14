@@ -13,16 +13,14 @@ Features:
 """
 
 import json
-import os
 import logging
-from typing import Optional, Dict, Any, List
+import os
+from typing import Any
 
-from backend.modules.ai.context import get_project_context, get_conversation_context
-from backend.modules.ai.tool_registry import tool_registry
 from backend.modules.ai.adapters import get_adapter
 from backend.modules.ai.adapters.base import LLMAdapter
-from backend.modules.ai.infrastructure.models import AIConversation
-from backend.extensions import db
+from backend.modules.ai.context import get_conversation_context, get_project_context
+from backend.modules.ai.tool_registry import tool_registry
 
 logger = logging.getLogger(__name__)
 
@@ -51,10 +49,6 @@ class AIService:
         tool_registry.register_handler("create_workflow", self._handle_create_workflow)
 
         from backend.modules.ai.tool_executors import (
-            workflow_executor,
-            hook_executor,
-            scheduled_task_executor,
-            notification_executor,
             ui_executor,
         )
 
@@ -97,7 +91,7 @@ class AIService:
         )
         tool_registry.register_handler("run_test_suite", self._handle_run_test_suite)
 
-    def _get_tool_definitions(self) -> List[Dict]:
+    def _get_tool_definitions(self) -> list[dict]:
         """Define available tools for the AI to use"""
         base_tools = [
             {
@@ -145,13 +139,13 @@ class AIService:
         ]
         return base_tools
 
-    def get_tools_for_project(self, projectId: int) -> List[Dict]:
+    def get_tools_for_project(self, projectId: int) -> list[dict]:
         """Ottiene i tool dinamici per un progetto."""
         return tool_registry.get_tools_for_project(
             projectId, provider=self.provider_name
         )
 
-    def get_all_tools(self, projectId: int = None) -> List[Dict]:
+    def get_all_tools(self, projectId: int = None) -> list[dict]:
         """Ottiene tutti i tool disponibili (base + dinamici + business logic + test + capabilities)."""
         tools = self.tools.copy()
 
@@ -194,9 +188,9 @@ class AIService:
         self,
         user_request: str,
         projectId: int,
-        userId: Optional[int] = None,
+        userId: int | None = None,
         apply_directly: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Transforms a user's natural language request into a structured ERP configuration.
 
@@ -233,7 +227,7 @@ class AIService:
 
         return result
 
-    def _generate_execution_plan(self, config: Dict) -> List[Dict]:
+    def _generate_execution_plan(self, config: dict) -> list[dict]:
         """Converts a configuration into a structured execution plan."""
         plan = []
 
@@ -358,7 +352,7 @@ What would you like me to create or modify? I'll analyze the project context and
 
     def _call_llm_with_tools(
         self, system_prompt: str, user_prompt: str, projectId: int = None
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Call LLM API with tool calling support using adapter"""
         try:
             messages = [
@@ -390,7 +384,7 @@ What would you like me to create or modify? I'll analyze the project context and
             logger.error(f"AI call error: {e}")
             return {"error": str(e)}
 
-    def _handle_tool_calls(self, llm_response, projectId: int) -> Dict[str, Any]:
+    def _handle_tool_calls(self, llm_response, projectId: int) -> dict[str, Any]:
         """Gestisce le chiamate tool dalla risposta LLM."""
         results = []
 
@@ -426,12 +420,12 @@ What would you like me to create or modify? I'll analyze the project context and
 
     def _handle_response(
         self,
-        response: Dict,
+        response: dict,
         user_request: str,
         projectId: int,
-        userId: Optional[int],
+        userId: int | None,
         apply_directly: bool,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Handle the AI response, including tool calls"""
 
         try:
@@ -483,7 +477,7 @@ What would you like me to create or modify? I'll analyze the project context and
             return {"success": False, "error": str(e)}
 
     def _execute_builtin_tool_calls(
-        self, tool_calls, user_request: str, projectId: int, userId: Optional[int]
+        self, tool_calls, user_request: str, projectId: int, userId: int | None
     ) -> list:
         """Normalize and execute the built-in AI tool calls."""
         results = []
@@ -513,7 +507,7 @@ What would you like me to create or modify? I'll analyze the project context and
 
         return results
 
-    def _generate_config_internal(self, user_request: str, projectId: int) -> Dict:
+    def _generate_config_internal(self, user_request: str, projectId: int) -> dict:
         """Internal method to generate config"""
         # Simple generation without tools
         system_prompt = self._build_system_prompt(projectId)
@@ -523,8 +517,8 @@ What would you like me to create or modify? I'll analyze the project context and
         return self._parse_response(response, user_request)
 
     def _apply_config_internal(
-        self, config: Dict, projectId: int, userId: Optional[int]
-    ) -> Dict[str, Any]:
+        self, config: dict, projectId: int, userId: int | None
+    ) -> dict[str, Any]:
         """Apply configuration to create actual entities - returns config for UI"""
         try:
             # For now, return the config so user can review and apply via UI
@@ -563,20 +557,20 @@ What would you like me to create or modify? I'll analyze the project context and
         except Exception as e:
             return json.dumps({"error": str(e)})
 
-    def _handle_generate_json(self, args: Dict, context: Dict) -> Dict:
+    def _handle_generate_json(self, args: dict, context: dict) -> dict:
         """Handler per il tool generate_json."""
         user_request = args.get("user_request", "")
         projectId = context.get("projectId")
         return self._generate_config_internal(user_request, projectId)
 
-    def _handle_apply_config(self, args: Dict, context: Dict) -> Dict:
+    def _handle_apply_config(self, args: dict, context: dict) -> dict:
         """Handler per il tool apply_config."""
         config = args.get("config", {})
         projectId = context.get("projectId")
         userId = context.get("userId")
         return self._apply_config_internal(config, projectId, userId)
 
-    def _handle_create_workflow(self, args: Dict, context: Dict) -> Dict:
+    def _handle_create_workflow(self, args: dict, context: dict) -> dict:
         """Handler per il tool create_workflow."""
         workflow_config = args.get("workflow_config", {})
         return {
@@ -585,7 +579,7 @@ What would you like me to create or modify? I'll analyze the project context and
             "config": workflow_config,
         }
 
-    def _parse_response(self, response: str, user_request: str) -> Dict[str, Any]:
+    def _parse_response(self, response: str, user_request: str) -> dict[str, Any]:
         """Parse the LLM response into a structured format"""
 
         # Check for error in response
@@ -657,8 +651,8 @@ What would you like me to create or modify? I'll analyze the project context and
         user_message: str,
         ai_response: str,
         was_successful: bool = False,
-        user_correction: Optional[str] = None,
-        action_taken: Optional[str] = None,
+        user_correction: str | None = None,
+        action_taken: str | None = None,
     ) -> bool:
         """Save conversation to database for learning"""
         from backend.modules.ai.application.commands.ai_commands import SaveConversationCommand
@@ -676,61 +670,61 @@ What would you like me to create or modify? I'll analyze the project context and
         handler = AICommandHandler()
         return handler.handle_save_conversation(cmd)
 
-    def _handle_create_workflow_automation(self, args: Dict, context: Dict) -> Dict:
+    def _handle_create_workflow_automation(self, args: dict, context: dict) -> dict:
         """Handler per il tool create_workflow_automation."""
         from backend.modules.ai.tool_executors import workflow_executor
 
         return workflow_executor.create_workflow_automation(args, context)
 
-    def _handle_update_workflow(self, args: Dict, context: Dict) -> Dict:
+    def _handle_update_workflow(self, args: dict, context: dict) -> dict:
         """Handler per il tool update_workflow."""
         from backend.modules.ai.tool_executors import workflow_executor
 
         return workflow_executor.update_workflow(args, context)
 
-    def _handle_delete_workflow(self, args: Dict, context: Dict) -> Dict:
+    def _handle_delete_workflow(self, args: dict, context: dict) -> dict:
         """Handler per il tool delete_workflow."""
         from backend.modules.ai.tool_executors import workflow_executor
 
         return workflow_executor.delete_workflow(args, context)
 
-    def _handle_register_business_rule(self, args: Dict, context: Dict) -> Dict:
+    def _handle_register_business_rule(self, args: dict, context: dict) -> dict:
         """Handler per il tool register_business_rule."""
         from backend.modules.ai.tool_executors import hook_executor
 
         return hook_executor.register_business_rule(args, context)
 
-    def _handle_list_business_rules(self, args: Dict, context: Dict) -> Dict:
+    def _handle_list_business_rules(self, args: dict, context: dict) -> dict:
         """Handler per il tool list_business_rules."""
         from backend.modules.ai.tool_executors import hook_executor
 
         return hook_executor.list_business_rules(args, context)
 
-    def _handle_delete_business_rule(self, args: Dict, context: Dict) -> Dict:
+    def _handle_delete_business_rule(self, args: dict, context: dict) -> dict:
         """Handler per il tool delete_business_rule."""
         from backend.modules.ai.tool_executors import hook_executor
 
         return hook_executor.delete_business_rule(args, context)
 
-    def _handle_create_scheduled_task(self, args: Dict, context: Dict) -> Dict:
+    def _handle_create_scheduled_task(self, args: dict, context: dict) -> dict:
         """Handler per il tool create_scheduled_task."""
         from backend.modules.ai.tool_executors import scheduled_task_executor
 
         return scheduled_task_executor.create_scheduled_task(args, context)
 
-    def _handle_delete_scheduled_task(self, args: Dict, context: Dict) -> Dict:
+    def _handle_delete_scheduled_task(self, args: dict, context: dict) -> dict:
         """Handler per il tool delete_scheduled_task."""
         from backend.modules.ai.tool_executors import scheduled_task_executor
 
         return scheduled_task_executor.delete_scheduled_task(args, context)
 
-    def _handle_setup_notification(self, args: Dict, context: Dict) -> Dict:
+    def _handle_setup_notification(self, args: dict, context: dict) -> dict:
         """Handler per il tool setup_notification."""
         from backend.modules.ai.tool_executors import notification_executor
 
         return notification_executor.setup_notification(args, context)
 
-    def _handle_generate_test_suite(self, args: Dict, context: Dict) -> Dict:
+    def _handle_generate_test_suite(self, args: dict, context: dict) -> dict:
         """Handler per il tool generate_test_suite."""
         from backend.modules.ai.test_generator import ai_test_generator
         from backend.modules.builder.infrastructure.models import SysModel
@@ -782,7 +776,7 @@ What would you like me to create or modify? I'll analyze the project context and
             "saved": False,
         }
 
-    def _handle_list_test_suites(self, args: Dict, context: Dict) -> Dict:
+    def _handle_list_test_suites(self, args: dict, context: dict) -> dict:
         """Handler per il tool list_test_suites."""
         from backend.core.models.test_models import TestSuite
         from backend.modules.builder.infrastructure.models import SysModel
@@ -821,7 +815,7 @@ What would you like me to create or modify? I'll analyze the project context and
             ],
         }
 
-    def _handle_run_test_suite(self, args: Dict, context: Dict) -> Dict:
+    def _handle_run_test_suite(self, args: dict, context: dict) -> dict:
         """Handler per il tool run_test_suite."""
         suite_id = args.get("suite_id")
 

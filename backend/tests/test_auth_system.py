@@ -1,6 +1,7 @@
-from backend.modules.users.infrastructure.models import User
 from backend.core.models import Tenant
 from backend.core.services import AuthService
+from backend.modules.users.infrastructure.models import User
+
 
 def test_registration_and_login(client, app):
     # 1. Test Registration

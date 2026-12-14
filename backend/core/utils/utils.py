@@ -6,14 +6,15 @@ including database query helpers (filtering, sorting, pagination),
 dynamic schema generation (SQLAlchemy), and data serialization.
 """
 
-from flask import request
-from sqlalchemy import or_, desc, asc, func, inspect, Table
-import json
+import contextlib
 import decimal
-from datetime import datetime, date
+import json
+from datetime import date, datetime
+
 from flask import request
 from flask_smorest import abort
-from sqlalchemy import or_, and_, desc, asc, func, Table, inspect
+from sqlalchemy import Table, asc, desc, func, inspect, or_
+
 from backend.extensions import db
 
 # Internal imports for models usually happen inside functions to avoid circularity
@@ -61,7 +62,7 @@ def _get_model_column(model, name):
 
 def apply_filters(query, model, search_fields, relation_filters=None):
     """Apply text search filters (q, search_field, search_value) and dropdown filters (filter_<field>) to the query.
-    
+
     Args:
         query: SQLAlchemy query
         model: SQLAlchemy model class
@@ -220,14 +221,12 @@ def generate_create_table_sql(sys_model, schema=None):
     Generate a 'CREATE TABLE' SQL string from a SysModel object, handling relations.
     """
     is_sqlite = False
-    try:
+    with contextlib.suppress(Exception):
         is_sqlite = (db.engine.dialect.name == "sqlite")
-    except Exception:
-        pass
 
     if is_sqlite:
         schema = None
-    type_mapping = _get_type_mapping()
+    _get_type_mapping()
 
     table_name = sys_model.name
     if not table_name or not table_name.isidentifier():
@@ -299,14 +298,14 @@ def generate_schema_diff_sql(sys_model, db_engine, schema=None):
     table_identifier = f'"{schema}"."{table_name}"' if schema else f'"{table_name}"'
 
     db_unique_constraints = inspector.get_unique_constraints(table_name, schema=schema)
-    db_unique_map = {
+    {
         uc["column_names"][0]: uc["name"]
         for uc in db_unique_constraints
         if len(uc["column_names"]) == 1
     }
 
     db_foreign_keys = inspector.get_foreign_keys(table_name, schema=schema)
-    db_fk_map = {
+    {
         fk["constrained_columns"][0]: fk["name"]
         for fk in db_foreign_keys
         if len(fk["constrained_columns"]) == 1

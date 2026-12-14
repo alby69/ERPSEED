@@ -3,19 +3,21 @@
 Configures Flask app with in-memory SQLite, registers auth user,
 and initializes DI container services for CQRS-based modules.
 """
-import pytest
 import os
-from backend import create_app
-from backend.extensions import db
-from backend.core.container import get_container
+
+import pytest
 from sqlalchemy import text
+
+from backend import create_app
+from backend.core.container import get_container
+from backend.extensions import db
 
 
 def _register_module_services():
     """Register all CQRS module services in the DI container."""
     container = get_container()
-    from backend.modules.tax.container import register_tax_service
     from backend.modules.invoicing.container import register_invoicing_service
+    from backend.modules.tax.container import register_tax_service
     register_tax_service(container)
     register_invoicing_service(container)
 

@@ -1,15 +1,11 @@
-from flask.views import MethodView
 from flask import request
-from flask_smorest import Blueprint, abort
+from flask.views import MethodView
 from flask_jwt_extended import jwt_required
-from marshmallow import Schema, fields
+from flask_smorest import Blueprint, abort
 
-from backend.extensions import db
 from backend.core.utils.cache_utils import cache_get, cache_set
+from backend.extensions import db
 from backend.modules.inventory.infrastructure.models import MovementReason
-from backend.modules.products.infrastructure.models import (
-    ProductStockModel as ProductStock,
-)
 
 blp = Blueprint("inventory_management", __name__, description="Inventory Management API")
 

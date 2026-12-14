@@ -3,23 +3,21 @@ Marketplace API
 REST API for browsing and managing marketplace blocks
 """
 
-from flask.views import MethodView
 from flask import request
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
-from sqlalchemy import func
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint
 from marshmallow import Schema, fields
 
 from backend.extensions import db
+from backend.marketplace import create_default_categories
 from backend.marketplace.models import (
-    Category,
     BlockListing,
-    Review,
+    Category,
     PaymentTransaction,
-    Author,
+    Review,
     create_default_categories,
 )
-from backend.marketplace import create_default_categories
 
 blp = Blueprint(
     "marketplace",

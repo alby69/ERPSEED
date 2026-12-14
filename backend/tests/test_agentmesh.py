@@ -2,9 +2,11 @@
 Tests for Capability Registry and AgentMesh integration.
 """
 
-from backend.core.events.capabilities import capability_registry, Capability
-from backend.shared.commands import CreateCommand
 from dataclasses import dataclass
+
+from backend.core.events.capabilities import capability_registry
+from backend.shared.commands import CreateCommand
+
 
 @dataclass
 class TestAgentCommand(CreateCommand):

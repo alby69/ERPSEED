@@ -1,24 +1,25 @@
-from flask.views import MethodView
-from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 import json
-from flask import request
+
+from flask.views import MethodView
+from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_smorest import Blueprint, abort
 from marshmallow import Schema, fields
-from backend.modules.projects.infrastructure.models import Project
-from backend.modules.builder.infrastructure.models import SysModel
-from backend.extensions import db
+
+from backend.core.decorators.decorators import admin_required
 from backend.core.schemas.schemas import (
+    ProjectMemberSchema,
     ProjectSchema,
     ProjectUpdateSchema,
-    SysModelSchema,
     SysModelCreateSchema,
-    ProjectMemberSchema,
+    SysModelSchema,
     UserDisplaySchema,
 )
-from backend.core.decorators.decorators import admin_required
-from backend.core.utils.utils import paginate
-from backend.modules.projects.service import get_project_service
 from backend.core.services.generic_service import generic_service
+from backend.core.utils.utils import paginate
+from backend.extensions import db
+from backend.modules.builder.infrastructure.models import SysModel
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.projects.service import get_project_service
 
 blp = Blueprint(
     "projects", "projects", url_prefix="/projects", description="Operations on projects"

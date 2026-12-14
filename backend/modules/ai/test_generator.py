@@ -4,7 +4,7 @@ AI Test Generator - Genera test automatici per modelli FlaskERP
 
 import json
 import logging
-from typing import Dict, List, Any
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -18,8 +18,8 @@ class AITestGenerator:
         self.test_types = ["create", "read", "update", "delete", "validation"]
 
     def generate_test_suite(
-        self, sys_model, projectId: int, test_types: List[str] = None
-    ) -> Dict:
+        self, sys_model, projectId: int, test_types: list[str] = None
+    ) -> dict:
         """
         Genera una test suite completa per un modello.
 
@@ -71,10 +71,10 @@ class AITestGenerator:
         self,
         model_name: str,
         title: str,
-        fields: List,
+        fields: list,
         test_type: str,
         start_order: int,
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """Genera test cases per un tipo specifico."""
         cases = []
 
@@ -101,7 +101,7 @@ class AITestGenerator:
 
     def _generate_create_tests(
         self, model_name, title, fields, start_order
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """Genera test per creazione record."""
         test_data = self._generate_sample_data(fields, "create")
 
@@ -119,7 +119,7 @@ class AITestGenerator:
             },
             {
                 "nome": f"Create {title} - Missing Required",
-                "descrizione": f"Test creation without required fields",
+                "descrizione": "Test creation without required fields",
                 "ordine": start_order + 1,
                 "test_type": "validation",
                 "metodo": "POST",
@@ -131,7 +131,7 @@ class AITestGenerator:
 
     def _generate_read_tests(
         self, model_name, title, fields, start_order
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """Genera test per lettura record."""
         return [
             {
@@ -168,7 +168,7 @@ class AITestGenerator:
 
     def _generate_update_tests(
         self, model_name, title, fields, start_order
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """Genera test per aggiornamento record."""
         update_data = self._generate_sample_data(fields, "update")
 
@@ -195,7 +195,7 @@ class AITestGenerator:
             },
         ]
 
-    def _generate_delete_tests(self, model_name, title, start_order) -> List[Dict]:
+    def _generate_delete_tests(self, model_name, title, start_order) -> list[dict]:
         """Genera test per eliminazione record."""
         return [
             {
@@ -222,7 +222,7 @@ class AITestGenerator:
 
     def _generate_validation_tests(
         self, model_name, title, fields, start_order
-    ) -> List[Dict]:
+    ) -> list[dict]:
         """Genera test di validazione."""
         cases = []
         order = start_order
@@ -276,7 +276,7 @@ class AITestGenerator:
             cases.append(
                 {
                     "nome": f"Create {title} - Duplicate",
-                    "descrizione": f"Test creation with duplicate data",
+                    "descrizione": "Test creation with duplicate data",
                     "ordine": order,
                     "test_type": "validation",
                     "metodo": "POST",
@@ -290,11 +290,11 @@ class AITestGenerator:
 
     def _generate_sample_data(
         self,
-        fields: List,
+        fields: list,
 
-        exclude: List[str] = None,
+        exclude: list[str] = None,
         invalid_field: str = None,
-    ) -> Dict:
+    ) -> dict:
         """Genera dati di esempio per test."""
         if exclude is None:
             exclude = []
@@ -354,7 +354,7 @@ class AITestGenerator:
 
         return "test"
 
-    def _count_by_type(self, test_cases: List[Dict]) -> Dict:
+    def _count_by_type(self, test_cases: list[dict]) -> dict:
         """Conta test cases per tipo."""
         counts = {}
         for case in test_cases:
@@ -363,8 +363,8 @@ class AITestGenerator:
         return counts
 
     def save_test_suite(
-        self, test_suite_data: Dict, test_cases_data: List[Dict], projectId: int
-    ) -> Dict:
+        self, test_suite_data: dict, test_cases_data: list[dict], projectId: int
+    ) -> dict:
         """
         Salva la test suite e i test cases nel DB.
 
@@ -377,7 +377,7 @@ class AITestGenerator:
             Dict con IDs creati
         """
         try:
-            from backend.core.models.test_models import TestSuite, TestCase
+            from backend.core.models.test_models import TestCase, TestSuite
             from backend.extensions import db
 
             test_suite = TestSuite(
