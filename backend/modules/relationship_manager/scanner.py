@@ -1,5 +1,3 @@
-from sqlalchemy.orm import RelationshipProperty
-from backend.extensions import db
 from backend.modules.builder.infrastructure.models import SysModel, SysField
 from backend.modules.projects.infrastructure.models import Project
 from backend.modules.users.infrastructure.models import User

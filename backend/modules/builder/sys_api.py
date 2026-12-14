@@ -1,3 +1,5 @@
+import json
+
 from flask.views import MethodView
 from flask import request, current_app, send_from_directory
 from flask_smorest import Blueprint, abort
@@ -26,6 +28,16 @@ from .generator import CodeGenerator, TemplateValidator, AdaptiveBuilder
 blp = Blueprint("builder", __name__, description="No-Code Builder Operations")
 
 builder_service = BuilderService()
+
+
+def _load_tool_options(model) -> dict:
+    """Return the parsed tool options stored on a model."""
+    if not model.tool_options:
+        return {}
+    try:
+        return json.loads(model.tool_options)
+    except json.JSONDecodeError:
+        return {}
 
 
 @blp.route("/sys-models")
@@ -293,7 +305,6 @@ class BusinessRulesList(MethodView):
     def get(self, projectId):
         """List all business rules for a project."""
         from backend.modules.builder.infrastructure.models import SysModel
-        import json
 
         models = SysModel.query.filter_by(
             projectId=projectId, status="published"
@@ -301,26 +312,22 @@ class BusinessRulesList(MethodView):
 
         all_rules = []
         for model in models:
-            if model.tool_options:
-                try:
-                    opts = json.loads(model.tool_options)
-                    hooks = opts.get("hooks", [])
-                    for hook in hooks:
-                        all_rules.append(
-                            {
-                                "id": hook.get("id"),
-                                "model_name": model.name,
-                                "model_title": model.title,
-                                "hook_type": hook.get("hook_type"),
-                                "rule_name": hook.get("rule_name"),
-                                "rule_logic": hook.get("rule_logic"),
-                                "enabled": hook.get("enabled", True),
-                                "condition": hook.get("condition"),
-                                "action": hook.get("action"),
-                            }
-                        )
-                except (json.JSONDecodeError, AttributeError):
-                    pass
+            tool_options = _load_tool_options(model)
+            hooks = tool_options.get("hooks", [])
+            for hook in hooks:
+                all_rules.append(
+                    {
+                        "id": hook.get("id"),
+                        "model_name": model.name,
+                        "model_title": model.title,
+                        "hook_type": hook.get("hook_type"),
+                        "rule_name": hook.get("rule_name"),
+                        "rule_logic": hook.get("rule_logic"),
+                        "enabled": hook.get("enabled", True),
+                        "condition": hook.get("condition"),
+                        "action": hook.get("action"),
+                    }
+                )
 
         return {"rules": all_rules}
 
@@ -329,7 +336,6 @@ class BusinessRulesList(MethodView):
     def post(self, projectId):
         """Create a business rule."""
         from backend.modules.builder.infrastructure.models import SysModel
-        import json
         from datetime import datetime
 
         data = request.get_json()
@@ -343,12 +349,7 @@ class BusinessRulesList(MethodView):
         if not model:
             abort(404, message=f"Model '{model_name}' not found.")
 
-        tool_options = {}
-        if model.tool_options:
-            try:
-                tool_options = json.loads(model.tool_options)
-            except json.JSONDecodeError:
-                pass
+        tool_options = _load_tool_options(model)
 
         if "hooks" not in tool_options:
             tool_options["hooks"] = []
@@ -381,7 +382,6 @@ class BusinessRuleDetail(MethodView):
     def delete(self, projectId, rule_id):
         """Delete a business rule."""
         from backend.modules.builder.infrastructure.models import SysModel
-        import json
 
         data = request.get_json()
         model_name = data.get("model_name")
@@ -394,12 +394,7 @@ class BusinessRuleDetail(MethodView):
         if not model:
             abort(404, message=f"Model '{model_name}' not found.")
 
-        tool_options = {}
-        if model.tool_options:
-            try:
-                tool_options = json.loads(model.tool_options)
-            except json.JSONDecodeError:
-                pass
+        tool_options = _load_tool_options(model)
 
         hooks = tool_options.get("hooks", [])
         tool_options["hooks"] = [h for h in hooks if h.get("id") != rule_id]

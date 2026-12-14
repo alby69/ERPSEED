@@ -3,24 +3,12 @@
 Verifica CRUD scadenze e generazione da fatture emesse.
 """
 
-
-def _create_soggetto(client, auth_headers):
-    payload = {
-        "tipo_soggetto": "persona_giuridica",
-        "nome": "Cliente",
-        "ragione_sociale": "Cliente Test Srl",
-        "codice_fiscale": "RSSMRA85M01H501Z",
-        "partita_iva": "01234567890",
-    }
-    resp = client.post("/api/v1/soggetti", json=payload, headers=auth_headers)
-    if resp.status_code == 201:
-        return resp.get_json()
-    return None
+from backend.tests.helpers import create_soggetto
 
 
 def test_create_maturity(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     payload = {
         "party_id": party_id,
         "due_date": "2026-07-15",
@@ -42,8 +30,8 @@ def test_list_maturities(client, auth_headers):
 
 
 def test_get_maturity(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = client.post("/api/v1/maturities", json={
         "party_id": party_id,
         "due_date": "2026-08-01",
@@ -56,8 +44,8 @@ def test_get_maturity(client, auth_headers):
 
 
 def test_update_maturity(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = client.post("/api/v1/maturities", json={
         "party_id": party_id,
         "due_date": "2026-09-01",
@@ -75,8 +63,8 @@ def test_update_maturity(client, auth_headers):
 
 
 def test_delete_maturity(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = client.post("/api/v1/maturities", json={
         "party_id": party_id,
         "due_date": "2026-10-01",
@@ -98,8 +86,8 @@ def test_maturity_summary(client, auth_headers):
 
 
 def test_from_invoices(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     payload = {
         "invoice_type": "sales",
         "party_id": party_id,
@@ -126,8 +114,8 @@ def test_from_invoices(client, auth_headers):
 
 
 def test_from_invoices_no_duplicates(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     payload = {
         "invoice_type": "sales",
         "party_id": party_id,

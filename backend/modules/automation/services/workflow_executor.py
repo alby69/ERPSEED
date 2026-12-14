@@ -165,7 +165,6 @@ class WorkflowEngine:
 
 def init_workflow_hooks():
     """Inizializza gli hook di sistema per scatenare i workflow."""
-    from backend.composition.hooks import HookManager
 
     # Registriamo un hook globale per record creation/update/deletion
     # Questi hook verranno chiamati dai servizi CRUD (Soggetto, DynamicApi, ecc.)
@@ -175,5 +174,4 @@ def init_workflow_hooks():
         from backend.modules.automation.services.workflow_service import WorkflowService
         WorkflowService.trigger_event(event, data, projectId)
 
-    # Nota: L'integrazione effettiva richiede che i servizi chiamino HookManager.trigger
     # In FlaskERP, questo è già parzialmente fatto in DynamicApiService e Soggetto service.

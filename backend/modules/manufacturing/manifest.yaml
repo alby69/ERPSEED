@@ -16,3 +16,6 @@ permissions:
   - manufacturing.read
   - manufacturing.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.manufacturing.api

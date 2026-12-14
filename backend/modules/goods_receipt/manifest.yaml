@@ -19,3 +19,6 @@ permissions:
   - goods_receipt.read
   - goods_receipt.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.goods_receipt.api

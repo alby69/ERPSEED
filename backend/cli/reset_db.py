@@ -1,6 +1,6 @@
 from backend import create_app
 from backend.extensions import db
-from backend.seed_kpi import seed_kpi
+from backend.seeds.seed_kpi import seed_kpi
 
 def reset_db():
     print("Initializing database reset...")

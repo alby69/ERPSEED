@@ -6,7 +6,7 @@ Allows modules to register their CQRS Commands/Queries as Agent Tools.
 import logging
 import inspect
 from typing import Dict, List, Any, Optional, Type, Callable
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 
 logger = logging.getLogger(__name__)
 

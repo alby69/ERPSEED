@@ -6,11 +6,10 @@ Espone API automaticamente basate sui modelli contenuti nel modulo:
 - Possibilità di custom endpoints
 """
 
-from flask import request, jsonify
+from flask import request
 from flask.views import MethodView
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_smorest import Blueprint, abort
-from marshmallow import fields
 
 from backend.extensions import db
 from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
@@ -32,7 +31,7 @@ class ModuleApiService:
         module = Module.query.filter(
             Module.name == module_name,
             Module.status == "published",
-        ).join(Module.projects).filter(Project.id == projectId).first() # type: ignore
+        ).join(Module.projects).filter(Project.id == projectId).first()  # type: ignore
 
         if not module:
             abort(404, message=f"Module '{module_name}' not found or not published")
@@ -50,6 +49,38 @@ class ModuleApiService:
 module_api_service = ModuleApiService()
 
 
+def _current_user():
+    """Load the authenticated user or abort with 401."""
+    from backend.modules.users.infrastructure.models import User
+
+    user = db.session.get(User, int(get_jwt_identity()))
+    if not user:
+        abort(401, message="User not found")
+    return user
+
+
+def _project_id(user):
+    """Return the user's current project id (default project 1)."""
+    return getattr(user, "current_projectId", None) or 1
+
+
+def _resolve_module(module_name, model_name=None):
+    """Resolve the project and module, and validate ``model_name`` if given."""
+    user = _current_user()
+    projectId = _project_id(user)
+    module = module_api_service.get_module_by_name(module_name, projectId)
+
+    if model_name is not None:
+        model_names = [m.name for m in module_api_service.get_module_models(module)]
+        if model_name not in model_names:
+            abort(
+                404,
+                message=f"Model '{model_name}' not found in module '{module_name}'",
+            )
+
+    return projectId, module
+
+
 @blp.route("/<string:module_name>")
 class ModuleApiRoot(MethodView):
     """Root endpoint per il modulo."""
@@ -59,18 +90,7 @@ class ModuleApiRoot(MethodView):
     @blp.response(200, {"type": "object"})
     def get(self, module_name):
         """Info sul modulo e modelli disponibili."""
-        userId = int(get_jwt_identity())
-        from backend.modules.users.infrastructure.models import User
-
-        user = db.session.get(User, userId)
-
-        if not user:
-            abort(401, message="User not found")
-
-        # Trova il progetto dell'utente
-        projectId = getattr(user, "current_projectId", None) or 1
-
-        module = module_api_service.get_module_by_name(module_name, projectId)
+        _, module = _resolve_module(module_name)
         models = module_api_service.get_module_models(module)
 
         return {
@@ -107,27 +127,8 @@ class ModuleModelList(MethodView):
     @blp.response(200, {"type": "object"})
     def get(self, module_name, model_name):
         """Lista record del modello."""
-        userId = int(get_jwt_identity())
-        from backend.modules.users.infrastructure.models import User
+        projectId, _ = _resolve_module(module_name, model_name)
 
-        user = db.session.get(User, userId)
-
-        if not user:
-            abort(401, message="User not found")
-
-        projectId = getattr(user, "current_projectId", None) or 1
-
-        # Verifica che il modello appartenga al modulo
-        module = module_api_service.get_module_by_name(module_name, projectId)
-        models = module_api_service.get_module_models(module)
-        model_names = [m.name for m in models]
-
-        if model_name not in model_names:
-            abort(
-                404, message=f"Model '{model_name}' not found in module '{module_name}'"
-            )
-
-        # Delega al DynamicApiService
         page = request.args.get("page", 1, type=int)
         per_page = request.args.get("per_page", 10, type=int)
 
@@ -142,26 +143,7 @@ class ModuleModelList(MethodView):
     @blp.response(201, {"type": "object"})
     def post(self, module_name, model_name):
         """Crea un nuovo record nel modello."""
-        userId = int(get_jwt_identity())
-        from backend.modules.users.infrastructure.models import User
-
-        user = db.session.get(User, userId)
-
-        if not user:
-            abort(401, message="User not found")
-
-        projectId = getattr(user, "current_projectId", None) or 1
-
-        # Verifica che il modello appartenga al modulo
-        module = module_api_service.get_module_by_name(module_name, projectId)
-        models = module_api_service.get_module_models(module)
-        model_names = [m.name for m in models]
-
-        if model_name not in model_names:
-            abort(
-                404, message=f"Model '{model_name}' not found in module '{module_name}'"
-            )
-
+        projectId, _ = _resolve_module(module_name, model_name)
         data = request.get_json() or {}
 
         result, status = module_api_service.dynamic_api.create_record(
@@ -169,7 +151,7 @@ class ModuleModelList(MethodView):
         )
 
         if status != 201:
-            abort(status, message=result.get('message', 'Error creating record.'))
+            abort(status, message=result.get("message", "Error creating record."))
         return result
 
 
@@ -182,89 +164,30 @@ class ModuleModelDetail(MethodView):
     @blp.response(200, {"type": "object"})
     def get(self, module_name, model_name, itemId):
         """Leggi un record."""
-        userId = int(get_jwt_identity())
-        from backend.modules.users.infrastructure.models import User
+        projectId, _ = _resolve_module(module_name, model_name)
 
-        user = db.session.get(User, userId)
-
-        if not user:
-            abort(401, message="User not found")
-
-        projectId = getattr(user, "current_projectId", None) or 1
-
-        # Verifica che il modello appartenga al modulo
-        module = module_api_service.get_module_by_name(module_name, projectId)
-        models = module_api_service.get_module_models(module)
-        model_names = [m.name for m in models]
-
-        if model_name not in model_names:
-            abort(
-                404, message=f"Model '{model_name}' not found in module '{module_name}'"
-            )
-
-        result = module_api_service.dynamic_api.get_record(
+        return module_api_service.dynamic_api.get_record(
             projectId=projectId, model_name=model_name, itemId=itemId
         )
-
-        return result
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
     @blp.response(200, {"type": "object"})
     def put(self, module_name, model_name, itemId):
         """Aggiorna un record."""
-        userId = int(get_jwt_identity())
-        from backend.modules.users.infrastructure.models import User
-
-        user = db.session.get(User, userId)
-
-        if not user:
-            abort(401, message="User not found")
-
-        projectId = getattr(user, "current_projectId", None) or 1
-
-        # Verifica che il modello appartenga al modulo
-        module = module_api_service.get_module_by_name(module_name, projectId)
-        models = module_api_service.get_module_models(module)
-        model_names = [m.name for m in models]
-
-        if model_name not in model_names:
-            abort(
-                404, message=f"Model '{model_name}' not found in module '{module_name}'"
-            )
-
+        projectId, _ = _resolve_module(module_name, model_name)
         data = request.get_json() or {}
 
-        result = module_api_service.dynamic_api.update_record(
+        return module_api_service.dynamic_api.update_record(
             projectId=projectId, model_name=model_name, itemId=itemId, data=data
         )
-
-        return result
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
     @blp.response(204)
     def delete(self, module_name, model_name, itemId):
         """Elimina un record."""
-        userId = int(get_jwt_identity())
-        from backend.modules.users.infrastructure.models import User
-
-        user = db.session.get(User, userId)
-
-        if not user:
-            abort(401, message="User not found")
-
-        projectId = getattr(user, "current_projectId", None) or 1
-
-        # Verifica che il modello appartenga al modulo
-        module = module_api_service.get_module_by_name(module_name, projectId)
-        models = module_api_service.get_module_models(module)
-        model_names = [m.name for m in models]
-
-        if model_name not in model_names:
-            abort(
-                404, message=f"Model '{model_name}' not found in module '{module_name}'"
-            )
+        projectId, _ = _resolve_module(module_name, model_name)
 
         module_api_service.dynamic_api.delete_record(
             projectId=projectId, model_name=model_name, itemId=itemId

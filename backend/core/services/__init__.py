@@ -8,8 +8,8 @@ Struttura:
   - permission_service.py: Gestione permessi
 - tenant/: Servizi tenant
   - tenant_service.py: Gestione CRUD tenant
-  - tenant_context.py: Contesto richiesta
-  - query_filter.py: Filtri automatici
+  - tenant_context.py: Contesto richiesta (re-export)
+  - tenant/tenant_filter.py: Filtri automatici
 """
 from backend.core.services.tenant_context import (
     TenantContext,

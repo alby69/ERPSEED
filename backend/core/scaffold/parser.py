@@ -4,7 +4,7 @@ Parses YAML declarative templates and converts them into CQRS scaffold commands.
 """
 import os
 import yaml
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
 from backend.core.scaffold.commands import (
     RegisterEntityCommand,

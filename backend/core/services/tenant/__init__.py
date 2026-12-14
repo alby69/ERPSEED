@@ -4,7 +4,7 @@ Contiene i servizi per la gestione dei tenant.
 
 Struttura:
 - tenant_service.py: Servizio principale per la gestione dei tenant (gia' esistente)
-- tenant_context.py: Contesto del tenant per la richiesta corrente (legacy, usa tenant_filter.py)
+- tenant_context.py: Contesto del tenant per la richiesta corrente (re-export)
 - tenant_filter.py: Filtri automatici per queries + Context unificato
 
 Esportazioni:

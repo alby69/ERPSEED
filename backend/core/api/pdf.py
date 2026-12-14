@@ -2,7 +2,7 @@
 PDF Generation API per ERPSeed
 Endpoint per generazione PDF di documenti
 """
-from flask import request, send_file, abort
+from flask import request, abort
 from flask.views import MethodView
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity

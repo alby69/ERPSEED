@@ -69,10 +69,9 @@ class DefineRelationCommand(Command):
 
 
 @dataclass
-class ScaffoldBackendCommand(Command):
-    """
-    Command to trigger backend code scaffolding (SQLAlchemy models, Marshmallow schemas, CQRS handlers).
-    """
+class _ScaffoldModuleCommand(Command):
+    """Shared payload for commands that scaffold a module entity."""
+
     module: str = ""
     entity: str = ""
     fields: List[Dict[str, Any]] = field(default_factory=list)
@@ -93,27 +92,17 @@ class ScaffoldBackendCommand(Command):
 
 
 @dataclass
-class ScaffoldFrontendCommand(Command):
+class ScaffoldBackendCommand(_ScaffoldModuleCommand):
+    """
+    Command to trigger backend code scaffolding (SQLAlchemy models, Marshmallow schemas, CQRS handlers).
+    """
+
+
+@dataclass
+class ScaffoldFrontendCommand(_ScaffoldModuleCommand):
     """
     Command to trigger frontend code scaffolding (Ant Design pages, form validation, API clients).
     """
-    module: str = ""
-    entity: str = ""
-    fields: List[Dict[str, Any]] = field(default_factory=list)
-    relations: List[Dict[str, Any]] = field(default_factory=list)
-
-    def to_payload(self) -> Dict[str, Any]:
-        return {
-            "module": self.module,
-            "entity": self.entity,
-            "fields": self.fields,
-            "relations": self.relations,
-        }
-
-    def to_dict(self) -> Dict[str, Any]:
-        d = super().to_dict()
-        d.update(self.to_payload())
-        return d
 
 
 @dataclass

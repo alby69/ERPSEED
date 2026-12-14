@@ -1,5 +1,5 @@
 from .application.handlers import RecordCommandHandler
-from .application.commands.record_commands import CreateRecordCommand, UpdateRecordCommand, DeleteRecordCommand
+from .application.commands.record_commands import CreateRecordCommand
 from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
 class DynamicApiServiceWrapper:

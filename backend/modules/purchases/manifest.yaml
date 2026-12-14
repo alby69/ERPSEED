@@ -19,3 +19,8 @@ permissions:
   - purchases.order.read
   - purchases.order.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.purchases.api.rest_api
+      name: api_purchases
+      url_prefix: /api/v1/purchases

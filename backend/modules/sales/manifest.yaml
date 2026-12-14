@@ -19,3 +19,8 @@ permissions:
   - sales.order.read
   - sales.order.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.sales.api.rest_api
+      name: api_sales
+      url_prefix: /api/v1/sales

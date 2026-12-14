@@ -13,3 +13,8 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.relationship_manager.routes
+      attribute: relmgr_blp
+      url_prefix: /api/v1

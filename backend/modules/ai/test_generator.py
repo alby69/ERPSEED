@@ -291,7 +291,7 @@ class AITestGenerator:
     def _generate_sample_data(
         self,
         fields: List,
-        operation: str,
+
         exclude: List[str] = None,
         invalid_field: str = None,
     ) -> Dict:

@@ -440,35 +440,9 @@ What would you like me to create or modify? I'll analyze the project context and
 
             # Handle already-parsed tool calls from _call_llm_with_tools
             if "tool_calls" in response:
-                tool_calls = response["tool_calls"]
-                results = []
-
-                for tool_call in tool_calls:
-                    # Already processed result from _handle_tool_calls
-                    if "result" in tool_call:
-                        results.append(tool_call)
-                        continue
-
-                    tool_name = tool_call.get("name") or tool_call.get(
-                        "function", {}
-                    ).get("name")
-                    tool_args = tool_call.get("arguments") or json.loads(
-                        tool_call.get("function", {}).get("arguments", "{}")
-                    )
-
-                    logger.info(f"AI used tool: {tool_name}")
-
-                    if tool_name == "generate_json":
-                        result = self._generate_config_internal(
-                            tool_args.get("user_request", user_request), projectId
-                        )
-                        results.append({"tool": "generate_json", "result": result})
-
-                    elif tool_name == "apply_config":
-                        result = self._apply_config_internal(
-                            tool_args.get("config", {}), projectId, userId
-                        )
-                        results.append({"tool": "apply_config", "result": result})
+                results = self._execute_builtin_tool_calls(
+                    response["tool_calls"], user_request, projectId, userId
+                )
 
                 if results:
                     config = results[0].get("result", {}).get("config")
@@ -487,26 +461,9 @@ What would you like me to create or modify? I'll analyze the project context and
 
                 # Check if AI used a tool
                 if "tool_calls" in message:
-                    tool_calls = message["tool_calls"]
-                    results = []
-
-                    for tool_call in tool_calls:
-                        tool_name = tool_call["function"]["name"]
-                        tool_args = json.loads(tool_call["function"]["arguments"])
-
-                        logger.info(f"AI used tool: {tool_name}")
-
-                        if tool_name == "generate_json":
-                            result = self._generate_config_internal(
-                                tool_args.get("user_request", user_request), projectId
-                            )
-                            results.append({"tool": "generate_json", "result": result})
-
-                        elif tool_name == "apply_config":
-                            result = self._apply_config_internal(
-                                tool_args.get("config", {}), projectId, userId
-                            )
-                            results.append({"tool": "apply_config", "result": result})
+                    results = self._execute_builtin_tool_calls(
+                        message["tool_calls"], user_request, projectId, userId
+                    )
 
                     if results:
                         return {
@@ -524,6 +481,37 @@ What would you like me to create or modify? I'll analyze the project context and
         except Exception as e:
             logger.error(f"Error handling response: {e}")
             return {"success": False, "error": str(e)}
+
+    def _execute_builtin_tool_calls(
+        self, tool_calls, user_request: str, projectId: int, userId: Optional[int]
+    ) -> list:
+        """Normalize and execute the built-in AI tool calls."""
+        results = []
+        for tool_call in tool_calls:
+            if "result" in tool_call:
+                results.append(tool_call)
+                continue
+
+            tool_name = tool_call.get("name") or tool_call.get("function", {}).get(
+                "name"
+            )
+            tool_args = tool_call.get("arguments") or json.loads(
+                tool_call.get("function", {}).get("arguments", "{}")
+            )
+            logger.info(f"AI used tool: {tool_name}")
+
+            if tool_name == "generate_json":
+                result = self._generate_config_internal(
+                    tool_args.get("user_request", user_request), projectId
+                )
+                results.append({"tool": "generate_json", "result": result})
+            elif tool_name == "apply_config":
+                result = self._apply_config_internal(
+                    tool_args.get("config", {}), projectId, userId
+                )
+                results.append({"tool": "apply_config", "result": result})
+
+        return results
 
     def _generate_config_internal(self, user_request: str, projectId: int) -> Dict:
         """Internal method to generate config"""

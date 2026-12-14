@@ -13,3 +13,14 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.builder.api
+      name: api_builder
+      url_prefix: /api/v1/builder
+    - module: backend.modules.builder.sys_api
+      name: api_builder_init
+      url_prefix: /api/v1
+    - module: backend.modules.builder.api
+      name: api_marketplace_builder
+      url_prefix: /api/v1/marketplace/builder

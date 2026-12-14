@@ -45,6 +45,37 @@ def _clear_comuni_cache():
     _comuni_cache = None
 
 
+def _geocode_nominatim(indirizzo):
+    """Geocode a free-form Italian address through Nominatim."""
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={
+                "q": indirizzo + ", Italia",
+                "format": "json", "limit": 1,
+                "addressdetails": 1, "countrycodes": "it"
+            },
+            headers={"User-Agent": "ERPSeed/1.0"},
+            timeout=10
+        )
+        resp.raise_for_status()
+        data = resp.json()
+    except Exception:
+        return None
+
+    if not data:
+        return None
+
+    r = data[0]
+    return {
+        "latitudine": float(r.get("lat", 0)),
+        "longitudine": float(r.get("lon", 0)),
+        "indirizzo_formattato": r.get("display_name", ""),
+        "qualita": r.get("importance", 0),
+        "fonte": "nominatim",
+    }
+
+
 @geografico_blp.route("/indirizzi/regioni")
 class RegioniView(MethodView):
     def get(self):
@@ -114,30 +145,9 @@ class Geocodifica(MethodView):
         )
 
         if has_street:
-            try:
-                resp = requests.get(
-                    "https://nominatim.openstreetmap.org/search",
-                    params={
-                        "q": indirizzo + ", Italia",
-                        "format": "json", "limit": 1,
-                        "addressdetails": 1, "countrycodes": "it"
-                    },
-                    headers={"User-Agent": "ERPSeed/1.0"},
-                    timeout=10
-                )
-                resp.raise_for_status()
-                data = resp.json()
-                if data:
-                    r = data[0]
-                    return jsonify({
-                        "latitudine": float(r.get("lat", 0)),
-                        "longitudine": float(r.get("lon", 0)),
-                        "indirizzo_formattato": r.get("display_name", ""),
-                        "qualita": r.get("importance", 0),
-                        "fonte": "nominatim"
-                    })
-            except Exception:
-                pass
+            result = _geocode_nominatim(indirizzo)
+            if result:
+                return jsonify(result)
 
         comuni_db = _load_comuni_cache()
         for c in comuni_db:
@@ -159,30 +169,9 @@ class Geocodifica(MethodView):
                     "qualita": 0.9, "fonte": "db"
                 })
 
-        try:
-            resp = requests.get(
-                "https://nominatim.openstreetmap.org/search",
-                params={
-                    "q": indirizzo + ", Italia",
-                    "format": "json", "limit": 1,
-                    "addressdetails": 1, "countrycodes": "it"
-                },
-                headers={"User-Agent": "ERPSeed/1.0"},
-                timeout=10
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            if data:
-                r = data[0]
-                return jsonify({
-                    "latitudine": float(r.get("lat", 0)),
-                    "longitudine": float(r.get("lon", 0)),
-                    "indirizzo_formattato": r.get("display_name", ""),
-                    "qualita": r.get("importance", 0),
-                    "fonte": "nominatim"
-                })
-        except Exception:
-            pass
+        result = _geocode_nominatim(indirizzo)
+        if result:
+            return jsonify(result)
 
         return jsonify({"error": "Indirizzo non trovato"}), 404
 

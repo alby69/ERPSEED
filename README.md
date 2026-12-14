@@ -102,9 +102,9 @@ Ingresso unico: [docs/INDEX.md](docs/INDEX.md).
 
 ### Roadmap corrente
 
-**Feature freeze Fase 7.** Completati: Fase 7.0 (tranne metadati GitHub esterni), 7.3, 7.4, 7.5; **7.1 parziale**; **7.2 parziale**; **7.6 parziale**; Fasi 8–12 pendenti.
+**Feature freeze Fase 7.** Completati: Fase 7.0 (tranne metadati GitHub esterni), 7.1, 7.3, 7.4, 7.5; **7.2 parziale** (fusione fisica `ModuleRecord` e layout uniforme aperti); **7.6 parziale** (`jscpd` **2.91 %** < 3 %, restano `ruff`/`mypy` full-repo e riduzione LOC −15 %); Fasi 8–12 pendenti.
 
-Dettaglio sintetico in [Roadmap](docs/ROADMAP.md); specifica in [TECHNICAL_SPEC_ENTERPRISE](docs/TECHNICAL_SPEC_ENTERPRISE.md); decisioni e verifiche in [CHANGELOG](CHANGELOG.md). **39 moduli** hanno `manifest.yaml`; `ModuleRegistry` risolve grafo `text` / `mermaid`. Modelli legacy `backend/models`, `backend/plugins`, `Modulo`, `ModuloAttivato` sono rimossi.
+Dettaglio sintetico in [Roadmap](docs/ROADMAP.md); specifica in [TECHNICAL_SPEC_ENTERPRISE](docs/TECHNICAL_SPEC_ENTERPRISE.md); decisioni e verifiche in [CHANGELOG](CHANGELOG.md). **39 moduli** hanno `manifest.yaml`; `ModuleRegistry` risolve grafo `text` / `mermaid` e carica solo i blueprint dei moduli abilitati. Modelli legacy `backend/models`, `backend/plugins`, `Modulo`, `ModuloAttivato` sono rimossi.
 
 Scelte rapide:
 - [Avviare](docs/GETTING_STARTED.md)

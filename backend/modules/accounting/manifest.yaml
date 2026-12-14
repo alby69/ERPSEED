@@ -17,3 +17,7 @@ permissions:
   - accounting.read
   - accounting.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.accounting.api
+      url_prefix: /api/v1/accounting

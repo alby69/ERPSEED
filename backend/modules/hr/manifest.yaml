@@ -14,3 +14,7 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.hr.api
+      url_prefix: /api/v1/hr

@@ -13,3 +13,10 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.ai.rest_api
+      name: api_ai
+      url_prefix: /api/v1/ai
+    - module: backend.modules.ai.api.capabilities_api
+      name: api_capabilities

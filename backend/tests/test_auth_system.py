@@ -1,29 +1,6 @@
-import pytest
-import os
-from backend import create_app
-from backend.extensions import db
 from backend.modules.users.infrastructure.models import User
 from backend.core.models import Tenant
 from backend.core.services import AuthService
-
-@pytest.fixture
-def app():
-    os.environ["JWT_SECRET_KEY"] = "test-secret-key-very-long-and-secure-enough"
-    app = create_app("sqlite:///:memory:")
-    app.config.update({
-        "TESTING": True,
-        "JWT_SECRET_KEY": "test-secret-key-very-long-and-secure-enough",
-    })
-
-    with app.app_context():
-        db.create_all()
-        yield app
-        db.session.remove()
-        db.drop_all()
-
-@pytest.fixture
-def client(app):
-    return app.test_client()
 
 def test_registration_and_login(client, app):
     # 1. Test Registration

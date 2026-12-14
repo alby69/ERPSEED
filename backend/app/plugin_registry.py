@@ -197,12 +197,14 @@ class PluginRegistry:
                 plugin.api = api
 
     @classmethod
-    def discover_plugins(cls, modules_dir=None):
+    def discover_plugins(cls, modules_dir=None, enabled=None):
         modules_dir = Path(modules_dir or MODULES_DIR)
         if not modules_dir.exists():
             return
         for item in sorted(os.listdir(modules_dir)):
             item_path = modules_dir / item
+            if enabled is not None and item not in enabled:
+                continue
             if item_path.is_dir() and not item.startswith("_"):
                 if (item_path / "plugin.py").exists():
                     cls._discover_plugin(item)
@@ -238,12 +240,14 @@ def register_plugin(plugin_class: Type[BasePlugin]):
     return plugin_class
 
 
-def create_plugin_manager(app=None, api=None, container=None):
-    """Create a plugin manager and enable every discovered module plugin."""
+def create_plugin_manager(app=None, api=None, container=None, enabled_modules=None):
+    """Create a plugin manager and enable discovered plugins of enabled modules."""
     manager = PluginRegistry()
     if app:
-        manager.discover_plugins()
+        manager.discover_plugins(enabled=enabled_modules)
         for name in list(manager._plugin_classes):
+            if enabled_modules is not None and name not in enabled_modules:
+                continue
             try:
                 manager.enable(name, app=app, db=None, api=api)
             except Exception as exc:  # pragma: no cover - defensive startup log

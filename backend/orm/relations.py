@@ -169,7 +169,7 @@ class RelationHandler:
         """
         from backend.modules.builder.infrastructure.models import SysField, SysModel
         from backend.extensions import db
-        from sqlalchemy import table as sa_table, column, select, join
+        from sqlalchemy import column, select, join
 
         # Get the field definition
         sys_field = (

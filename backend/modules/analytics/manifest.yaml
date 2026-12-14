@@ -16,3 +16,9 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.analytics.api.dashboard_api
+      url_prefix: /api/v1/dashboards
+    - module: backend.modules.analytics.api.rest_api
+      url_prefix: /api/v1/analytics

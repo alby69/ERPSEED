@@ -2,7 +2,7 @@ import os
 import csv
 import io
 from werkzeug.utils import secure_filename
-from flask import request, current_app, make_response
+from flask import request, current_app
 from flask.views import MethodView
 from flask_jwt_extended import jwt_required
 from sqlalchemy import or_, func, inspect

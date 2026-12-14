@@ -14,3 +14,25 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.entities.routes
+      attribute: soggetto_blp
+      url_prefix: /api/v1
+    - module: backend.modules.entities.routes
+      attribute: ruolo_blp
+      url_prefix: /api/v1
+    - module: backend.modules.entities.routes
+      attribute: indirizzo_blp
+      url_prefix: /api/v1
+    - module: backend.modules.entities.routes
+      attribute: contatto_blp
+      url_prefix: /api/v1
+    - module: backend.modules.entities.vie_routes
+      attribute: vie_blp
+    - module: backend.modules.entities.indirizzo_geografico
+      attribute: geografico_blp
+      url_prefix: /api/v1
+    - module: backend.modules.entities.comuni_routes
+      attribute: comuni_blp
+      url_prefix: /api/v1

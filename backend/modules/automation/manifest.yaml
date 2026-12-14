@@ -12,3 +12,9 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.automation.api.webhooks_api
+      url_prefix: /api/v1/webhooks
+    - module: backend.modules.automation.api.workflows_api
+      url_prefix: /api/v1/workflows

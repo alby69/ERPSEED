@@ -4,19 +4,7 @@ Verifica CRUD fatture, emissione, cancellazione, pagamento
 e creazione da ordine vendita.
 """
 
-
-def _create_soggetto(client, auth_headers):
-    payload = {
-        "tipo_soggetto": "persona_giuridica",
-        "nome": "Cliente",
-        "ragione_sociale": "Cliente Test Srl",
-        "codice_fiscale": "RSSMRA85M01H501Z",
-        "partita_iva": "01234567890",
-    }
-    resp = client.post("/api/v1/soggetti", json=payload, headers=auth_headers)
-    if resp.status_code == 201:
-        return resp.get_json()
-    return None
+from backend.tests.helpers import create_soggetto
 
 
 def _create_invoice(client, auth_headers, party_id):
@@ -34,8 +22,8 @@ def _create_invoice(client, auth_headers, party_id):
 
 
 def test_create_invoice(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     invoice = _create_invoice(client, auth_headers, party_id)
     assert invoice.get("id") is not None
     assert invoice.get("status") in ("draft", "issued")
@@ -47,8 +35,8 @@ def test_list_invoices(client, auth_headers):
 
 
 def test_get_invoice(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = _create_invoice(client, auth_headers, party_id)
     inv_id = created.get("id")
     if not inv_id:
@@ -59,8 +47,8 @@ def test_get_invoice(client, auth_headers):
 
 
 def test_issue_invoice(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = _create_invoice(client, auth_headers, party_id)
     inv_id = created.get("id")
     if not inv_id:
@@ -72,8 +60,8 @@ def test_issue_invoice(client, auth_headers):
 
 
 def test_cancel_invoice(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = _create_invoice(client, auth_headers, party_id)
     inv_id = created.get("id")
     if not inv_id:
@@ -84,8 +72,8 @@ def test_cancel_invoice(client, auth_headers):
 
 
 def test_pay_invoice(client, auth_headers):
-    party = _create_soggetto(client, auth_headers)
-    party_id = party.get("id", 1) if party else 1
+    party = create_soggetto(client, auth_headers)
+    party_id = party.get("id", 1)
     created = _create_invoice(client, auth_headers, party_id)
     inv_id = created.get("id")
     if not inv_id:

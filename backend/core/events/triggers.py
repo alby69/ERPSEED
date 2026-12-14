@@ -14,6 +14,7 @@ def trigger_webhook(event: str, data: dict, async_mode: bool = True):
     legacy ``async_mode`` flag is accepted for backwards compatibility and no
     longer changes dispatch.
     """
+    _ = async_mode
     try:
         from backend.shared.events import DomainEvent, get_event_bus
 

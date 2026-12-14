@@ -106,7 +106,7 @@ class StreamingLLMAdapter(LLMAdapter):
         model: str = None,
         temperature: float = 0.3,
         max_tokens: int = 2000,
-        on_chunk: callable = None,
+
         **kwargs,
     ):
         """

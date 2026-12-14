@@ -5,7 +5,7 @@ Provides REST API to access ProductService functionality.
 """
 
 from flask.views import MethodView
-from flask import request, make_response, jsonify
+from flask import request, jsonify
 from flask_smorest import Blueprint, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 

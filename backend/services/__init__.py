@@ -1,5 +1,7 @@
-"""
-Services package - Centralized business logic with proxy support for backward compatibility.
+"""Backward-compatible service proxies.
+
+The concrete implementations live in the owning modules; this package only
+keeps lazy proxies for callers that still import from ``backend.services``.
 """
 
 from backend.core.services.base import BaseService

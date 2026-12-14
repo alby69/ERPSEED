@@ -18,3 +18,6 @@ permissions:
   - mrp.read
   - mrp.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.mrp.api

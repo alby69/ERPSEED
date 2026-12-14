@@ -64,7 +64,7 @@ python -m backend.cli scaffold_module --name Vehicle --type simple
 python -m backend.cli scaffold_module --name Vehicle --type cqrs
 ```
 
-Esegui dalla radice repository con `PYTHONPATH=.`. `scaffold_module` fallisce se la cartella esiste. `cqrs` genera domain/application/infrastructure/container, **non** genera automaticamente `manifest.yaml`, migrazione o registrazione app. Registra modelli, blueprint, manifest e migration secondo pattern di un modulo reale.
+Esegui dalla radice repository con `PYTHONPATH=.`. `scaffold_module` fallisce se la cartella esiste. `cqrs` genera domain/application/infrastructure/container, **non** genera automaticamente `manifest.yaml`, migrazione o registrazione app. Registra modelli, migration e blueprint nel `manifest.yaml` del modulo (`api.blueprints`): il `CompositionRoot` li carica solo se il modulo è abilitato. Non aggiungere blueprint di modulo a `backend/__init__.py`.
 
 ### CQRS minimale
 

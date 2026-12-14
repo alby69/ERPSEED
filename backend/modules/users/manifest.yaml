@@ -13,3 +13,8 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.users.api.rest_api
+      name: api_users
+      url_prefix: /api/v1/users

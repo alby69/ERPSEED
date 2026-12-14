@@ -11,3 +11,7 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.logistics.api
+      attribute: logistics_blp

@@ -11,6 +11,7 @@ It provides:
 from typing import Dict, Any, Optional, List
 import logging
 
+from backend.extensions import db
 from backend.orm.registry import get_registry
 from backend.orm.query import QueryBuilder
 
@@ -140,6 +141,29 @@ class DynamicModelProxy:
         self.model_name = model_name
         self.env = env
 
+    def _resolve_model(self):
+        """Load the SysModel definition for this proxy."""
+        from backend.modules.builder.infrastructure.models import SysModel
+
+        sys_model = SysModel.query.filter(
+            SysModel.technical_name == self.model_name,
+            SysModel.projectId == self.env.projectId,
+        ).first()
+
+        if not sys_model:
+            raise ValueError(f"Model not found: {self.model_name}")
+
+        return sys_model
+
+    @staticmethod
+    def _resolve_table(sys_model):
+        """Return the physical table backing a SysModel."""
+        table = db.metadata.tables.get(sys_model.table_name)
+        if not table:
+            raise ValueError(f"Table not found: {sys_model.table_name}")
+
+        return table
+
     def search(
         self, domain: List = None, offset: int = 0, limit: int = None, order: str = None
     ) -> List[Dict]:
@@ -179,25 +203,14 @@ class DynamicModelProxy:
         Returns:
             ID of the created record
         """
-        from backend.modules.builder.infrastructure.models import SysModel
-        from backend.extensions import db
-
         # Get the SysModel definition
-        sys_model = SysModel.query.filter(
-            SysModel.technical_name == self.model_name,
-            SysModel.projectId == self.env.projectId,
-        ).first()
-
-        if not sys_model:
-            raise ValueError(f"Model not found: {self.model_name}")
+        sys_model = self._resolve_model()
 
         # Validate values
         self._validate(sys_model, vals)
 
         # Create the record in the dynamic table
-        table = db.metadata.tables.get(sys_model.table_name)
-        if not table:
-            raise ValueError(f"Table not found: {sys_model.table_name}")
+        table = self._resolve_table(sys_model)
 
         # Add tenant_id if present
         if "tenant_id" in table.columns:
@@ -218,23 +231,12 @@ class DynamicModelProxy:
         Returns:
             True if successful
         """
-        from backend.modules.builder.infrastructure.models import SysModel
-        from backend.extensions import db
-
-        sys_model = SysModel.query.filter(
-            SysModel.technical_name == self.model_name,
-            SysModel.projectId == self.env.projectId,
-        ).first()
-
-        if not sys_model:
-            raise ValueError(f"Model not found: {self.model_name}")
+        sys_model = self._resolve_model()
 
         # Validate values
         self._validate(sys_model, vals, update=True)
 
-        table = db.metadata.tables.get(sys_model.table_name)
-        if not table:
-            raise ValueError(f"Table not found: {sys_model.table_name}")
+        table = self._resolve_table(sys_model)
 
         db.session.execute(table.update().where(table.c.id.in_(ids)).values(**vals))
         db.session.flush()
@@ -250,20 +252,8 @@ class DynamicModelProxy:
         Returns:
             True if successful
         """
-        from backend.modules.builder.infrastructure.models import SysModel
-        from backend.extensions import db
-
-        sys_model = SysModel.query.filter(
-            SysModel.technical_name == self.model_name,
-            SysModel.projectId == self.env.projectId,
-        ).first()
-
-        if not sys_model:
-            raise ValueError(f"Model not found: {self.model_name}")
-
-        table = db.metadata.tables.get(sys_model.table_name)
-        if not table:
-            raise ValueError(f"Table not found: {sys_model.table_name}")
+        sys_model = self._resolve_model()
+        table = self._resolve_table(sys_model)
 
         db.session.execute(table.delete().where(table.c.id.in_(ids)))
         db.session.flush()
@@ -280,20 +270,8 @@ class DynamicModelProxy:
         Returns:
             List of record dictionaries
         """
-        from backend.modules.builder.infrastructure.models import SysModel
-        from backend.extensions import db
-
-        sys_model = SysModel.query.filter(
-            SysModel.technical_name == self.model_name,
-            SysModel.projectId == self.env.projectId,
-        ).first()
-
-        if not sys_model:
-            raise ValueError(f"Model not found: {self.model_name}")
-
-        table = db.metadata.tables.get(sys_model.table_name)
-        if not table:
-            raise ValueError(f"Table not found: {sys_model.table_name}")
+        sys_model = self._resolve_model()
+        table = self._resolve_table(sys_model)
 
         query = table.select().where(table.c.id.in_(ids))
 

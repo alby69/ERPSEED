@@ -85,6 +85,8 @@ backend/modules/<nome>/
 
 **Rimossi e vietati:** `backend/models/`, `backend/models.py`, `backend/plugins/`, bus eventi paralleli, plugin legacy `backend.plugins`. Lifecycle legacy usa `backend.app.plugin_registry`, non un secondo registro.
 
+**Caricamento moduli.** `ModuleRegistry` legge i manifest, valida dipendenze/versioni e stato `backend/instance/modules.yaml`. Il `CompositionRoot` registra solo i blueprint dichiarati in `api.blueprints` dei moduli abilitati, in ordine topologico; listener e `plugin.py` opzionali seguono lo stesso stato. Nessun blueprint di modulo va aggiunto a `backend/__init__.py`.
+
 ## Comunicazione tra moduli
 
 1. Letture sincrone: porte `typing.Protocol`, implementazioni infrastructure iniettate dal composition root; niente import tra moduli di dominio o accesso ai modelli altrui.

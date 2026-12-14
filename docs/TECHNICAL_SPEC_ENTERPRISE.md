@@ -15,9 +15,10 @@
 
 - **Fase 7.0:** audit baseline, controlli confini, documentazione, no credenziali admin, PostgreSQL CI; punti residui in roadmap (es. GitHub metadata).
 - **Fase 7.1:** `backend/kernel`, `backend/app`, `ModuleRegistry`, manifest, CLI moduli, composition root; Fase 7.2 ha rimosso modelli/plugin legacy.
-- **Fase 7.2:** modelli proprietari per modulo, `backend/models*` / `backend/plugins` rimossi, `backend.plugins` / `backend.models` vietati; `inventory` unico; `Modulo`/`ModuloAttivato` legacy rimossi e seed su `ModuleDefinition` + `TenantModule`; consolidamento `Module`, `ModuleDefinition`, `TenantModule`, layout e manifest resta in lavorazione.
+- **Fase 7.2:** modelli proprietari per modulo, `backend/models*` / `backend/plugins` rimossi, `backend.plugins` / `backend.models` vietati; `inventory` unico; `Modulo`/`ModuloAttivato` legacy rimossi e seed su `ModuleDefinition` + `TenantModule`; restano aperti la fusione fisica in `ModuleRecord`, il layout uniforme e l'ordine di migrazione foglie → centro.
 - **Fase 7.3:** porte `Protocol`, outbox transazionale, eventi Sales/Products/Purchases/Tax, `outbox_event`, `processed_event`, consumer unici + idempotenza, relay schedulato, contratti eventi versionati, policy tenant, scaffold CQRS. [ADR 0004](adr/0004-domain-events-single-bus.md).
-- **Non ancora completate:** Fase 7.4 fonte schema unica; Fase 7.5 frontend senza logica di dominio; Fase 7.6 igiene codice; Fasi 8-12. In particolare **no claim** RLS, `Money` ovunque, ledger immutabile, `contracts/events` per migrazione automatica client, relay exactly-once: consegna outbox at-least-once + consumer idempotenti.
+- **Fase 7.4 / 7.5:** completate (compilatore schema unico e frontend senza logica di dominio).
+- **Fase 7.6:** parziale; duplicazione `jscpd` full-repo scesa a **2.91 %** (< 3 %), suite **298 passed**, route **363** e tabelle **132** invariate. Restano aperti `ruff`/`mypy` full-repo, riduzione LOC −15 % (oggi circa −4,4 %) e `vulture`/coverage modulo per modulo. Fasi 8-12 aperte. In particolare **no claim** RLS, `Money` ovunque, ledger immutabile, `contracts/events` per migrazione automatica client, relay exactly-once: consegna outbox at-least-once + consumer idempotenti.
 - Contratto eventi corrente non richiede nuovi eventi temporanei di test; i contratti `@1` pubblici vivono in `contracts/events/`, breaking change `@2`.
 
 ---
@@ -217,7 +218,17 @@ migrations: migrations/
 - `erpseed modules list|enable|disable|graph` funziona da CLI e produce il grafo delle dipendenze (testo/Mermaid).
 - `enable`/`disable` persistono lo stato globale in `backend/instance/modules.yaml` (override: `ERPSEED_MODULES_STATE`); il composition root rilegge e valida lo stato all'avvio.
 
-**Migrazione in corso.** Finché i blueprint legacy sono registrati direttamente da `backend/__init__.py`, questo stato non rimuove route dall'applicazione: il caricamento selettivo dei moduli dipende dalla migrazione dei moduli e dei relativi adapter (SPEC-03).
+**Blueprint.** Ogni modulo dichiara i propri adapter HTTP nel manifest, così il composition root li carica solo se il modulo è abilitato:
+
+```yaml
+api:
+  blueprints:
+    - module: backend.modules.sales.api.rest_api
+      name: api_sales
+      url_prefix: /api/v1/sales
+```
+
+`name`, `attribute` (default `blp`) e `url_prefix` sono opzionali. Il registro rifiuta import path esterni al package del modulo. I blueprint core restano registrati dal composition root; `backend/__init__.py` non contiene più blueprint dei moduli.
 
 ### 6.2 SPEC-02 — Confini imposti da CI (fitness functions)
 
@@ -586,8 +597,8 @@ Output atteso: `docs/audit/AUDIT_BASELINE.md` con i numeri di partenza.
 | Metrica | Baseline | Obiettivo |
 | --- | --- | --- |
 | Violazioni di confine tra moduli (import-linter) | da misurare (A2) | **0** |
-| Percentuale di codice duplicato (`jscpd`) | da misurare (A3) | **< 3 %** |
-| Righe totali backend | da misurare | **−15 %** a parità di funzioni |
+| Percentuale di codice duplicato (`jscpd`) | 5,04 % (pre-7.6) → **2,91 %** | **< 3 %** |
+| Righe totali backend | 56.899 → **54.378** (≈ −4,4 %) | **−15 %** a parità di funzioni |
 | Meccanismi di estensione | 3 | **1** |
 | Generatori di schema | 3 | **1** (due modalità) |
 | Bus eventi | ≥ 2 (ipotesi) | **1** |

@@ -55,7 +55,7 @@ def test_flask_outbox_relay_limit(app):
 def test_relay_periodically_runs_n_passes(app, monkeypatch):
     calls = []
 
-    def fake_relay_once(app_obj, limit=100):
+    def fake_relay_once(_app_obj, limit=100):
         calls.append(limit)
         return len(calls)
 

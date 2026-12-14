@@ -14,6 +14,8 @@ import re
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
+from backend.extensions import db
+
 logger = logging.getLogger(__name__)
 
 
@@ -652,26 +654,32 @@ class UIToolExecutor:
             logger.error(f"Error creating view: {e}")
             return {"success": False, "error": str(e)}
 
+    @staticmethod
+    def _load_view_config(sys_view) -> Dict:
+        config = (
+            json.loads(sys_view.config)
+            if isinstance(sys_view.config, str)
+            else sys_view.config
+        )
+        return config or {}
+
+    @staticmethod
+    def _save_view_config(sys_view, config: Dict) -> None:
+        sys_view.config = json.dumps(config)
+        db.session.commit()
+
     def add_ui_component(self, args: Dict, context: Dict) -> Dict:
         viewId = args.get("viewId")
         component = args.get("component")
 
         from backend.modules.builder.infrastructure.models import SysView
-        from backend.extensions import db
 
         sys_view = SysView.query.get(viewId)
         if not sys_view:
             return {"success": False, "error": f"View ID {viewId} not found."}
 
         try:
-            config = (
-                json.loads(sys_view.config)
-                if isinstance(sys_view.config, str)
-                else sys_view.config
-            )
-            if config is None:
-                config = {}
-
+            config = self._load_view_config(sys_view)
             components = config.get("components", [])
 
             # Generate ID if not present
@@ -680,9 +688,7 @@ class UIToolExecutor:
 
             components.append(component)
             config["components"] = components
-
-            sys_view.config = json.dumps(config)
-            db.session.commit()
+            self._save_view_config(sys_view, config)
             return {"success": True, "message": f"Component added to view {viewId}."}
         except Exception as e:
             db.session.rollback()
@@ -694,25 +700,15 @@ class UIToolExecutor:
         components = args.get("components")
 
         from backend.modules.builder.infrastructure.models import SysView
-        from backend.extensions import db
 
         sys_view = SysView.query.get(viewId)
         if not sys_view:
             return {"success": False, "error": f"View ID {viewId} not found."}
 
         try:
-            config = (
-                json.loads(sys_view.config)
-                if isinstance(sys_view.config, str)
-                else sys_view.config
-            )
-            if config is None:
-                config = {}
-
+            config = self._load_view_config(sys_view)
             config["components"] = components
-
-            sys_view.config = json.dumps(config)
-            db.session.commit()
+            self._save_view_config(sys_view, config)
             return {
                 "success": True,
                 "message": f"View configuration updated for view {viewId}.",

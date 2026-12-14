@@ -21,7 +21,7 @@ from .extensions import db, socketio, api, jwt, ma, migrate, cache # Import cach
 # Import Core Middleware
 from .core.middleware.tenant_middleware import TenantMiddleware
 from .core.middleware.rate_limit import rate_limit_middleware
-from .core.services.query_filter import TenantQueryFilter, SoftDeleteFilter
+from .core.services.tenant.tenant_filter import TenantFilter, SoftDeleteFilter
 
 # Import new architectural components
 from backend.core.container import ServiceContainer
@@ -47,24 +47,6 @@ from backend.modules.outbox.infrastructure.models import OutboxEvent, ProcessedE
 # Import Core API blueprints
 from .core.api.auth import auth_bp as core_auth_bp
 from .core.api.document_totals import document_totals_bp
-from .modules.users.api.rest_api import blp as users_bp
-from .modules.projects.api.rest_api import blp as projects_bp
-from .modules.analytics.api.dashboard_api import blp as dashboard_bp
-from .modules.analytics.api.rest_api import blp as analytics_bp
-from .modules.dynamic_api.api.rest_api import blp as dynamic_api_bp
-from .modules.automation.api.webhooks_api import blp as webhooks_bp
-from .modules.automation.api.workflows_api import blp as workflows_bp
-
-# Import module blueprints (HR and Accounting are standard modules now)
-from .modules.accounting.api import blp as accounting_bp
-from .modules.hr.api import blp as hr_bp
-
-# Import purchases and builder APIs
-from .modules.purchases.api.rest_api import blp as purchases_bp
-from .modules.builder.api import blp as builder_bp
-from .modules.builder.sys_api import blp as builder_init_bp
-
-# Import Core API blueprints (additional)
 from .core.api.tenant import tenant_bp
 from .core.api.modules import blp as modules_bp
 from .core.api.system import blp as system_bp, global_blp as global_search_bp
@@ -73,48 +55,6 @@ from .core.api.test_runner import blp as test_runner_bp
 from .core.api.custom_modules import blp as custom_modules_bp
 from .core.api.module_api import blp as module_api_bp
 from .core.api.import_export import blp as import_export_bp
-
-# Import new service-based REST APIs
-from .modules.products.api.rest_api import blp as products_api_bp
-from .modules.sales.api.rest_api import blp as sales_api_bp
-from .modules.tax.api.rest_api import blp as tax_api_bp
-from .modules.product_categories.api import blp as product_categories_bp
-from .modules.uom.api import blp as uom_api_bp
-from .modules.pricing.api import blp as pricing_api_bp
-from .modules.invoicing.api.rest_api import blp as invoicing_api_bp
-from .modules.inventory.api import blp as inventory_management_bp
-from .modules.inventory.routes import blp as inventory_bp
-from .modules.goods_receipt.api import blp as goods_receipt_bp
-from .modules.maturities.api import blp as maturities_bp
-from .modules.crm.api import blp as crm_bp
-from .modules.contracts.api import blp as contracts_bp
-from .modules.manufacturing.api import blp as manufacturing_bp
-from .modules.project_management.api import blp as project_management_bp
-from .modules.report_designer.api import blp as report_designer_bp
-from .modules.vat.api import blp as vat_bp
-from .modules.riba.api import blp as riba_bp
-from .modules.lot.api import blp as lot_bp
-from .modules.purchase_requests.api import blp as purchase_requests_bp
-from .modules.purchase_returns.api import blp as purchase_returns_bp
-from .modules.mrp.api import blp as mrp_bp
-from .modules.fattura_elettronica.api import blp as fattura_elettronica_bp
-
-# Import Entities (Vision Archetypes)
-from .modules.entities.routes import (
-    soggetto_blp,
-    ruolo_blp,
-    indirizzo_blp,
-    contatto_blp,
-)
-from .modules.entities.vie_routes import vie_blp
-from .modules.geografia.routes import (
-    nazioni_blp,
-    regioni_blp,
-    province_blp,
-    comuni_geo_blp,
-)
-from .modules.entities.indirizzo_geografico import geografico_blp
-from .modules.entities.comuni_routes import comuni_blp
 
 # Import Builder Models (Archetype, Component, Block)
 from .modules.builder.models import (
@@ -135,28 +75,8 @@ from .marketplace.models import (
     create_default_categories,
 )
 
-# Import Builder API
-from .modules.builder.api import blp as builder_api_blp
-
-# Import Marketplace API
+# Import Marketplace API (legacy platform package, not yet a module manifest)
 from .marketplace.api import blp as marketplace_api_blp
-
-# Import AI Assistant API
-from .modules.ai.rest_api import blp as ai_bp
-from .modules.ai.api.capabilities_api import blp as capabilities_bp
-
-# Import Relationship Manager API
-from .modules.relationship_manager.routes import relmgr_blp as relationship_manager_bp
-
-# Import Logistics API
-from .modules.logistics.api import logistics_blp
-
-# Import Visual Builder API
-from .modules.system_tools.api.visual_builder_api import blp as visual_builder_bp
-
-# Import Template API & Wizard API
-from .modules.system_tools.api.templates_api import blp as template_bp
-from .modules.wizard.api import blp as wizard_bp
 
 
 class CustomJSONProvider(DefaultJSONProvider):
@@ -299,23 +219,32 @@ def create_app(db_url=None):
     app.extensions["erpseed"] = composition_root
 
     from .shared.events.handlers.read_model_handler import register_read_model_handlers
-    from .modules.sales.listeners import register_sales_event_listeners
 
     register_read_model_handlers(event_bus)
-    register_sales_event_listeners(event_bus)
+    module_registry = composition_root.module_registry
+    if module_registry.is_enabled("sales"):
+        from .modules.sales.listeners import register_sales_event_listeners
 
-    from backend.modules.outbox.application.consumers import register_core_consumers
+        register_sales_event_listeners(event_bus)
 
-    register_core_consumers(event_bus)
+    if module_registry.is_enabled("outbox"):
+        from backend.modules.outbox.application.consumers import register_core_consumers
 
-    from backend.modules.outbox.cli import register_outbox_cli
+        register_core_consumers(event_bus)
 
-    register_outbox_cli(app)
+        from backend.modules.outbox.cli import register_outbox_cli
+
+        register_outbox_cli(app)
 
     container.register("event_bus", lambda: event_bus, singleton=True)
     container.register("db", lambda: db, singleton=True)
 
-    plugin_manager = create_plugin_manager(app=app, api=api, container=container)
+    plugin_manager = create_plugin_manager(
+        app=app,
+        api=api,
+        container=container,
+        enabled_modules=module_registry.enabled_names(),
+    )
     container.register("plugin_manager", lambda: plugin_manager, singleton=True)
     # --- End New System Init ---
 
@@ -400,7 +329,7 @@ def create_app(db_url=None):
     rate_limit_middleware(app)
 
     # --- Initialize Multi-tenant Filters ---
-    TenantQueryFilter.init_app(app)
+    TenantFilter.init_app(app)
     SoftDeleteFilter.init_app(app)
 
     # --- Initialize Tenant Middleware ---
@@ -423,7 +352,7 @@ def create_app(db_url=None):
     babel = Babel(app, locale_selector=get_locale)
 
     @jwt.expired_token_loader
-    def expired_token_callback(jwt_header, jwt_payload):
+    def expired_token_callback(_jwt_header, _jwt_payload):
         return jsonify(
             {"message": "The token has expired.", "error": "token_expired"}
         ), 401
@@ -484,101 +413,15 @@ def create_app(db_url=None):
         import_export_bp, url_prefix=f"{API_V1_PREFIX}/import-export"
     )
 
-    # Module APIs
-    api.register_blueprint(
-        users_bp, url_prefix=f"{API_V1_PREFIX}/users", name="api_users"
-    )
-    api.register_blueprint(
-        projects_bp, url_prefix=f"{API_V1_PREFIX}/projects", name="api_projects"
-    )
-    api.register_blueprint(accounting_bp, url_prefix=f"{API_V1_PREFIX}/accounting")
-    api.register_blueprint(hr_bp, url_prefix=f"{API_V1_PREFIX}/hr")
-    api.register_blueprint(
-        builder_bp, url_prefix=f"{API_V1_PREFIX}/builder", name="api_builder"
-    )
-    api.register_blueprint(
-        builder_init_bp, url_prefix=f"{API_V1_PREFIX}", name="api_builder_init"
-    )
-    api.register_blueprint(ai_bp, url_prefix=f"{API_V1_PREFIX}/ai", name="api_ai")
-    api.register_blueprint(capabilities_bp, name="api_capabilities")
-    api.register_blueprint(
-        products_api_bp, url_prefix=f"{API_V1_PREFIX}/products", name="api_products"
-    )
-    api.register_blueprint(
-        sales_api_bp, url_prefix=f"{API_V1_PREFIX}/sales", name="api_sales"
-    )
-    api.register_blueprint(
-        tax_api_bp, url_prefix=f"{API_V1_PREFIX}/tax-rates", name="api_tax"
-    )
-    api.register_blueprint(product_categories_bp)
-    api.register_blueprint(uom_api_bp)
-    api.register_blueprint(pricing_api_bp)
-    api.register_blueprint(invoicing_api_bp)
-    api.register_blueprint(inventory_management_bp)
-    api.register_blueprint(inventory_bp)
-    api.register_blueprint(goods_receipt_bp)
-    api.register_blueprint(maturities_bp)
-    api.register_blueprint(crm_bp)
-    api.register_blueprint(contracts_bp)
-    api.register_blueprint(manufacturing_bp)
-    api.register_blueprint(project_management_bp)
-    api.register_blueprint(report_designer_bp)
-    api.register_blueprint(vat_bp)
-    api.register_blueprint(riba_bp)
-    api.register_blueprint(lot_bp)
-    api.register_blueprint(purchase_requests_bp)
-    api.register_blueprint(purchase_returns_bp)
-    api.register_blueprint(mrp_bp)
-# Register Fattura Elettronica blueprint
-    api.register_blueprint(fattura_elettronica_bp)
-    api.register_blueprint(
-        purchases_bp, url_prefix=f"{API_V1_PREFIX}/purchases", name="api_purchases"
-    )
+    # Module APIs: declared in each enabled module's manifest.yaml
+    composition_root.register_blueprints(api)
 
-    # Feature APIs
-    api.register_blueprint(dashboard_bp, url_prefix=f"{API_V1_PREFIX}/dashboards")
-    api.register_blueprint(analytics_bp, url_prefix=f"{API_V1_PREFIX}/analytics")
-    api.register_blueprint(dynamic_api_bp)
-    api.register_blueprint(webhooks_bp, url_prefix=f"{API_V1_PREFIX}/webhooks")
-    api.register_blueprint(workflows_bp, url_prefix=f"{API_V1_PREFIX}/workflows")
-    api.register_blueprint(
-        visual_builder_bp, url_prefix=f"{API_V1_PREFIX}/visual-builder"
-    )
-    api.register_blueprint(template_bp, url_prefix=f"{API_V1_PREFIX}/templates")
-    api.register_blueprint(wizard_bp)
-
-    # Marketplace
-    api.register_blueprint(
-        builder_api_blp,
-        url_prefix=f"{API_V1_PREFIX}/marketplace/builder",
-        name="api_marketplace_builder",
-    )
+    # Marketplace (legacy platform package, not yet a module manifest)
     api.register_blueprint(
         marketplace_api_blp,
         url_prefix=f"{API_V1_PREFIX}/marketplace",
         name="api_marketplace",
     )
-
-    # Vision Entities (Archetypes)
-    api.register_blueprint(soggetto_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(ruolo_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(indirizzo_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(contatto_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(geografico_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(comuni_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(vie_blp)
-
-    # Geografia module
-    api.register_blueprint(nazioni_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(regioni_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(province_blp, url_prefix=f"{API_V1_PREFIX}")
-    api.register_blueprint(comuni_geo_blp, url_prefix=f"{API_V1_PREFIX}")
-
-    # Relationship Manager
-    api.register_blueprint(relationship_manager_bp, url_prefix=f"{API_V1_PREFIX}")
-
-    # Logistics
-    api.register_blueprint(logistics_blp)
 
     # --- Plugins loaded via create_plugin_manager in app initialization ---
     return app

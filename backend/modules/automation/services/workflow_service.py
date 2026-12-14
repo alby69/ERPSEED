@@ -166,6 +166,24 @@ class WorkflowService(BaseService):
         return None
 
     @staticmethod
+    def _resolve_record_target(step, config: dict, projectId: Optional[int]):
+        """Resolve the target model for a record step and validate the project."""
+        event = step.workflow.trigger_event
+        model_name = config.get(
+            "model_name"
+        ) or WorkflowService._extract_model_from_trigger(event)
+
+        if not model_name:
+            return None, {
+                "error": "Cannot determine model name. Specify model_name in step config."
+            }
+
+        if not projectId:
+            return None, {"error": "Project ID not available for this workflow."}
+
+        return model_name, None
+
+    @staticmethod
     def _execute_update_record(
         step, config: dict, data: dict, projectId: Optional[int] = None
     ) -> Dict[str, Any]:
@@ -173,18 +191,11 @@ class WorkflowService(BaseService):
         try:
             from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
-            event = step.workflow.trigger_event
-            model_name = config.get(
-                "model_name"
-            ) or WorkflowService._extract_model_from_trigger(event)
-
-            if not model_name:
-                return {
-                    "error": "Cannot determine model name. Specify model_name in step config."
-                }
-
-            if not projectId:
-                return {"error": "Project ID not available for this workflow."}
+            model_name, error = WorkflowService._resolve_record_target(
+                step, config, projectId
+            )
+            if error:
+                return error
 
             record_id = data.get("id") or config.get("record_id")
             if not record_id:
@@ -223,18 +234,11 @@ class WorkflowService(BaseService):
         try:
             from backend.modules.dynamic_api.services.dynamic_api_service import DynamicApiService
 
-            event = step.workflow.trigger_event
-            model_name = config.get(
-                "model_name"
-            ) or WorkflowService._extract_model_from_trigger(event)
-
-            if not model_name:
-                return {
-                    "error": "Cannot determine model name. Specify model_name in step config."
-                }
-
-            if not projectId:
-                return {"error": "Project ID not available for this workflow."}
+            model_name, error = WorkflowService._resolve_record_target(
+                step, config, projectId
+            )
+            if error:
+                return error
 
             create_data = config.get("data", {})
 

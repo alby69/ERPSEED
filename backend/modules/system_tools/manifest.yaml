@@ -11,3 +11,9 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.system_tools.api.visual_builder_api
+      url_prefix: /api/v1/visual-builder
+    - module: backend.modules.system_tools.api.templates_api
+      url_prefix: /api/v1/templates

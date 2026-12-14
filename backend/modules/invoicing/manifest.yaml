@@ -17,3 +17,6 @@ permissions:
   - invoicing.invoice.read
   - invoicing.invoice.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.invoicing.api.rest_api

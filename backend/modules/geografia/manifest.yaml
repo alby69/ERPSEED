@@ -11,3 +11,17 @@ consumes:
   events: []
 permissions: []
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.geografia.routes
+      attribute: nazioni_blp
+      url_prefix: /api/v1
+    - module: backend.modules.geografia.routes
+      attribute: regioni_blp
+      url_prefix: /api/v1
+    - module: backend.modules.geografia.routes
+      attribute: province_blp
+      url_prefix: /api/v1
+    - module: backend.modules.geografia.routes
+      attribute: comuni_geo_blp
+      url_prefix: /api/v1

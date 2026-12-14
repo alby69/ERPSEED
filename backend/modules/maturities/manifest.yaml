@@ -16,3 +16,6 @@ permissions:
   - maturities.read
   - maturities.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.maturities.api

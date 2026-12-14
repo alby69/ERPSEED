@@ -6,7 +6,6 @@ Implementa conversione SysModel -> tool definitions (Anthropic/OpenAI)
 import json
 import logging
 from typing import Dict, List, Any, Optional, Callable
-from functools import lru_cache
 from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)

@@ -15,3 +15,6 @@ permissions:
   - lot.read
   - lot.write
 migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.lot.api

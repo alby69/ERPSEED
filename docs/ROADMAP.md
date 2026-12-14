@@ -58,7 +58,7 @@ Fase 7.0 prepara baseline e sicurezza minime. Date indicative, ricalibrate con i
 
 *Obiettivo: struttura semplice, un solo posto per ogni cosa, confini imposti da macchina.*
 
-### 7.1 Kernel e composition root (SPEC-01, SPEC-02)
+### 7.1 Kernel e composition root (SPEC-01, SPEC-02) — completata
 
 - [x] `backend/kernel/`: eventi, comandi, `Money`, `Result`, errori, clock, ID; `backend/app/` composition root.
 - [x] `manifest.yaml` per tutti i **39** moduli; dipendenze, versioni, cicli; registro `ModuleRegistry`.
@@ -68,8 +68,8 @@ Fase 7.0 prepara baseline e sicurezza minime. Date indicative, ricalibrate con i
 - [x] **Grafo reale aciclico:** test scansiona import `backend.modules`; il `ModuleRegistry` rifiuta cicli di `requires`.
 - [x] Test verifica che ogni import cross-modulo di produzione sia dichiarato in `requires` / `optional`.
 - [x] Cicli rotti senza schema breaking: `entities ↔ sales`, `entities ↔ purchases`, `projects ↔ users`; adapter sales/purchases spostati fuori dai moduli di origine; `project_members` resta di proprietà di `projects`.
-- [ ] Caricamento esclusivamente tramite registro: blueprint legacy ancora registrati in `backend/__init__.py`.
-- [ ] `enable` / `disable` ancora non pilota il caricamento selettivo dei moduli.
+- [x] Caricamento esclusivamente tramite registro: i blueprint sono dichiarati in `api.blueprints` di ogni `manifest.yaml` e registrati dal `CompositionRoot`; nessun blueprint di modulo in `backend/__init__.py`.
+- [x] `enable` / `disable` pilota il caricamento selettivo dei moduli: blueprint, listener ed eventuali `plugin.py` dei moduli disabilitati non vengono caricati.
 
 ### 7.2 Consolidamento strutturale (SPEC-03)
 
@@ -79,11 +79,11 @@ Fase 7.0 prepara baseline e sicurezza minime. Date indicative, ricalibrate con i
 - [x] Accounting, HR, Inventory sono moduli standard; lifecycle opzionale in `backend.app.plugin_registry`.
 - [x] Un solo `inventory`; boundary `backend.models` / `backend.plugins` **0**.
 - [x] Legacy `Modulo` / `ModuloAttivato` rimossi; seed usa `ModuleDefinition` + `TenantModule`; niente drop implicito di tabelle su DB esistenti.
+- [x] **Module + inventory:** `inventory` è un unico modulo con `infrastructure/models.py` e `api.blueprints`; `backend/plugins/` non esiste più e il lifecycle opzionale è in `backend/app/plugin_registry.py`.
 
 **Aperto**
 
 - [ ] **Un solo concetto `Module` / `Modulo`**, target `ModuleRecord`, inclusi `Module`, `ModuleDefinition`, `TenantModule`, `Module` low-code; nomenclatura inglese.
-- [ ] **Module + inventory.**
 - [ ] Layout uniforme `domain/ application/ adapters/ migrations/ tests/` (oggi prevalentemente `infrastructure/`, molti moduli senza tutte le directory).
 - [ ] Ordine migrazione: foglie → centro (`products`, `entities` → `inventory` → `sales` / `purchases` → `invoicing`).
 
@@ -123,13 +123,13 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - [x] 4 contratti attivi: kernel independent, domain pure, schema compiler pure, leaf modules independent; boundary **0**.
 - [x] Characterization test; domini `sales`, `purchases`, `products`, `invoicing`, `tax`; domain **98 %**.
 - [x] Bugfix emersi: IVA doppia in `SalesInvoice.calculate_totals`; parsing date `SalesInvoice.from_dict`.
-- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; **286 `backend.tests` verdi; 293 con `backend.shared.events`.**
+- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; **298 `backend.tests` + `backend.shared.events` verdi.**
+- [x] `jscpd` full-repo **< 3 %**; misura attuale: **2.91 %** (201 clone, 1.613 righe duplicate su 55.521). Duplicazioni rimosse in `workflow_service`, `custom_modules`, `builder/sys_api`, `orm/environment`, `ai/service`, `ai/tool_executors`, `entities/indirizzo_geografico`, `module_api`, `scaffold/commands` e fixture/test helper condivisi.
 
 **Aperto**
 
-- [ ] `jscpd` full-repo **< 3 %**; situazione misurata: **5.04 %**, soglia non raggiunta. Rimosse duplicazioni legacy sicure, ma resta refactoring mirato.
 - [ ] `ruff` + `mypy` full-repo.
-- [ ] Riduzione LOC backend **−15 %** a parità di funzioni.
+- [ ] Riduzione LOC backend **−15 %** a parità di funzioni; misura attuale: **54.378** righe Python (`backend/`, senza `__pycache__`), circa **−4,4 %** dal baseline 56.899.
 - [ ] `vulture`, complessità, coverage applicati modulo per modulo oltre al perimetro kernel/domain.
 - [ ] *Characterization test* per ogni modulo prima di toccarlo (regola per i nuovi incrementi, non tutto il repo già migrato).
 
@@ -139,7 +139,8 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - [x] `backend/models/` rimosso
 - [x] `backend/plugins/` rimosso
 - [x] 1 solo bus eventi; 1 solo compilatore di schema
-- [ ] Duplicazione `jscpd` < 3 %; righe backend −15 % a parità di funzioni
+- [x] Duplicazione `jscpd` **< 3 %** (misurata **2.91 %**)
+- [ ] Righe backend **−15 %** a parità di funzioni (misurato circa **−4,4 %**)
 - [x] Copertura `domain/` ≥ 90 % sui moduli migrati
 - [x] Dipendenze reali acicliche; import cross-modulo dichiarati in `requires` / `optional`
 - [ ] Consolidamento `Module` / `Modulo`, layout uniforme
@@ -268,4 +269,4 @@ Baseline Fase 7.0 in [`docs/audit/AUDIT_BASELINE.md`](audit/AUDIT_BASELINE.md).
 
 ---
 
-> Ultimo aggiornamento: 11 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)
+> Ultimo aggiornamento: 14 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)

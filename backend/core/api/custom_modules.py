@@ -25,6 +25,19 @@ blp = Blueprint(
 )
 
 
+def _get_modifiable_module(module_id):
+    """Load a module and ensure it can still be modified."""
+    module = db.session.get(Module, module_id)
+    if not module:
+        abort(404, message="Module not found")
+
+    can_modify, message = module.can_modify
+    if not can_modify:
+        abort(400, message=message)
+
+    return module
+
+
 class ModuleSchema(Schema):
     id = fields.Int(dump_only=True)
     name = fields.Str(required=True)
@@ -220,14 +233,7 @@ class ModuleDetail(MethodView):
     @blp.response(200)
     def put(self, data, module_id):
         """Update module."""
-        module = db.session.get(Module, module_id)
-        if not module:
-            abort(404, message="Module not found")
-
-        # Check if can modify
-        can_modify, message = module.can_modify
-        if not can_modify:
-            abort(400, message=message)
+        module = _get_modifiable_module(module_id)
 
         # Update allowed fields
         if "title" in data:
@@ -521,14 +527,7 @@ class ModuleAddModel(MethodView):
         """Add a model to the module."""
         from backend.modules.builder.infrastructure.models import SysModel
 
-        module = db.session.get(Module, module_id)
-        if not module:
-            abort(404, message="Module not found")
-
-        # Check if can modify
-        can_modify, message = module.can_modify
-        if not can_modify:
-            abort(400, message=message)
+        module = _get_modifiable_module(module_id)
 
         model = db.session.get(SysModel, modelId)
         if not model:
@@ -547,14 +546,7 @@ class ModuleAddModel(MethodView):
         """Remove a model from the module."""
         from backend.modules.builder.infrastructure.models import SysModel
 
-        module = db.session.get(Module, module_id)
-        if not module:
-            abort(404, message="Module not found")
-
-        # Check if can modify
-        can_modify, message = module.can_modify
-        if not can_modify:
-            abort(400, message=message)
+        module = _get_modifiable_module(module_id)
 
         model = db.session.get(SysModel, modelId)
         if not model:
@@ -574,14 +566,7 @@ class ModuleAddBlock(MethodView):
     @blp.response(200, ModuleSchema)
     def post(self, module_id, block_id):
         """Add a block to the module."""
-        module = db.session.get(Module, module_id)
-        if not module:
-            abort(404, message="Module not found")
-
-        # Check if can modify
-        can_modify, message = module.can_modify
-        if not can_modify:
-            abort(400, message=message)
+        module = _get_modifiable_module(module_id)
 
         block = db.session.get(Block, block_id)
         if not block:
@@ -598,14 +583,7 @@ class ModuleAddBlock(MethodView):
     @blp.response(200, ModuleSchema)
     def delete(self, module_id, block_id):
         """Remove a block from the module."""
-        module = db.session.get(Module, module_id)
-        if not module:
-            abort(404, message="Module not found")
-
-        # Check if can modify
-        can_modify, message = module.can_modify
-        if not can_modify:
-            abort(400, message=message)
+        module = _get_modifiable_module(module_id)
 
         block = db.session.get(Block, block_id)
         if not block:
@@ -639,14 +617,7 @@ class ModulePublish(MethodView):
         if not user or user.role != "admin":
             abort(403, message="Only admins can publish modules")
 
-        module = db.session.get(Module, module_id)
-        if not module:
-            abort(404, message="Module not found")
-
-        # Check if can modify
-        can_modify, message = module.can_modify
-        if not can_modify:
-            abort(400, message=message)
+        module = _get_modifiable_module(module_id)
 
         # Validation rules
         errors = []

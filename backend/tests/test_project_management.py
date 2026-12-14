@@ -5,32 +5,13 @@ e transizioni di stato submit/approve.
 Crea i dati necessari (clienti/dipendenti) via API entities.
 """
 
-
-def _create_soggetto(client, auth_headers, tipo="persona_giuridica", nome=None, cognome=None, ragione_sociale=None):
-    payload = {
-        "tipo_soggetto": tipo,
-        "nome": nome or ("Dipendente" if tipo == "persona_fisica" else "Cliente"),
-    }
-    if tipo == "persona_fisica":
-        payload.update({
-            "cognome": cognome or "Rossi",
-            "codice_fiscale": "RSSMRA85M01H501Z",
-        })
-    else:
-        payload.update({
-            "ragione_sociale": ragione_sociale or "Cliente Test Srl",
-            "codice_fiscale": "CLNTST85M01H501Z",
-            "partita_iva": "01234567890",
-        })
-    resp = client.post("/api/v1/soggetti", json=payload, headers=auth_headers)
-    assert resp.status_code == 201, f"Soggetto creation failed: {resp.get_json()}"
-    return resp.get_json()
+from backend.tests.helpers import create_soggetto
 
 
 # ========== Projects ==========
 
 def test_create_project(client, auth_headers):
-    client_data = _create_soggetto(client, auth_headers)
+    client_data = create_soggetto(client, auth_headers)
     payload = {
         "code": "PROJ-001",
         "name": "Progetto Test",
@@ -78,7 +59,7 @@ def test_delete_project(client, auth_headers):
 # ========== Timesheets ==========
 
 def test_create_timesheet(client, auth_headers):
-    employee = _create_soggetto(client, auth_headers, tipo="persona_fisica")
+    employee = create_soggetto(client, auth_headers, tipo="persona_fisica")
     proj = _create_project(client, auth_headers)
     payload = {
         "employee_id": employee["id"],
@@ -134,7 +115,7 @@ def test_project_summary(client, auth_headers):
 # ========== Helpers ==========
 
 def _create_project(client, auth_headers):
-    client_data = _create_soggetto(client, auth_headers)
+    client_data = create_soggetto(client, auth_headers)
     resp = client.post("/api/v1/project-management/projects", json={
         "code": "PROJ-TEST", "name": "Progetto Test", "client_id": client_data["id"],
         "status": "active", "estimated_hours": 100, "budget_amount": 5000.0,
@@ -144,7 +125,7 @@ def _create_project(client, auth_headers):
 
 
 def _create_timesheet(client, auth_headers):
-    employee = _create_soggetto(client, auth_headers, tipo="persona_fisica")
+    employee = create_soggetto(client, auth_headers, tipo="persona_fisica")
     proj = _create_project(client, auth_headers)
     resp = client.post("/api/v1/project-management/timesheets", json={
         "employee_id": employee["id"], "date": "2026-06-10",

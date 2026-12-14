@@ -11,6 +11,18 @@ import yaml
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 CONSTRAINT_RE = re.compile(r"^(?:\*|\^?\d+\.\d+\.\d+)$")
+IMPORT_PATH_RE = re.compile(r"^backend(?:\.[A-Za-z_][A-Za-z0-9_]*)+$")
+ATTRIBUTE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+@dataclass(frozen=True)
+class BlueprintSpec:
+    """A Flask blueprint declared by a module manifest and loaded by the registry."""
+
+    module: str
+    attribute: str = "blp"
+    name: str | None = None
+    url_prefix: str | None = None
 
 
 @dataclass(frozen=True)
@@ -25,6 +37,7 @@ class ModuleManifest:
     consumes_events: tuple[str, ...] = ()
     permissions: tuple[str, ...] = ()
     migrations: str | None = None
+    blueprints: tuple[BlueprintSpec, ...] = ()
     path: Path | None = field(default=None, compare=False)
 
 
@@ -68,6 +81,7 @@ class ModuleRegistry:
                     consumes_events=consumes.get("events", ()),
                     permissions=cls._string_list(data, "permissions"),
                     migrations=data.get("migrations"),
+                    blueprints=cls._blueprints(data),
                     path=manifest_path,
                 )
             )
@@ -157,6 +171,62 @@ class ModuleRegistry:
             for section in ("ports", "events")
         }
 
+    @classmethod
+    def _blueprints(cls, data: dict) -> tuple[BlueprintSpec, ...]:
+        value = data.get("api", {})
+        if not isinstance(value, dict):
+            raise ValueError("Manifest field 'api' must be a mapping")
+        if any(section != "blueprints" for section in value):
+            raise ValueError("Manifest field 'api' has an unsupported section")
+        items = value.get("blueprints", [])
+        if not isinstance(items, list):
+            raise ValueError("Manifest field 'api.blueprints' must be a list")
+        return tuple(cls._blueprint_spec(item) for item in items)
+
+    @classmethod
+    def _blueprint_spec(cls, item: dict) -> BlueprintSpec:
+        if not isinstance(item, dict):
+            raise ValueError("Manifest blueprint entries must be mappings")
+        if any(
+            key not in ("module", "attribute", "name", "url_prefix") for key in item
+        ):
+            raise ValueError("Manifest blueprint entry has an unsupported field")
+
+        module = item.get("module")
+        attribute = item.get("attribute", "blp")
+        name = item.get("name")
+        url_prefix = item.get("url_prefix")
+        if not isinstance(module, str):
+            raise ValueError(f"Invalid blueprint import path '{module}'")
+        if not isinstance(attribute, str):
+            raise ValueError(f"Invalid blueprint attribute '{attribute}'")
+        if name is not None and not isinstance(name, str):
+            raise ValueError(f"Invalid blueprint name '{name}'")
+        if url_prefix is not None and not isinstance(url_prefix, str):
+            raise ValueError(f"Invalid blueprint url_prefix '{url_prefix}'")
+        spec = BlueprintSpec(
+            module=module,
+            attribute=attribute,
+            name=name,
+            url_prefix=url_prefix,
+        )
+        cls._validate_blueprint(spec)
+        return spec
+
+    @staticmethod
+    def _validate_blueprint(blueprint: BlueprintSpec) -> None:
+        if not IMPORT_PATH_RE.fullmatch(blueprint.module):
+            raise ValueError(f"Invalid blueprint import path '{blueprint.module}'")
+        if not ATTRIBUTE_RE.fullmatch(blueprint.attribute):
+            raise ValueError(f"Invalid blueprint attribute '{blueprint.attribute}'")
+        if blueprint.name is not None and not NAME_RE.fullmatch(blueprint.name):
+            raise ValueError(f"Invalid blueprint name '{blueprint.name}'")
+        url_prefix = blueprint.url_prefix
+        if url_prefix is not None and not (
+            url_prefix.startswith("/") and not url_prefix.endswith("/")
+        ):
+            raise ValueError(f"Invalid blueprint url_prefix '{url_prefix}'")
+
     def validate(self):
         for manifest in self._modules.values():
             if not isinstance(manifest.name, str) or not NAME_RE.fullmatch(manifest.name):
@@ -181,6 +251,14 @@ class ModuleRegistry:
                 raise ValueError(
                     f"Invalid migrations path for module '{manifest.name}'"
                 )
+            owned_prefix = f"backend.modules.{manifest.name}."
+            for blueprint in manifest.blueprints:
+                self._validate_blueprint(blueprint)
+                if not blueprint.module.startswith(owned_prefix):
+                    raise ValueError(
+                        f"Module '{manifest.name}' cannot register blueprint "
+                        f"outside its package: '{blueprint.module}'"
+                    )
 
         missing = []
         for manifest in self._modules.values():
@@ -300,6 +378,23 @@ class ModuleRegistry:
 
     def is_enabled(self, name: str):
         return name in self._enabled
+
+    def enabled_manifests(self):
+        return tuple(
+            manifest
+            for manifest in self.resolve_order()
+            if manifest.name in self._enabled
+        )
+
+    def enabled_names(self):
+        return tuple(manifest.name for manifest in self.enabled_manifests())
+
+    def blueprints(self):
+        return tuple(
+            blueprint
+            for manifest in self.enabled_manifests()
+            for blueprint in manifest.blueprints
+        )
 
     def graph(self, fmt: str = "text"):
         if fmt == "text":

@@ -5,8 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from backend.app import ModuleManifest, ModuleRegistry
+from backend.app import BlueprintSpec, ModuleManifest, ModuleRegistry
 from backend.kernel import CommandBus, Money, Result
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+MODULES_ROOT = REPOSITORY_ROOT / "backend" / "modules"
 
 
 def test_money_uses_decimal_value():
@@ -264,3 +268,119 @@ def test_root_launcher_forwards_modules_command():
     )
     assert result.stdout.startswith("flowchart TD")
     assert "products --> sales" in result.stdout
+
+
+def test_manifest_blueprints_are_parsed(tmp_path):
+    module_dir = tmp_path / "example"
+    module_dir.mkdir()
+    (module_dir / "manifest.yaml").write_text(
+        """name: example
+version: 1.0.0
+requires: []
+api:
+  blueprints:
+    - module: backend.modules.example.api.rest_api
+      name: example_api
+      url_prefix: /api/v1/examples
+    - module: backend.modules.example.api.extra
+      attribute: extra_blp
+""",
+        encoding="utf-8",
+    )
+
+    manifest = ModuleRegistry.scan(tmp_path).list()[0]
+
+    assert manifest.blueprints == (
+        BlueprintSpec(
+            "backend.modules.example.api.rest_api",
+            name="example_api",
+            url_prefix="/api/v1/examples",
+        ),
+        BlueprintSpec("backend.modules.example.api.extra", attribute="extra_blp"),
+    )
+
+
+def test_registry_rejects_blueprint_outside_module_package():
+    with pytest.raises(ValueError, match="outside its package"):
+        ModuleRegistry(
+            (
+                ModuleManifest(
+                    "app",
+                    "1.0.0",
+                    blueprints=(BlueprintSpec("backend.modules.other.api"),),
+                ),
+            )
+        )
+
+
+def test_registry_rejects_invalid_blueprint_prefix():
+    with pytest.raises(ValueError, match="Invalid blueprint url_prefix"):
+        ModuleRegistry(
+            (
+                ModuleManifest(
+                    "app",
+                    "1.0.0",
+                    blueprints=(
+                        BlueprintSpec("backend.modules.app.api", url_prefix="api"),
+                    ),
+                ),
+            )
+        )
+
+
+def test_repository_manifests_declare_importable_blueprints():
+    import importlib
+
+    registry = ModuleRegistry.scan(MODULES_ROOT)
+    specs = registry.blueprints()
+    assert len(specs) >= 50
+    for spec in specs:
+        module = importlib.import_module(spec.module)
+        assert hasattr(module, spec.attribute)
+
+
+def test_registry_loads_blueprints_only_for_enabled_modules(tmp_path):
+    state_path = tmp_path / "modules.yaml"
+    environment = os.environ | {"ERPSEED_MODULES_STATE": str(state_path)}
+    subprocess.run(
+        [sys.executable, "-m", "backend.cli", "modules", "disable", "logistics"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+        cwd=REPOSITORY_ROOT,
+    )
+    subprocess.run(
+        [sys.executable, "-m", "backend.cli", "modules", "disable", "hr"],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment,
+        cwd=REPOSITORY_ROOT,
+    )
+
+    script = (
+        "from backend import create_app\n"
+        "from backend.app.plugin_registry import PluginRegistry\n"
+        "app = create_app('sqlite:///:memory:')\n"
+        "rules = [str(rule) for rule in app.url_map.iter_rules()]\n"
+        "print('logistics', any('logistics' in rule for rule in rules))\n"
+        "print('hr', any('/api/v1/hr' in rule for rule in rules))\n"
+        "print('sales', any('/api/v1/sales' in rule for rule in rules))\n"
+        "print('hr_plugin', 'hr' in PluginRegistry._plugins)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=environment | {
+            "JWT_SECRET_KEY": "test-secret-key-very-long-and-secure-enough"
+        },
+        cwd=REPOSITORY_ROOT,
+    )
+
+    assert "logistics False" in result.stdout
+    assert "hr False" in result.stdout
+    assert "sales True" in result.stdout
+    assert "hr_plugin False" in result.stdout
