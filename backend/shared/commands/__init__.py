@@ -4,10 +4,10 @@ Command Base Classes - Base classes for all commands in the system.
 A Command represents an intention to perform an action. Commands are
 immutable and contain all data needed to execute an action.
 """
-from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
-from datetime import datetime
 import uuid
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Dict, Optional
 
 
 @dataclass
@@ -16,11 +16,11 @@ class Command:
 
     command_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     timestamp: datetime = field(default_factory=datetime.utcnow)
-    tenant_id: Optional[int] = None
-    userId: Optional[int] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    tenant_id: int | None = None
+    userId: int | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Convert command to dictionary."""
         return {
             "command_id": self.command_id,
@@ -30,18 +30,37 @@ class Command:
             "metadata": self.metadata,
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Command":
+        """Create a command from a dictionary.
+
+        Args:
+            data: Dictionary containing command data.
+
+        Returns:
+            A new Command instance populated with the provided data.
+        """
+        kwargs = {
+            "command_id": data.get("command_id", str(uuid.uuid4())),
+            "timestamp": data.get("timestamp", datetime.utcnow()),
+            "tenant_id": data.get("tenant_id"),
+            "userId": data.get("userId"),
+            "metadata": data.get("metadata", {}),
+        }
+        return cls(**kwargs)
+
 
 @dataclass
 class CreateCommand(Command):
     """Base class for create commands."""
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
 class UpdateCommand(Command):
     """Base class for update commands."""
     entity_id: int = 0
-    payload: Dict[str, Any] = field(default_factory=dict)
+    payload: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -53,6 +72,6 @@ class DeleteCommand(Command):
 @dataclass
 class QueryCommand(Command):
     """Base class for query commands."""
-    filters: Dict[str, Any] = field(default_factory=dict)
-    pagination: Dict[str, Any] = field(default_factory=dict)
-    sorting: Dict[str, Any] = field(default_factory=dict)
+    filters: dict[str, Any] = field(default_factory=dict)
+    pagination: dict[str, Any] = field(default_factory=dict)
+    sorting: dict[str, Any] = field(default_factory=dict)

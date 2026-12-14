@@ -5,78 +5,88 @@ This module initializes the Flask application, configures extensions,
 registers blueprints, and sets up middleware and global error handlers.
 """
 
-import os
-from typing import Any
-from pathlib import Path
-from datetime import timedelta
-from flask import Flask, jsonify, request
-from flask_cors import CORS
-from flask_babel import Babel, gettext as _
-from werkzeug.exceptions import HTTPException
-from flask.json.provider import DefaultJSONProvider
 import decimal
+import os
+from datetime import timedelta
+from pathlib import Path
+from typing import Any
 
-from .extensions import db, socketio, api, jwt, ma, migrate, cache # Import cache
-
-# Import Core Middleware
-from .core.middleware.tenant_middleware import TenantMiddleware
-from .core.middleware.rate_limit import rate_limit_middleware
-from .core.services.tenant.tenant_filter import TenantFilter, SoftDeleteFilter
+from flask import Flask, jsonify, request
+from flask.json.provider import DefaultJSONProvider
+from flask_babel import Babel
+from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
 
 # Import new architectural components
 from backend.core.container import ServiceContainer
-from .shared.events.event_bus import get_event_bus
-from .app.plugin_registry import PluginRegistry, create_plugin_manager
-from .app import CompositionRoot
-
-# Import Models from organized models package
-from backend.modules.users.infrastructure.models import User, UserRole
-from backend.modules.projects.infrastructure.models import Project
-from backend.modules.products.infrastructure.models import Product, ProductStockModel as ProductStock
-from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
-from backend.modules.purchases.infrastructure.models import PurchaseOrder, PurchaseOrderLine
 from backend.modules.ai.infrastructure.models import AIConversation
 from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
-from backend.modules.builder.infrastructure.models import SysModel, SysField, SysView, SysComponent, SysAction, SysChart, SysDashboard, SysModelVersion
-from backend.core.models.tenant import Tenant
-from backend.core.models.tenant_member import TenantMember
+from backend.modules.builder.infrastructure.models import (
+    SysAction,
+    SysChart,
+    SysComponent,
+    SysDashboard,
+    SysField,
+    SysModel,
+    SysModelVersion,
+    SysView,
+)
 from backend.modules.entities.soggetto import Soggetto
 from backend.modules.logistics.infrastructure.models import Carrier, Incoterm
 from backend.modules.outbox.infrastructure.models import OutboxEvent, ProcessedEvent
+from backend.modules.products.infrastructure.models import Product
+from backend.modules.products.infrastructure.models import ProductStockModel as ProductStock
+from backend.modules.projects.infrastructure.models import Project
+from backend.modules.purchases.infrastructure.models import PurchaseOrder, PurchaseOrderLine
+from backend.modules.sales.infrastructure.models import SalesOrder, SalesOrderLine
+
+# Import Models from organized models package
+from backend.modules.users.infrastructure.models import User, UserRole
+
+from .app import CompositionRoot
+from .app.plugin_registry import PluginRegistry, create_plugin_manager
 
 # Import Core API blueprints
 from .core.api.auth import auth_bp as core_auth_bp
-from .core.api.document_totals import document_totals_bp
-from .core.api.tenant import tenant_bp
-from .core.api.modules import blp as modules_bp
-from .core.api.system import blp as system_bp, global_blp as global_search_bp
-from .core.api.pdf import pdf_bp
-from .core.api.test_runner import blp as test_runner_bp
 from .core.api.custom_modules import blp as custom_modules_bp
-from .core.api.module_api import blp as module_api_bp
+from .core.api.document_totals import document_totals_bp
 from .core.api.import_export import blp as import_export_bp
+from .core.api.module_api import blp as module_api_bp
+from .core.api.modules import blp as modules_bp
+from .core.api.pdf import pdf_bp
+from .core.api.system import blp as system_bp
+from .core.api.system import global_blp as global_search_bp
+from .core.api.tenant import tenant_bp
+from .core.api.test_runner import blp as test_runner_bp
+from .core.middleware.rate_limit import rate_limit_middleware
+
+# Import Core Middleware
+from .core.middleware.tenant_middleware import TenantMiddleware
+from .core.services.tenant.tenant_filter import SoftDeleteFilter, TenantFilter
+from .extensions import api, cache, db, jwt, ma, migrate, socketio  # Import cache
+
+# Import Marketplace API (legacy platform package, not yet a module manifest)
+from .marketplace.api import blp as marketplace_api_blp
+
+# Import Marketplace Models
+from .marketplace.models import (
+    Author,
+    BlockListing,
+    Category,
+    PaymentTransaction,
+    Review,
+    create_default_categories,
+)
 
 # Import Builder Models (Archetype, Component, Block)
 from .modules.builder.models import (
     Archetype,
-    Component,
     Block,
     BlockRelationship,
+    Component,
     create_system_archetypes,
 )
-
-# Import Marketplace Models
-from .marketplace.models import (
-    Category,
-    BlockListing,
-    Review,
-    PaymentTransaction,
-    Author,
-    create_default_categories,
-)
-
-# Import Marketplace API (legacy platform package, not yet a module manifest)
-from .marketplace.api import blp as marketplace_api_blp
+from .shared.events.event_bus import get_event_bus
 
 
 class CustomJSONProvider(DefaultJSONProvider):
@@ -264,10 +274,10 @@ def create_app(db_url=None):
     # Create test tables if they don't exist
     with app.app_context():
         from backend.core.models.test_models import (
-            TestSuite,
+            ModuleStatusHistory,
             TestCase,
             TestExecution,
-            ModuleStatusHistory,
+            TestSuite,
         )
 
         db.create_all()
@@ -349,7 +359,7 @@ def create_app(db_url=None):
             else "en"
         )
 
-    babel = Babel(app, locale_selector=get_locale)
+    Babel(app, locale_selector=get_locale)
 
     @jwt.expired_token_loader
     def expired_token_callback(_jwt_header, _jwt_payload):

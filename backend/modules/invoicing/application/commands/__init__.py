@@ -1,15 +1,15 @@
 from dataclasses import dataclass, field
-from typing import Optional, List
 from datetime import date
+from typing import List, Optional
 
 
 @dataclass
 class CreateInvoiceFromSalesOrderCommand:
     tenant_id: int = 0
     sales_order_id: int = 0
-    user_id: Optional[int] = None
-    date: Optional[date] = None
-    due_date: Optional[date] = None
+    user_id: int | None = None
+    date: date | None = None
+    due_date: date | None = None
     description: str = ""
     notes: str = ""
 
@@ -18,13 +18,13 @@ class CreateInvoiceFromSalesOrderCommand:
 class CreateInvoiceCommand:
     tenant_id: int = 0
     party_id: int = 0
-    sales_order_id: Optional[int] = None
-    date: Optional[date] = None
-    due_date: Optional[date] = None
+    sales_order_id: int | None = None
+    date: date | None = None
+    due_date: date | None = None
     description: str = ""
     notes: str = ""
-    lines: List[dict] = field(default_factory=list)
-    user_id: Optional[int] = None
+    lines: list[dict] = field(default_factory=list)
+    user_id: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "CreateInvoiceCommand":
@@ -35,11 +35,11 @@ class CreateInvoiceCommand:
 class UpdateInvoiceCommand:
     entity_id: int = 0
     tenant_id: int = 0
-    date: Optional[date] = None
-    due_date: Optional[date] = None
-    description: Optional[str] = None
-    notes: Optional[str] = None
-    lines: Optional[List[dict]] = None
+    date: date | None = None
+    due_date: date | None = None
+    description: str | None = None
+    notes: str | None = None
+    lines: list[dict] | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "UpdateInvoiceCommand":
@@ -50,7 +50,7 @@ class UpdateInvoiceCommand:
 class IssueInvoiceCommand:
     entity_id: int = 0
     tenant_id: int = 0
-    user_id: Optional[int] = None
+    user_id: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "IssueInvoiceCommand":
@@ -73,7 +73,7 @@ class PayInvoiceCommand:
     entity_id: int = 0
     tenant_id: int = 0
     amount: float = 0.0
-    payment_date: Optional[date] = None
+    payment_date: date | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "PayInvoiceCommand":
@@ -93,9 +93,9 @@ class GetInvoiceCommand:
 @dataclass
 class ListInvoicesCommand:
     tenant_id: int = 0
-    status: Optional[str] = None
-    party_id: Optional[int] = None
-    search: Optional[str] = None
+    status: str | None = None
+    party_id: int | None = None
+    search: str | None = None
     page: int = 1
     per_page: int = 20
 

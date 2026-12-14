@@ -1,6 +1,5 @@
 import logging
-from datetime import date, datetime
-from typing import Optional, List
+from datetime import date
 
 from backend.extensions import db
 from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
@@ -80,7 +79,7 @@ class InvoiceRepository:
         return _invoice_to_dict(inv)
 
     def create_from_sales_order(self, tenant_id: int, sales_order_id: int,
-                                user_id: Optional[int] = None,
+                                user_id: int | None = None,
                                 invoice_date: Optional[date] = None,
                                 due_date: Optional[date] = None,
                                 description: str = "", notes: str = "") -> dict:
@@ -137,7 +136,7 @@ class InvoiceRepository:
         db.session.commit()
         return _invoice_to_dict(inv)
 
-    def update(self, invoice_id: int, tenant_id: int, data: dict) -> Optional[dict]:
+    def update(self, invoice_id: int, tenant_id: int, data: dict) -> dict | None:
         inv = Invoice.query.filter_by(id=invoice_id, tenant_id=tenant_id, status="draft").first()
         if not inv:
             return None
@@ -174,7 +173,7 @@ class InvoiceRepository:
         db.session.commit()
         return _invoice_to_dict(inv)
 
-    def issue(self, invoice_id: int, tenant_id: int, user_id: Optional[int] = None) -> dict:
+    def issue(self, invoice_id: int, tenant_id: int, user_id: int | None = None) -> dict:
         inv = Invoice.query.filter_by(id=invoice_id, tenant_id=tenant_id).first()
         if not inv:
             return {"error": "Invoice not found"}
@@ -205,14 +204,14 @@ class InvoiceRepository:
         db.session.commit()
         return _invoice_to_dict(inv)
 
-    def find_by_id(self, invoice_id: int, tenant_id: int) -> Optional[dict]:
+    def find_by_id(self, invoice_id: int, tenant_id: int) -> dict | None:
         inv = Invoice.query.filter_by(id=invoice_id, tenant_id=tenant_id).first()
         if not inv:
             return None
         return _invoice_to_dict(inv)
 
-    def find_all(self, tenant_id: int, status: Optional[str] = None,
-                 party_id: Optional[int] = None, search: Optional[str] = None,
+    def find_all(self, tenant_id: int, status: str | None = None,
+                 party_id: int | None = None, search: str | None = None,
                  page: int = 1, per_page: int = 20) -> dict:
         query = Invoice.query.filter_by(tenant_id=tenant_id)
         if status:
