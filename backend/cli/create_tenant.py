@@ -10,9 +10,9 @@ from backend.modules.users.infrastructure.models import User
 
 @click.command('create-tenant')
 @click.option('--name', prompt='Organization name', help='Name of the organization')
-@click.option('--slug', prompt='Organization slug (URL)', help='URL slug (e.g., mycompany)')
+@click.option('--slug', prompt='Org slug', help='URL slug for the organization')
 @click.option('--email', prompt='Admin email', help='Admin user email')
-@click.option('--password', prompt=True, hide_input=True, confirmation_prompt=True, help='Admin password')
+@click.option('--password', prompt=True, hide_input=True, confirmation_prompt=True, help='Password')
 @click.option('--first-name', default='', help='Admin first name')
 @click.option('--last-name', default='', help='Admin last name')
 def create_tenant(name, slug, email, password, first_name, last_name):

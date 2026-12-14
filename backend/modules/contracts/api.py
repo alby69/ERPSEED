@@ -65,7 +65,8 @@ class ContractDetail(MethodView):
     def get(self, contract_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         c = Contract.query.filter_by(id=contract_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not c: abort(404, message="Contract not found")
+        if not c:
+            abort(404, message="Contract not found")
         return contract_to_dict(c)
 
     @blp.doc(security=[{"jwt": []}])
@@ -73,7 +74,8 @@ class ContractDetail(MethodView):
     def put(self, contract_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         c = Contract.query.filter_by(id=contract_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not c: abort(404, message="Contract not found")
+        if not c:
+            abort(404, message="Contract not found")
         for f in ("name", "party_id", "start_date", "end_date", "value", "status", "notes", "auto_renew", "renewal_notice_days"):
             if f in request.get_json():
                 setattr(c, f, request.get_json()[f])
@@ -85,7 +87,8 @@ class ContractDetail(MethodView):
     def delete(self, contract_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         c = Contract.query.filter_by(id=contract_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not c: abort(404, message="Contract not found")
+        if not c:
+            abort(404, message="Contract not found")
         db.session.delete(c)
         db.session.commit()
         return {"message": "Deleted"}, 204

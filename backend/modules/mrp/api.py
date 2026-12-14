@@ -170,7 +170,8 @@ class MRPRunDetail(MethodView):
     def get(self, run_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         run = MRPRun.query.filter_by(id=run_id, tenant_id=tenant_id).first()
-        if not run: abort(404)
+        if not run:
+            abort(404)
         result = mrp_run_to_dict(run)
         result["suggestions"] = [suggestion_to_dict(s) for s in (run.suggestions or [])]
         return result
@@ -183,7 +184,8 @@ class MRPSuggestionDetail(MethodView):
     def put(self, sug_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         sug = MRPSuggestion.query.filter_by(id=sug_id, tenant_id=tenant_id).first()
-        if not sug: abort(404)
+        if not sug:
+            abort(404)
         for f in ("status", "suggested_quantity", "due_date"):
             if f in request.get_json(): setattr(sug, f, request.get_json()[f])
         db.session.commit()

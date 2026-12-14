@@ -78,7 +78,8 @@ class ReportDetail(MethodView):
     def get(self, report_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = Report.query.filter_by(id=report_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         return report_to_dict(r)
 
     @blp.doc(security=[{"jwt": []}])
@@ -86,7 +87,8 @@ class ReportDetail(MethodView):
     def put(self, report_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = Report.query.filter_by(id=report_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         for f in ("name", "description", "category", "report_type", "config", "is_public"):
             if f in request.get_json(): setattr(r, f, request.get_json()[f])
         db.session.commit()
@@ -97,7 +99,8 @@ class ReportDetail(MethodView):
     def delete(self, report_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = Report.query.filter_by(id=report_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         db.session.delete(r)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -112,7 +115,8 @@ class ReportExecute(MethodView):
     def post(self, report_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = Report.query.filter_by(id=report_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
 
         config = (r.config or {}) if isinstance(r.config, dict) else {}
         params = request.get_json() or {}
@@ -236,7 +240,8 @@ class ReportExecutionHistory(MethodView):
     def get(self, report_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = Report.query.filter_by(id=report_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         executions = ReportExecution.query.filter_by(report_id=r.id, tenant_id=tenant_id)\
             .order_by(ReportExecution.created_at.desc()).limit(20).all()
         return [{

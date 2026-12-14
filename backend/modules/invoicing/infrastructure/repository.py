@@ -1,6 +1,5 @@
 import logging
 from datetime import date
-from typing import Optional
 
 from backend.extensions import db
 from backend.modules.accounting.infrastructure.models import Invoice, InvoiceLine
@@ -81,8 +80,8 @@ class InvoiceRepository:
 
     def create_from_sales_order(self, tenant_id: int, sales_order_id: int,
                                 user_id: int | None = None,
-                                invoice_date: Optional[date] = None,
-                                due_date: Optional[date] = None,
+                                invoice_date: date | None = None,
+                                due_date: date | None = None,
                                 description: str = "", notes: str = "") -> dict:
         so = SalesOrder.query.filter_by(id=sales_order_id, tenant_id=tenant_id).first()
         if not so:

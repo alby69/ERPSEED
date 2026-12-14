@@ -67,13 +67,15 @@ class PurchaseService:
     def _get_handler(self, command_name: str):
         if command_name not in self._handlers:
             handler_class = self.COMMAND_HANDLERS.get(command_name)
-            if not handler_class: return None
+            if not handler_class:
+            return None
             self._handlers[command_name] = handler_class(repository=self.repository, event_bus=self.event_bus, outbox=self.outbox)
         return self._handlers[command_name]
 
     def execute(self, command_data: dict[str, Any]) -> dict[str, Any]:
         command_name = command_data.get("command")
-        if not command_name: return CommandResult.error("Command name is required").to_dict()
+        if not command_name:
+            return CommandResult.error("Command name is required").to_dict()
         handler = self._get_handler(command_name)
         if not handler: return CommandResult.error(f"Unknown command: {command_name}").to_dict()
         command = self._parse_command(command_name, command_data)

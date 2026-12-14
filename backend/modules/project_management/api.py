@@ -76,7 +76,8 @@ class BusinessProjectDetail(MethodView):
     def get(self, project_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         p = BusinessProject.query.filter_by(id=project_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not p: abort(404)
+        if not p:
+            abort(404)
         return project_to_dict(p)
 
     @blp.doc(security=[{"jwt": []}])
@@ -84,7 +85,8 @@ class BusinessProjectDetail(MethodView):
     def put(self, project_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         p = BusinessProject.query.filter_by(id=project_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not p: abort(404)
+        if not p:
+            abort(404)
         for f in ("name", "description", "client_id", "manager_id", "start_date", "end_date",
                   "status", "estimated_hours", "budget_amount", "hourly_rate"):
             if f in request.get_json(): setattr(p, f, request.get_json()[f])
@@ -96,7 +98,8 @@ class BusinessProjectDetail(MethodView):
     def delete(self, project_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         p = BusinessProject.query.filter_by(id=project_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not p: abort(404)
+        if not p:
+            abort(404)
         db.session.delete(p)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -152,7 +155,8 @@ class TimesheetDetail(MethodView):
     def get(self, ts_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         t = Timesheet.query.filter_by(id=ts_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not t: abort(404)
+        if not t:
+            abort(404)
         return timesheet_to_dict(t)
 
     @blp.doc(security=[{"jwt": []}])
@@ -160,7 +164,8 @@ class TimesheetDetail(MethodView):
     def put(self, ts_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         t = Timesheet.query.filter_by(id=ts_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not t: abort(404)
+        if not t:
+            abort(404)
         data = request.get_json() or {}
         for f in ("employee_id", "date", "status", "notes"):
             if f in data: setattr(t, f, data[f])
@@ -179,7 +184,8 @@ class TimesheetDetail(MethodView):
     def delete(self, ts_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         t = Timesheet.query.filter_by(id=ts_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not t: abort(404)
+        if not t:
+            abort(404)
         db.session.delete(t)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -192,7 +198,8 @@ class TimesheetSubmit(MethodView):
     def post(self, ts_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         t = Timesheet.query.filter_by(id=ts_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not t: abort(404)
+        if not t:
+            abort(404)
         if t.status != "draft": abort(400, message="Only draft timesheets can be submitted")
         t.status = "submitted"
         db.session.commit()
@@ -206,7 +213,8 @@ class TimesheetApprove(MethodView):
     def post(self, ts_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         t = Timesheet.query.filter_by(id=ts_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not t: abort(404)
+        if not t:
+            abort(404)
         if t.status != "submitted": abort(400, message="Only submitted timesheets can be approved")
         t.status = "approved"
         db.session.commit()

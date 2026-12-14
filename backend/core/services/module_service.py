@@ -1,173 +1,127 @@
 """
-Module Service - Service per gestione moduli a livello di sistema.
+Module Service - Services for module management using ModuleRecord.
+
+Replaces separate Module, ModuleDefinition, and TenantModule services
+with a unified ModuleRecord-based approach.
 """
-from backend.core.models.module_definition import ModuleDefinition
-from backend.extensions import db
 
-
-class ModuleServiceError(Exception):
-    """Base exception for module service."""
-    pass
-
-
-class ModuleNotFoundError(ModuleServiceError):
-    """Modulo non trovato nel sistema."""
-    pass
-
-
-class ModuleDependencyError(ModuleServiceError):
-    """Dipendenza non soddisfatta."""
-    pass
-
-
-class PlanNotCompatibleError(ModuleServiceError):
-    """Piano corrente non supporta il modulo."""
-    pass
-
-
-class LicenseInvalidError(ModuleServiceError):
-    """Licenza non valida."""
-    pass
+from backend.core.models.module_record import ModuleRecord
 
 
 class ModuleService:
-    """Service per gestire moduli a livello di sistema."""
+    """Service layer for ModuleRecord operations."""
 
     @staticmethod
-    def get_available_modules() -> list[ModuleDefinition]:
-        """Restituisce tutti i moduli disponibili e attivi."""
-        return ModuleDefinition.query.filter_by(is_active=True).order_by(
-            ModuleDefinition.menu_position
-        ).all()
+    def get_available_modules() -> list[ModuleRecord]:
+        """Get all available (active) modules."""
+        return ModuleRecord.query.filter(
+            ModuleRecord.status == "published",
+            not ModuleRecord.is_core,
+        ).order_by(ModuleRecord.category, ModuleRecord.menu_position).all()
 
     @staticmethod
-    def get_module_by_id(module_id: str) -> ModuleDefinition | None:
-        """Restituisce un modulo per ID."""
-        return ModuleDefinition.query.filter_by(
-            module_id=module_id,
-            is_active=True
-        ).first()
+    def get_module_by_id(module_id: str) -> ModuleRecord | None:
+        """Get a module record by its name/id."""
+        return ModuleRecord.query.filter_by(name=module_id).first()
 
     @staticmethod
-    def get_modules_by_category(category: str) -> list[ModuleDefinition]:
-        """Restituisce moduli per categoria."""
-        return ModuleDefinition.query.filter_by(
-            category=category,
-            is_active=True
-        ).order_by(ModuleDefinition.menu_position).all()
+    def get_modules_by_category(category: str) -> list[ModuleRecord]:
+        """Get modules filtered by category."""
+        return ModuleRecord.query.filter(
+            ModuleRecord.category == category,
+            not ModuleRecord.is_core,
+        ).order_by(ModuleRecord.menu_position).all()
 
     @staticmethod
-    def get_core_modules() -> list[ModuleDefinition]:
-        """Restituisce moduli core."""
-        return ModuleService.get_modules_by_category('core')
+    def get_core_modules() -> list[ModuleRecord]:
+        """Get all core modules (system, non-removable)."""
+        return ModuleRecord.query.filter_by(is_core=True).all()
 
     @staticmethod
-    def get_builtin_modules() -> list[ModuleDefinition]:
-        """Restituisce moduli builtin."""
-        return ModuleService.get_modules_by_category('builtin')
+    def get_builtin_modules() -> list[ModuleRecord]:
+        """Get all builtin modules."""
+        return ModuleRecord.query.filter_by(category="builtin").all()
 
     @staticmethod
-    def get_premium_modules() -> list[ModuleDefinition]:
-        """Restituisce moduli premium."""
-        return ModuleService.get_modules_by_category('premium')
+    def get_premium_modules() -> list[ModuleRecord]:
+        """Get all premium modules."""
+        return ModuleRecord.query.filter_by(category="premium").all()
 
     @staticmethod
-    def check_plan_compatibility(tenant_plan: str, module: ModuleDefinition) -> bool:
-        """
-        Verifica se il piano del tenant è compatibile con il modulo.
-
-        Piani in ordine crescente: starter < professional < enterprise
-        """
-        plan_hierarchy = {
-            'starter': 0,
-            'professional': 1,
-            'enterprise': 2
+    def check_plan_compatibility(tenant_plan: str, module: ModuleRecord) -> bool:
+        """Check if a tenant's plan allows this module."""
+        # Simple compatibility check based on plan_required
+        if not module.plan_required:
+            return True
+        # Basic plan mapping - expand as needed
+        plan_map = {
+            "starter": ["custom", "basic"],
+            "professional": ["custom", "basic", "premium"],
+            "enterprise": ["custom", "basic", "premium", "package"],
         }
-
-        tenant_level = plan_hierarchy.get(tenant_plan, 0)
-        required_level = plan_hierarchy.get(module.plan_required, 0)
-
-        return tenant_level >= required_level
+        allowed = plan_map.get(tenant_plan, [])
+        return module.type in allowed
 
     @staticmethod
-    def check_dependencies(tenant_id: int, module: ModuleDefinition) -> list[str]:
-        """
-        Verifica le dipendenze di un modulo.
-        Restituisce lista di dipendenze mancanti.
-        """
-        from backend.core.models.tenant_module import TenantModule
-
+    def check_dependencies(tenant_id: int, module: ModuleRecord) -> list[str]:
+        """Check module dependencies for a tenant."""
         missing = []
-        for dep_id in (module.dependencies or []):
-            dep_module = TenantModule.query.filter_by(
-                tenant_id=tenant_id,
-                module_id=dep_id,
-                is_enabled=True
-            ).first()
-
+        for dep_module_id in (module.dependencies or []):
+            dep_module = ModuleRecord.query.filter_by(name=dep_module_id).first()
             if not dep_module:
-                missing.append(dep_id)
-
+                missing.append(dep_module_id)
+            elif dep_module.is_core:
+                # Core modules are always available
+                pass
+            else:
+                # Check if dependency is enabled for this tenant
+                enabled = ModuleRecord.get_enabled_for_tenant(tenant_id)
+                if dep_module not in enabled:
+                    missing.append(dep_module_id)
         return missing
 
     @staticmethod
-    def register_module(
-        module_id: str,
-        name: str,
-        description: str,
-        category: str,
-        version: str = "1.0.0",
-        is_free: bool = True,
-        price: float = None,
-        plan_required: str = "starter",
-        dependencies: list[str] = None,
-        icon: str = "box",
-        menu_position: int = 100
-    ) -> ModuleDefinition:
-        """Registra un nuovo modulo nel sistema."""
-        existing = ModuleDefinition.query.filter_by(module_id=module_id).first()
-
-        if existing:
-            existing.name = name
-            existing.description = description
-            existing.category = category
-            existing.version = version
-            existing.is_free = is_free
-            existing.price = price
-            existing.plan_required = plan_required
-            existing.dependencies = dependencies or []
-            existing.icon = icon
-            existing.menu_position = menu_position
-            module = existing
-        else:
-            module = ModuleDefinition(
-                module_id=module_id,
-                name=name,
-                description=description,
-                category=category,
-                version=version,
-                is_free=is_free,
-                price=price,
-                plan_required=plan_required,
-                dependencies=dependencies or [],
-                core_version_min="1.0.0",
-                icon=icon,
-                menu_position=menu_position,
-                is_active=True
-            )
-            db.session.add(module)
-
-        db.session.commit()
-        return module
+    def get_module(module_id: str) -> ModuleRecord | None:
+        """Get module by ID (alias for get_module_by_id)."""
+        return ModuleService.get_module_by_id(module_id)
 
     @staticmethod
-    def unregister_module(module_id: str) -> bool:
-        """Disattiva un modulo dal sistema (soft delete)."""
-        module = ModuleDefinition.query.filter_by(module_id=module_id).first()
+    def get_enabled_modules() -> list[ModuleRecord]:
+        """Get all modules enabled across tenants."""
+        return ModuleRecord.get_enabled_modules()
 
+    @staticmethod
+    def enable_module_for_tenant(module_id: str, tenant_id: int,
+                                 license_key: str = None, config: dict = None) -> ModuleRecord | None:
+        """Enable a module for a specific tenant."""
+        module = ModuleRecord.get_module_by_id(module_id)
         if not module:
-            return False
+            return None
 
-        module.is_active = False
-        db.session.commit()
-        return True
+        return ModuleRecord.enable_for_tenant(module, tenant_id, license_key, config)
+
+    @staticmethod
+    def disable_module_for_tenant(module_id: str, tenant_id: int) -> ModuleRecord | None:
+        """Disable a module for a specific tenant."""
+        module = ModuleRecord.get_module_by_id(module_id)
+        if not module:
+            return None
+
+        return ModuleRecord.disable_for_tenant(module, tenant_id)
+
+    @staticmethod
+    def module_exists(module_id: str) -> bool:
+        """Check if a module exists."""
+        return ModuleRecord.query.filter_by(name=module_id).first() is not None
+
+    @staticmethod
+    def module_is_core(module_id: str) -> bool:
+        """Check if a module is a core module."""
+        module = ModuleRecord.get_module_by_id(module_id)
+        return module.is_core if module else False
+
+    @staticmethod
+    def module_is_published(module_id: str) -> bool:
+        """Check if a module is published."""
+        module = ModuleRecord.get_module_by_id(module_id)
+        return module.is_published if module else False

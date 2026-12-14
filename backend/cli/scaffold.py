@@ -410,9 +410,9 @@ def scaffold_module(name: str, module_type: str = "simple", target_dir: str = No
         (domain_path / "events.py").write_text(CQRS_DOMAIN_EVENTS_TEMPLATE.format(**context))
 
         # Application
-        app_path = base_path / "application"
         app_path.mkdir(parents=True, exist_ok=True)
-        (app_path / "__init__.py").write_text('from .commands import *\nfrom .queries import *\nfrom .handlers import *\n')
+        init_py = 'from .commands import *\nfrom .queries import *\nfrom .handlers import *\n'
+        (app_path / "__init__.py").write_text(init_py)
         (app_path / "commands.py").write_text(CQRS_COMMANDS_TEMPLATE.format(**context))
         (app_path / "queries.py").write_text(CQRS_QUERIES_TEMPLATE.format(**context))
         (app_path / "handlers.py").write_text(CQRS_HANDLERS_TEMPLATE.format(**context))
@@ -486,9 +486,11 @@ def scaffold_from_yaml(yaml_path: str, output_dir: str = None) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Scaffold a new module for ERPSEED.")
-    parser.add_argument("command", nargs="?", default="scaffold_module", help="Command to run (scaffold_module | scaffold_yaml)")
+    parser.add_argument("command", nargs="?", default="scaffold_module",
+                        help="Command to run")
     parser.add_argument("--name", help="Name of the module entity (e.g. Vehicle)")
-    parser.add_argument("--type", choices=["simple", "cqrs"], default="simple", help="Type of module architecture")
+    parser.add_argument("--type", choices=["simple", "cqrs"], default="simple",
+                        help="Type of module architecture")
     parser.add_argument("--template", help="Path to YAML template file for scaffold_yaml")
     parser.add_argument("--out", help="Output directory path")
 
@@ -499,7 +501,7 @@ def main():
             print("Error: --template parameter is required for scaffold_yaml")
             return
         scaffold_from_yaml(args.template, args.out)
-        print(f"Successfully scaffolded template '{args.template}' into backend & frontend artifacts.")
+        print("Successfully scaffolded template into backend & frontend artifacts.")
     else:
         if not args.name:
             print("Error: --name parameter is required for scaffold_module")

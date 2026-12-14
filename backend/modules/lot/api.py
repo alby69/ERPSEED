@@ -78,7 +78,8 @@ class LotDetail(MethodView):
     def get(self, lot_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = Lot.query.filter_by(id=lot_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not l: abort(404)
+        if not l:
+            abort(404)
         return lot_to_dict(l)
 
     @blp.doc(security=[{"jwt": []}])
@@ -86,7 +87,8 @@ class LotDetail(MethodView):
     def put(self, lot_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = Lot.query.filter_by(id=lot_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not l: abort(404)
+        if not l:
+            abort(404)
         for f in ("quantity", "manufacturing_date", "expiry_date", "notes"):
             if f in request.get_json(): setattr(l, f, request.get_json()[f])
         db.session.commit()
@@ -97,7 +99,8 @@ class LotDetail(MethodView):
     def delete(self, lot_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = Lot.query.filter_by(id=lot_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not l: abort(404)
+        if not l:
+            abort(404)
         db.session.delete(l)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -155,7 +158,8 @@ class SerialNumberDetail(MethodView):
     def get(self, serial_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         s = SerialNumber.query.filter_by(id=serial_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not s: abort(404)
+        if not s:
+            abort(404)
         return serial_to_dict(s)
 
     @blp.doc(security=[{"jwt": []}])
@@ -163,7 +167,8 @@ class SerialNumberDetail(MethodView):
     def put(self, serial_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         s = SerialNumber.query.filter_by(id=serial_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not s: abort(404)
+        if not s:
+            abort(404)
         for f in ("status", "order_id", "order_type", "sold_date", "notes", "lot_id"):
             if f in request.get_json(): setattr(s, f, request.get_json()[f])
         db.session.commit()
@@ -174,7 +179,8 @@ class SerialNumberDetail(MethodView):
     def delete(self, serial_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         s = SerialNumber.query.filter_by(id=serial_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not s: abort(404)
+        if not s:
+            abort(404)
         db.session.delete(s)
         db.session.commit()
         return {"message": "Deleted"}, 204

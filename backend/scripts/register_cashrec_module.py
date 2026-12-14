@@ -1,41 +1,38 @@
-"""
-Script to register or replace CashRec module in ERPSEED database.
-"""
-
-from backend.__init__ import create_app
-from backend.extensions import db
+"""Register cashrec module using ModuleRecord."""
+from backend.core.models.module_record import ModuleRecord
 
 
-def register_cashrec():
-    app = create_app()
-    with app.app_context():
-        try:
-            # Check if Module model exists or execute direct SQL
-            from backend.core.models.module import Module as SysModule
-            module = SysModule.query.filter_by(name="gdo_reconciliation").first()
-            if module:
-                module.name = "cashrec"
-                module.title = "Riconciliazione Casse (CashRec)"
-                module.description = "Modulo client-side per la riconciliazione delle casse con algoritmi avanzati."
-                module.icon = "account-book"
-            else:
-                module = SysModule.query.filter_by(name="cashrec").first()
-                if not module:
-                    module = SysModule(
-                        name="cashrec",
-                        title="Riconciliazione Casse (CashRec)",
-                        description="Modulo client-side per la riconciliazione delle casse con algoritmi avanzati.",
-                        type="custom",
-                        category="builtin",
-                        icon="account-book",
-                        is_active=True
-                    )
-                    db.session.add(module)
-            db.session.commit()
-            print("Successfully registered CashRec module.")
-        except Exception as e:
-            db.session.rollback()
-            print(f"Error registering CashRec module: {e}")
+def register_cashrec_module():
+    """Register the cashrec module in the system."""
+    # Check if already registered
+    existing = ModuleRecord.get_module_by_id("cashrec")
+    if existing:
+        return existing
+
+    # Create the cashrec module
+    module = ModuleRecord.create(
+        name="cashrec",
+        title="Cash Recognizer",
+        description="Module for cash recognition and processing",
+        module_type="custom",
+        is_core=False,
+        status="published",
+        category="builtin",
+        price=0.0,
+    )
+
+    db.session.add(module)
+    db.session.commit()
+
+    # Enable for all tenants
+    tenants = Tenant.query.all()
+    for tenant in tenants:
+        ModuleRecord.enable_for_tenant(module, tenant.id)
+
+    db.session.commit()
+    return module
+
 
 if __name__ == "__main__":
-    register_cashrec()
+    register_cashrec_module()
+    print("Cashrec module registered successfully.")

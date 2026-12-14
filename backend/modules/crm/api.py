@@ -76,7 +76,8 @@ class LeadDetail(MethodView):
     def get(self, lead_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = Lead.query.filter_by(id=lead_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not l: abort(404, message="Lead not found")
+        if not l:
+            abort(404, message="Lead not found")
         return lead_to_dict(l)
 
     @blp.doc(security=[{"jwt": []}])
@@ -84,7 +85,8 @@ class LeadDetail(MethodView):
     def put(self, lead_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = Lead.query.filter_by(id=lead_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not l: abort(404, message="Lead not found")
+        if not l:
+            abort(404, message="Lead not found")
         for f in ("first_name", "last_name", "company", "email", "phone", "source", "status", "notes", "assigned_to"):
             if f in request.get_json():
                 setattr(l, f, request.get_json()[f])
@@ -96,7 +98,8 @@ class LeadDetail(MethodView):
     def delete(self, lead_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = Lead.query.filter_by(id=lead_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not l: abort(404, message="Lead not found")
+        if not l:
+            abort(404, message="Lead not found")
         db.session.delete(l)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -146,7 +149,8 @@ class OpportunityDetail(MethodView):
     def get(self, opp_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         o = Opportunity.query.filter_by(id=opp_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not o: abort(404, message="Opportunity not found")
+        if not o:
+            abort(404, message="Opportunity not found")
         return opp_to_dict(o)
 
     @blp.doc(security=[{"jwt": []}])
@@ -154,7 +158,8 @@ class OpportunityDetail(MethodView):
     def put(self, opp_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         o = Opportunity.query.filter_by(id=opp_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not o: abort(404, message="Opportunity not found")
+        if not o:
+            abort(404, message="Opportunity not found")
         for f in ("name", "expected_revenue", "probability", "stage", "expected_close_date", "notes", "assigned_to"):
             if f in request.get_json():
                 setattr(o, f, request.get_json()[f])
@@ -166,7 +171,8 @@ class OpportunityDetail(MethodView):
     def delete(self, opp_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         o = Opportunity.query.filter_by(id=opp_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not o: abort(404, message="Opportunity not found")
+        if not o:
+            abort(404, message="Opportunity not found")
         db.session.delete(o)
         db.session.commit()
         return {"message": "Deleted"}, 204

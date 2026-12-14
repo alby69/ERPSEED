@@ -5,25 +5,22 @@ boundaries; domain modules depend only on their local read protocols.
 """
 
 
-class SoggettoCustomerReader:
-    """CustomerReadPort backed by the entities ``soggetti`` table."""
+class SoggettoReader:
+    """Generic reader for Soggetto entities.
 
-    def customer_exists(self, customer_id: int, tenant_id: int) -> bool:
-        from backend.modules.entities.soggetto import Soggetto
+    Backed by the entities ``soggetti`` table.
+    """
 
-        customer = Soggetto.query.filter_by(
-            id=customer_id, tenant_id=tenant_id
+    def __init__(self, model):
+        self._model = model
+
+    def exists(self, entity_id: int, tenant_id: int) -> bool:
+        customer = self._model.query.filter_by(
+            id=entity_id, tenant_id=tenant_id
         ).first()
         return customer is not None
 
 
-class SoggettoSupplierReader:
-    """SupplierReadPort backed by the entities ``soggetti`` table."""
-
-    def supplier_exists(self, supplier_id: int, tenant_id: int) -> bool:
-        from backend.modules.entities.soggetto import Soggetto
-
-        supplier = Soggetto.query.filter_by(
-            id=supplier_id, tenant_id=tenant_id
-        ).first()
-        return supplier is not None
+# Convenience wrappers for common use cases
+customer_exists = SoggettoReader(Soggetto).exists  # type: ignore
+supplier_exists = SoggettoReader(Soggetto).exists  # type: ignore

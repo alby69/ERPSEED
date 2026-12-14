@@ -1,226 +1,74 @@
 """
-Tenant Module Service - Service per gestione moduli a livello di tenant.
+Tenant Module Service using ModuleRecord.
+
+Replaces separate TenantModule service with ModuleRecord-based approach.
 """
 
-from datetime import datetime
-
-from backend.core.models.tenant import Tenant
-from backend.core.models.tenant_module import TenantModule
-from backend.core.services.module_service import (
-    LicenseInvalidError,
-    ModuleDependencyError,
-    ModuleNotFoundError,
-    ModuleService,
-    PlanNotCompatibleError,
-)
-from backend.extensions import db
+from backend.core.models.module_record import ModuleRecord
+from backend.core.models.tenant_module_record import TenantModuleRecord
 
 
 class TenantModuleService:
-    """Service per gestire moduli a livello di tenant."""
+    """Service layer for tenant module operations."""
 
     @staticmethod
-    def get_enabled_modules(tenant_id: int) -> list[TenantModule]:
-        """Restituisce i moduli attivi per un tenant."""
-        return TenantModule.query.filter_by(tenant_id=tenant_id, is_enabled=True).all()
+    def get_enabled_modules(tenant_id: int) -> list[ModuleRecord]:
+        """Get all modules enabled for a tenant."""
+        return ModuleRecord.get_enabled_for_tenant(tenant_id)
 
     @staticmethod
-    def get_enabled_module_ids(tenant_id: int) -> list[str]:
-        """Restituisce gli ID dei moduli attivi per un tenant."""
-        modules = TenantModule.query.filter_by(
-            tenant_id=tenant_id, is_enabled=True
-        ).all()
-        return [tm.module_id for tm in modules]
+    def enable_module(module_id: str, tenant_id: int,
+                      license_key: str = None, config: dict = None) -> ModuleRecord | None:
+        """Enable a module for a tenant."""
+        module = ModuleRecord.get_module_by_id(module_id)
+        if not module:
+            return None
+
+        return ModuleRecord.enable_for_tenant(module, tenant_id, license_key, config)
 
     @staticmethod
-    def is_module_enabled(tenant_id: int, module_id: str) -> bool:
-        """Verifica se un modulo è attivo per un tenant."""
-        tm = TenantModule.query.filter_by(
-            tenant_id=tenant_id, module_id=module_id, is_enabled=True
-        ).first()
-        return tm is not None
+    def disable_module(module_id: str, tenant_id: int) -> ModuleRecord | None:
+        """Disable a module for a tenant."""
+        module = ModuleRecord.get_module_by_id(module_id)
+        if not module:
+            return None
+
+        return ModuleRecord.disable_for_tenant(module, tenant_id)
 
     @staticmethod
-    def get_tenant_module(tenant_id: int, module_id: str) -> TenantModule | None:
-        """Restituisce la configurazione del modulo per un tenant."""
-        return TenantModule.query.filter_by(
-            tenant_id=tenant_id, module_id=module_id
-        ).first()
-
-    @staticmethod
-    def enable_module(
-        tenant_id: int, module_id: str, license_key: str = None, config: dict = None
-    ) -> TenantModule:
-        """Attiva un modulo per un tenant."""
-        # Verifica che il modulo esista
-        module_def = ModuleService.get_module_by_id(module_id)
-        if not module_def:
-            raise ModuleNotFoundError(f"Modulo {module_id} non trovato")
-
-        # Verifica piano
-        tenant = Tenant.query.get(tenant_id)
-        if not tenant:
-            raise ValueError(f"Tenant {tenant_id} non trovato")
-
-        if not ModuleService.check_plan_compatibility(tenant.plan, module_def):
-            raise PlanNotCompatibleError(
-                f"Piano '{tenant.plan}' non supporta il modulo '{module_def.name}'. "
-                f"Piano richiesto: '{module_def.plan_required}'"
-            )
-
-        # Verifica dipendenze
-        missing_deps = ModuleService.check_dependencies(tenant_id, module_def)
-        if missing_deps:
-            raise ModuleDependencyError(
-                f"Modulo richiede dipendenze non attive: {', '.join(missing_deps)}"
-            )
-
-        # Valida licenza se modulo premium
-        if not module_def.is_free and license_key:
-            if not TenantModuleService._validate_license(
-                license_key, tenant_id, module_id
-            ):
-                raise LicenseInvalidError("Licenza non valida")
-
-        # Crea o aggiorna
-        tm = TenantModule.query.filter_by(
-            tenant_id=tenant_id, module_id=module_id
-        ).first()
-
-        now = datetime.utcnow()
-
-        if tm:
-            tm.is_enabled = True
-            tm.enabled_at = now
-            tm.disabled_at = None
-            tm.license_key = license_key
-            tm.config = config or {}
-        else:
-            tm = TenantModule(
-                tenant_id=tenant_id,
-                module_id=module_id,
-                is_enabled=True,
-                enabled_at=now,
-                license_key=license_key,
-                config=config or {},
-            )
-            db.session.add(tm)
-
-        db.session.commit()
-
-        # Hook: notifica plugin system
-        try:
-            from backend.app.plugin_registry import PluginRegistry
-
-            PluginRegistry.enable(module_id)
-        except Exception as e:
-            print(f"Warning: Could not enable plugin {module_id}: {e}")
-
-        return tm
-
-    @staticmethod
-    def disable_module(tenant_id: int, module_id: str) -> bool:
-        """Disattiva un modulo per un tenant."""
-        # Non permettere disattivazione moduli core
-        module_def = ModuleService.get_module_by_id(module_id)
-        if module_def and module_def.category == "core":
-            raise ValueError("I moduli core non possono essere disattivati")
-
-        tm = TenantModule.query.filter_by(
-            tenant_id=tenant_id, module_id=module_id
-        ).first()
-
-        if not tm or not tm.is_enabled:
+    def is_module_enabled(module_id: str, tenant_id: int) -> bool:
+        """Check if a module is enabled for a tenant."""
+        module = ModuleRecord.get_module_by_id(module_id)
+        if not module:
             return False
 
-        # Verifica che altri moduli non dipendano da questo
-        enabled = TenantModuleService.get_enabled_modules(tenant_id)
-        for enabled_mod in enabled:
-            if enabled_mod.module_id == module_id:
-                continue
+        # Core modules are always available
+        if module.is_core:
+            return True
 
-            mod_def = ModuleService.get_module_by_id(enabled_mod.module_id)
-            if mod_def and module_id in (mod_def.dependencies or []):
-                raise ModuleDependencyError(
-                    f"Impossibile disattivare: '{mod_def.name}' dipende da '{module_def.name}'"
-                )
-
-        tm.is_enabled = False
-        tm.disabled_at = datetime.utcnow()
-        db.session.commit()
-
-        # Hook: notifica plugin system
-        try:
-            from backend.app.plugin_registry import PluginRegistry
-
-            PluginRegistry.disable(module_id)
-        except Exception as e:
-            print(f"Warning: Could not disable plugin {module_id}: {e}")
-
-        return True
+        # Check tenant enablement
+        enabled = ModuleRecord.get_enabled_for_tenant(tenant_id)
+        return module in enabled
 
     @staticmethod
-    def get_module_config(tenant_id: int, module_id: str) -> dict:
-        """Restituisce la configurazione di un modulo per un tenant."""
-        tm = TenantModule.query.filter_by(
-            tenant_id=tenant_id, module_id=module_id
-        ).first()
-        return tm.config if tm and tm.config else {}
+    def get_module_activation(module_id: str, tenant_id: int) -> dict | None:
+        """Get module activation status for a tenant."""
 
-    @staticmethod
-    def update_module_config(tenant_id: int, module_id: str, config: dict) -> dict:
-        """Aggiorna la configurazione di un modulo."""
-        tm = TenantModule.query.filter_by(
-            tenant_id=tenant_id, module_id=module_id
+        activation = TenantModuleRecord.query.filter_by(
+            tenant_id=tenant_id,
+            module_record_id=ModuleRecord.get_module_by_id(module_id).id if ModuleRecord.get_module_by_id(module_id) else None
         ).first()
 
-        if not tm:
-            raise ModuleNotFoundError(
-                f"Modulo {module_id} non attivo per questo tenant"
-            )
+        if not activation:
+            return None
 
-        # Merge config
-        current_config = tm.config or {}
-        current_config.update(config)
-        tm.config = current_config
-        db.session.commit()
-
-        return tm.config
-
-    @staticmethod
-    def _validate_license(license_key: str, tenant_id: int, module_id: str) -> bool:
-        """
-        Valida licenza per modulo premium.
-        Implementazione base - può essere estesa.
-        """
-        # Basic validation: license key should not be empty
-        # In production, this would validate against a license server
-        if not license_key or len(license_key) < 10:
-            return False
-
-        # Could add: check against license server, validate signature, etc.
-        return True
-
-    @staticmethod
-    def enable_modules_for_new_tenant(
-        tenant_id: int, plan: str = "starter"
-    ) -> list[TenantModule]:
-        """
-        Abilita i moduli base per un nuovo tenant in base al piano.
-        """
-        enabled_modules = []
-
-        # Core modules always enabled
-        core_modules = ModuleService.get_core_modules()
-        for mod in core_modules:
-            tm = TenantModuleService.enable_module(tenant_id, mod.module_id)
-            enabled_modules.append(tm)
-
-        # Builtin modules based on plan
-        builtin_modules = ModuleService.get_builtin_modules()
-        for mod in builtin_modules:
-            if ModuleService.check_plan_compatibility(plan, mod):
-                tm = TenantModuleService.enable_module(tenant_id, mod.module_id)
-                enabled_modules.append(tm)
-
-        return enabled_modules
+        module = ModuleRecord.get_module_by_id(module_id)
+        return {
+            "module_id": module.id if module else None,
+            "module_name": module.name if module else None,
+            "is_enabled": activation.is_enabled,
+            "enabled_at": activation.enabled_at.isoformat() if activation.enabled_at else None,
+            "disabled_at": activation.disabled_at.isoformat() if activation.disabled_at else None,
+            "license_key": activation.license_key,
+            "config": activation.config or {},
+        }

@@ -123,7 +123,8 @@ class BOMDetail(MethodView):
     def get(self, bom_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         bom = BillOfMaterial.query.filter_by(id=bom_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not bom: abort(404)
+        if not bom:
+            abort(404)
         return bom_to_dict(bom)
 
     @blp.doc(security=[{"jwt": []}])
@@ -131,7 +132,8 @@ class BOMDetail(MethodView):
     def put(self, bom_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         bom = BillOfMaterial.query.filter_by(id=bom_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not bom: abort(404)
+        if not bom:
+            abort(404)
         data = request.get_json() or {}
         for f in ("code", "name", "version", "status", "total_quantity", "notes"):
             if f in data: setattr(bom, f, data[f])
@@ -152,7 +154,8 @@ class BOMDetail(MethodView):
     def delete(self, bom_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         bom = BillOfMaterial.query.filter_by(id=bom_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not bom: abort(404)
+        if not bom:
+            abort(404)
         db.session.delete(bom)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -199,7 +202,8 @@ class WorkCycleDetail(MethodView):
     def get(self, wc_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         wc = WorkCycle.query.filter_by(id=wc_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not wc: abort(404)
+        if not wc:
+            abort(404)
         return work_cycle_to_dict(wc)
 
     @blp.doc(security=[{"jwt": []}])
@@ -207,7 +211,8 @@ class WorkCycleDetail(MethodView):
     def put(self, wc_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         wc = WorkCycle.query.filter_by(id=wc_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not wc: abort(404)
+        if not wc:
+            abort(404)
         data = request.get_json() or {}
         for f in ("code", "name", "description", "total_setup_time", "total_run_time", "status"):
             if f in data: setattr(wc, f, data[f])
@@ -228,7 +233,8 @@ class WorkCycleDetail(MethodView):
     def delete(self, wc_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         wc = WorkCycle.query.filter_by(id=wc_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not wc: abort(404)
+        if not wc:
+            abort(404)
         db.session.delete(wc)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -280,7 +286,8 @@ class ProductionOrderDetail(MethodView):
     def get(self, po_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         po = ProductionOrder.query.filter_by(id=po_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not po: abort(404)
+        if not po:
+            abort(404)
         return production_order_to_dict(po)
 
     @blp.doc(security=[{"jwt": []}])
@@ -288,7 +295,8 @@ class ProductionOrderDetail(MethodView):
     def put(self, po_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         po = ProductionOrder.query.filter_by(id=po_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not po: abort(404)
+        if not po:
+            abort(404)
         data = request.get_json() or {}
         for f in ("product_id", "bom_id", "work_cycle_id", "quantity", "quantity_produced",
                   "planned_start_date", "planned_end_date", "actual_start_date", "actual_end_date",
@@ -310,7 +318,8 @@ class ProductionOrderDetail(MethodView):
     def delete(self, po_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         po = ProductionOrder.query.filter_by(id=po_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not po: abort(404)
+        if not po:
+            abort(404)
         db.session.delete(po)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -325,7 +334,8 @@ class ProductionOrderRelease(MethodView):
     def post(self, po_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         po = ProductionOrder.query.filter_by(id=po_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not po: abort(404)
+        if not po:
+            abort(404)
         if po.status != "planned": abort(400, message="Only planned orders can be released")
         po.status = "released"
         db.session.commit()
@@ -340,7 +350,8 @@ class ProductionOrderStart(MethodView):
         from datetime import datetime
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         po = ProductionOrder.query.filter_by(id=po_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not po: abort(404)
+        if not po:
+            abort(404)
         if po.status not in ("released", "planned"): abort(400, message="Cannot start order in current status")
         po.status = "in_progress"
         po.actual_start_date = datetime.utcnow()
@@ -356,7 +367,8 @@ class ProductionOrderComplete(MethodView):
         from datetime import datetime
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         po = ProductionOrder.query.filter_by(id=po_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not po: abort(404)
+        if not po:
+            abort(404)
         if po.status != "in_progress": abort(400, message="Only in_progress orders can be completed")
         po.status = "completed"
         po.actual_end_date = datetime.utcnow()

@@ -77,8 +77,10 @@ class VatRegisterList(MethodView):
             return cached
         q = VatRegisterEntry.query.filter_by(
             tenant_id=tenant_id, deleted_at=None, register_type=register_type)
-        if period: q = q.filter_by(period=period)
-        if fiscal_year: q = q.filter_by(fiscal_year=fiscal_year)
+        if period:
+            q = q.filter_by(period=period)
+        if fiscal_year:
+            q = q.filter_by(fiscal_year=fiscal_year)
         result = [entry_to_dict(e) for e in q.order_by(VatRegisterEntry.entry_number.asc()).all()]
         cache_set(cache_key, result, timeout=300)
         return result
@@ -92,7 +94,8 @@ class VatRegisterList(MethodView):
             abort(400, message=_("register_type and entry_date are required"))
 
         entry_date = data["entry_date"]
-        if isinstance(entry_date, str): entry_date = date.fromisoformat(entry_date)
+        if isinstance(entry_date, str):
+            entry_date = date.fromisoformat(entry_date)
         fiscal_year = data.get("fiscal_year", entry_date.year)
         period = data.get("period", entry_date.strftime("%Y-%m"))
         register_type = data["register_type"]
@@ -137,7 +140,8 @@ class VatRegisterEntryDetail(MethodView):
     def get(self, entry_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         e = VatRegisterEntry.query.filter_by(id=entry_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not e: abort(404)
+        if not e:
+            abort(404)
         return entry_to_dict(e)
 
     @blp.doc(security=[{"jwt": []}])
@@ -145,7 +149,8 @@ class VatRegisterEntryDetail(MethodView):
     def put(self, entry_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         e = VatRegisterEntry.query.filter_by(id=entry_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not e: abort(404)
+        if not e:
+            abort(404)
         for f in ("document_number", "document_date", "soggetto_id", "soggetto_name", "soggetto_vat",
                   "taxable_amount", "vat_amount", "vat_rate", "vat_code", "tax_nature",
                   "is_liquidation", "notes"):
@@ -158,7 +163,8 @@ class VatRegisterEntryDetail(MethodView):
     def delete(self, entry_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         e = VatRegisterEntry.query.filter_by(id=entry_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not e: abort(404)
+        if not e:
+            abort(404)
         db.session.delete(e)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -174,7 +180,8 @@ class VatRegisterGenerate(MethodView):
         data = request.get_json() or {}
         period = data.get("period")
         register_type = data.get("register_type", "sales")
-        if not period: abort(400, message=_("period (YYYY-MM) is required"))
+        if not period:
+            abort(400, message=_("period (YYYY-MM) is required"))
 
         year = int(period.split("-")[0])
         month = int(period.split("-")[1])
@@ -200,10 +207,12 @@ class VatRegisterGenerate(MethodView):
             existing = VatRegisterEntry.query.filter_by(
                 tenant_id=tenant_id, register_type=register_type,
                 invoice_id=inv.id, deleted_at=None).first()
-            if existing: continue
+            if existing:
+            continue
 
             inv_date = inv.date
-            if isinstance(inv_date, str): inv_date = date.fromisoformat(inv_date)
+            if isinstance(inv_date, str):
+            inv_date = date.fromisoformat(inv_date)
 
             last = VatRegisterEntry.query.filter_by(
                 tenant_id=tenant_id, register_type=register_type, fiscal_year=year
@@ -301,7 +310,8 @@ class VatLiquidationDetail(MethodView):
     def get(self, lid_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = VatLiquidation.query.filter_by(id=lid_id, tenant_id=tenant_id).first()
-        if not l: abort(404)
+        if not l:
+            abort(404)
         return liquidation_to_dict(l)
 
     @blp.doc(security=[{"jwt": []}])
@@ -309,7 +319,8 @@ class VatLiquidationDetail(MethodView):
     def put(self, lid_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         l = VatLiquidation.query.filter_by(id=lid_id, tenant_id=tenant_id).first()
-        if not l: abort(404)
+        if not l:
+            abort(404)
         for f in ("previous_credit", "status", "paid_at", "notes", "to_pay", "to_credit"):
             if f in request.get_json(): setattr(l, f, request.get_json()[f])
         db.session.commit()
@@ -328,8 +339,10 @@ class IntrastatList(MethodView):
         period = request.args.get("period")
         type_ = request.args.get("type")
         q = IntrastatDeclaration.query.filter_by(tenant_id=tenant_id)
-        if fiscal_year: q = q.filter_by(fiscal_year=fiscal_year)
-        if period: q = q.filter_by(period=period)
+        if fiscal_year:
+            q = q.filter_by(fiscal_year=fiscal_year)
+        if period:
+            q = q.filter_by(period=period)
         if type_: q = q.filter_by(type=type_)
         return [intrastat_to_dict(d) for d in q.order_by(IntrastatDeclaration.fiscal_year.desc(), IntrastatDeclaration.period.desc()).all()]
 
@@ -356,7 +369,8 @@ class IntrastatDetail(MethodView):
     def get(self, d_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         d = IntrastatDeclaration.query.filter_by(id=d_id, tenant_id=tenant_id).first()
-        if not d: abort(404)
+        if not d:
+            abort(404)
         return intrastat_to_dict(d)
 
     @blp.doc(security=[{"jwt": []}])
@@ -364,7 +378,8 @@ class IntrastatDetail(MethodView):
     def put(self, d_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         d = IntrastatDeclaration.query.filter_by(id=d_id, tenant_id=tenant_id).first()
-        if not d: abort(404)
+        if not d:
+            abort(404)
         for f in ("amount", "vat_amount", "nature", "delivery_terms", "transport", "notes", "status"):
             if f in request.get_json(): setattr(d, f, request.get_json()[f])
         db.session.commit()
@@ -375,7 +390,8 @@ class IntrastatDetail(MethodView):
     def delete(self, d_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         d = IntrastatDeclaration.query.filter_by(id=d_id, tenant_id=tenant_id).first()
-        if not d: abort(404)
+        if not d:
+            abort(404)
         db.session.delete(d)
         db.session.commit()
         return {"message": _("Deleted")}, 204
@@ -388,7 +404,8 @@ class IntrastatSubmit(MethodView):
     def post(self, d_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         d = IntrastatDeclaration.query.filter_by(id=d_id, tenant_id=tenant_id).first()
-        if not d: abort(404)
+        if not d:
+            abort(404)
         d.status = "submitted"
         d.submitted_at = datetime.utcnow()
         db.session.commit()

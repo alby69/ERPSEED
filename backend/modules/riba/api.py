@@ -90,7 +90,8 @@ class RiBaDetail(MethodView):
     def get(self, batch_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = RiBa.query.filter_by(id=batch_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         return riba_to_dict(r)
 
     @blp.doc(security=[{"jwt": []}])
@@ -98,7 +99,8 @@ class RiBaDetail(MethodView):
     def put(self, batch_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = RiBa.query.filter_by(id=batch_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         data = request.get_json() or {}
         for f in ("bank_name", "bank_iban", "notes", "status", "collected_amount"):
             if f in data: setattr(r, f, data[f])
@@ -123,7 +125,8 @@ class RiBaDetail(MethodView):
     def delete(self, batch_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = RiBa.query.filter_by(id=batch_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         db.session.delete(r)
         db.session.commit()
         return {"message": "Deleted"}, 204
@@ -136,7 +139,8 @@ class RiBaSend(MethodView):
     def post(self, batch_id):
         tenant_id = request.headers.get("X-Tenant-ID", 1, type=int)
         r = RiBa.query.filter_by(id=batch_id, tenant_id=tenant_id, deleted_at=None).first()
-        if not r: abort(404)
+        if not r:
+            abort(404)
         if r.status != "draft": abort(400, message="Only draft batches can be sent")
         r.status = "sent"
         db.session.commit()

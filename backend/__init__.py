@@ -129,7 +129,8 @@ def create_app(db_url=None):
         else:
             display_name = cls_name
 
-        # Nome unico: Classe + Modulo (es. AuthResponse_auth), truncate to avoid exceeding the limit
+        # Nome unico: Classe + Modulo (es. AuthResponse_auth),
+        # truncate to avoid exceeding the limit
         return f"{display_name}_{module_name}"
 
     app = Flask(__name__)
@@ -282,7 +283,8 @@ def create_app(db_url=None):
 
         db.create_all()
 
-        # Add missing columns to existing tables using a cross-compatible way (SQLAlchemy inspector)
+        # Add missing columns to existing tables
+        # using a cross-compatible way (SQLAlchemy inspector)
         from sqlalchemy import inspect, text
 
         def add_column_if_not_exists(table_name, column_name, column_type):
