@@ -27,6 +27,39 @@ docker-compose exec backend python -m backend.cli bootstrap
 - Swagger: `http://localhost:5000/swagger-ui`
 - Frontend: `http://localhost:5173`
 
+## SSO OIDC / Keycloak Multi-tenant Authentication
+ERPSeed supports SSO OpenID Connect (OIDC) authentication via Keycloak as the Identity Provider.
+Multi-tenant data isolation is achieved through:
+- **JWT claims** `tenant_id` and `tenant_slug` extracted from Keycloak access tokens
+- **PostgreSQL Row-Level Security (RLS)** policies filtering data per tenant using `app.tenant_id`
+- **TenantMiddleware** identifying the tenant from JWT claims, header, or subdomain
+
+### Requisiti
+- Keycloak container running via docker-compose (già incluso in `docker-compose.yml`)
+- Realm `erpseed` creato con client `erpseed`
+- Utenti tenant-specific creati nel realm Keycloak
+- Configurazione `.env` con le seguenti variabili (già presenti):
+  - `OIDC_PROVIDER_URL=https://localhost:8080/realms/erpseed`
+  - `OIDC_CLIENT_ID=erpseed`
+  - `OIDC_CLIENT_SECRET=EvkstHcJQbYNnKWSmrSaRiqZlFxKEDAG`
+  - `OIDC_SCOPES=openid profile email`
+  - `OIDC_REDIRECT_URI=http://localhost:5000/auth/callback`
+
+### Configurazione Keycloak
+Il client Keycloak `erpseed` è stato configurato con:
+- **Attributi claim JWT**: `claims.token.claim.tenant_id=true` e `claims.token.claim.tenant_slug=true`
+- **Redirect URIs**: `http://localhost:5000/auth/callback`, `http://localhost:5000/*`
+- **Realm**: `erpseed`
+- **Utenti di test**: `tenant1` e `tenant2` (da associare attributi `tenant_id` e `tenant_slug`)
+
+### Come funziona
+1. Utente accede a `/login` che reindirizza a Keycloak
+2. Keycloak autentica e rilascia JWT con claims `tenant_id` e `tenant_slug`
+3. Flask riceve il JWT e `TenantMiddleware` estrae le claims (Method 4)
+4. `g._tenant_id` e `g._tenant_slug` vengono impostati
+5. `RLS setter.py` imposta `app.tenant_id` come parametro di sessione PostgreSQL
+6. Le policy RLS filtrano i dati in base a `current_setting('app.tenant_id')`
+
 Setup locale, configurazione, test e risoluzione problemi: [GETTING_STARTED](docs/GETTING_STARTED.md). Docker Compose prevede anche `docker compose`, se disponibile.
 
 ## Funzionalità principali

@@ -124,7 +124,49 @@ Se `Makefile` è presente nel proprio ambiente: `make up`, `make down`, `make bu
 
 Container backend `docker-compose exec backend /bin/bash`; PostgreSQL `docker-compose exec db psql -U postgres -d erpseed`; Redis `docker-compose exec redis redis-cli`. La porta host Redis è `6380`, la porta interna `6379`.
 
-## Risoluzione problemi
+## Configurazione OIDC / Keycloak Authentication
+
+ERPSeed supports SSO OpenID Connect (OIDC) authentication via Keycloak as the Identity Provider for multi-tenant setups.
+
+### Variabili d'ambiente OIDC (già presenti in `.env`)
+
+| Variabile | Descrizione | Default |
+|-----------|-------------|---------|
+| `OIDC_PROVIDER_URL` | URL del provider Keycloak | `https://localhost:8080/realms/erpseed` |
+| `OIDC_CLIENT_ID` | Client ID dell'applicazione | `erpseed` |
+| `OIDC_CLIENT_SECRET` | Client secret del Keycloak client | `EvkstHcJQbYNnKWSmrSaRiqZlFxKEDAG` |
+| `OIDC_SCOPES` | Scopi OpenID Connect | `openid profile email` |
+| `OIDC_REDIRECT_URI` | URI di redirect dopo l'autenticazione | `http://localhost:5000/auth/callback` |
+
+### Configurazione Keycloak (già completata)
+
+Il repository include una configurazione Keycloak pre-installata:
+
+- **Container**: `keycloak` in `docker-compose.yml` (immagine `quay.io/keycloak/keycloak:26.0.2`)
+- **Realm**: `erpseed`
+- **Client**: `erpseed` con redirect URIs `http://localhost:5000/auth/callback, http://localhost:5000/*`
+- **Attributi claim JWT**: `tenant_id` e `tenant_slug` abilitati per il token
+- **Utenti di test**: `tenant1` e `tenant2` (da associare gli attributi tenant-specifici)
+
+### Flusso di autenticazione
+
+1. Accesso a `/login` → reindirizzamento a Keycloak
+2. Autenticazione utente su Keycloak
+3. Rilascio JWT con claims `tenant_id` e `tenant_slug`
+4. Flask `TenantMiddleware` estrae le claims dal JWT (Method 4)
+5. `g._tenant_id` e `g._tenant_slug` vengono impostati per la richiesta
+6. `RLS setter.py` imposta `app.tenant_id` come parametro di sessione PostgreSQL
+7. Le policy RLS filtrano i dati in base a `current_setting('app.tenant_id')`
+
+Per assegnare gli attributi agli utenti Keycloak, usare l'API admin:
+```
+POST /admin/realms/erpseed/users/{id}/attributes
+Authorization: Bearer <token from master realm with admin-cli>
+Content-Type: application/json
+{"tenant_id": ["1"], "tenant_slug": ["tenant1"]}
+```
+
+Risoluzione problemi: [GETTING_STARTED](docs/GETTING_STARTED.md).
 
 - **Container non parte:** `docker-compose logs backend`, poi `docker-compose down`, `docker-compose up -d --build`. `docker-compose down -v` cancella i volumi: non usarlo senza backup e conferma.
 - **Database non raggiungibile:** `docker-compose ps db`; localmente verifica `DATABASE_URL`.
