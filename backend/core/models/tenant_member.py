@@ -45,7 +45,7 @@ class TenantMember(BaseModel):
 
     # Relations
     tenant = db.relationship('Tenant', back_populates='members')
-    user = db.relationship('User', back_populates='tenant_members', foreign_keys=[userId])
+    user_rel = db.relationship('User', backref='tenant_member', foreign_keys=[userId])
     invited_by = db.relationship('User', foreign_keys=[invited_by_id])
 
     __table_args__ = (

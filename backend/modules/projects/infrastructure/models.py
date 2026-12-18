@@ -1,78 +1,64 @@
-"""Project models for the Projects module."""
-
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Table, Text
-
+"""
+Project Model
+-------------
+Represents a project container within a tenant.
+Projects group dynamic models (SysModel) and have their own visual theme
+and member access list.
+"""
 from backend.core.models.base import BaseModel
 from backend.extensions import db
 
-# Association table for project members
-project_members = Table(
+project_members = db.Table(
     "project_members",
-    db.metadata,
-    Column("user_id", Integer, ForeignKey("users.id"), primary_key=True),
-    Column("project_id", Integer, ForeignKey("projects.id"), primary_key=True),
+    db.Column("userId", db.Integer, db.ForeignKey("users.id"), primary_key=True),
+    db.Column("projectId", db.Integer, db.ForeignKey("projects.id"), primary_key=True),
 )
 
 
-class UserRole:
-    """User role choices."""
-    ADMIN = "admin"
-    USER = "user"
-    MODERATOR = "moderator"
-    choices = [ADMIN, USER, MODERATOR]
-
-
-class User(UserMixin, BaseModel):
-    """User model for authentication and authorization."""
-
-    __tablename__ = "users"
-
-    email = Column(String(120), unique=True, nullable=False, index=True)
-    password_hash = Column(Text, nullable=False)
-    first_name = Column(String(50), nullable=True)
-    last_name = Column(String(50), nullable=True)
-    is_active = Column(Boolean, default=True)
-    is_superuser = Column(Boolean, default=False)
-    is_verified = Column(Boolean, default=False)
-    role = Column(String(20), default="user")
-    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=True)
-
-    # Relations
-    tenant = db.relationship(
-        "Tenant", back_populates="users", lazy="select", overlaps="tenant_users"
-    )
-    projects = db.relationship(
-        "Project",
-        secondary="project_members",
-        back_populates="members",
-        lazy="select",
-    )
-
-    def __repr__(self):
-        return f"<User {self.email}>"
-
-    def set_password(self, password):
-        self.password_hash = password  # In production, use proper hashing
-
-    def check_password(self, password):
-        # Simplified password check
-        return self.password_hash == password
-
-
 class Project(BaseModel):
-    """Project model for managing projects."""
+    """
+    Represents a Project or application instance created with the Builder.
+    Each project is a container for a set of models (SysModel).
+    """
 
     __tablename__ = "projects"
-
-    name = Column(String(120), nullable=False, index=True)
-    description = Column(Text, nullable=True)
-    owner_id = Column(Integer, nullable=True)
-
-    # Relations
-    owner = db.relationship("User", foreign_keys=[owner_id])
-    members = db.relationship(
-        "User", secondary="project_members", back_populates="projects", lazy="select"
+    name = db.Column(
+        db.String(80),
+        unique=True,
+        nullable=False,
+        comment="Internal project name (e.g., 'fleet_management')",
     )
+    title = db.Column(
+        db.String(120), nullable=False, comment="Display title for the project"
+    )
+    description = db.Column(db.Text)
+    version = db.Column(db.String(20), default="1.0.0", comment="Project version")
+    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
+    primary_color = db.Column(db.String(20), default="#1677ff")
+    border_radius = db.Column(db.Integer, default=6)
+    theme_mode = db.Column(db.String(20), default="light")
+
+    models = db.relationship(
+        "SysModel",
+        back_populates="project",
+        lazy="dynamic",
+        cascade="all, delete-orphan",
+    )
+    owner = db.relationship("User")
+    members = db.relationship(
+        "User", secondary=project_members, back_populates="projects", lazy="dynamic"
+    )
+    # user_memberships relationship removed to avoid
+    # circular dependency with TenantMember class. Use direct database queries
+    # instead, as per the multi-tenant architecture design.
+    # user_memberships = db.relationship(
+    #     "TenantMember",
+    #     secondary=project_members,
+    #     primaryjoin="Project.id == project_members.c.projectId",
+    #     secondaryjoin="TenantMember.userId == project_members.c.userId",
+    #     viewonly=True,
+    # )
 
     def __repr__(self):
         return f"<Project {self.name}>"

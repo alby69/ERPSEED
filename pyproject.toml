@@ -12,7 +12,7 @@ max-complexity = 10
 
 [tool.mypy]
 python_version = "3.12"
-files = ["backend/kernel", "backend/modules/*/domain"]
+files = ["backend/kernel", "backend/modules/*/domain", "backend/core", "backend/modules/*/infrastructure"]
 strict = true
 follow_imports = "silent"
 ignore_missing_imports = true
