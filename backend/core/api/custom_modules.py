@@ -1,8 +1,9 @@
-"""
-Custom modules API using ModuleRecord.
-"""
+"""Custom modules API using ModuleRecord."""
 
+from flask import Blueprint
 from backend.core.models.module_record import ModuleRecord
+
+blp = Blueprint('custom_modules', __name__, url_prefix='/api/v1/custom-modules')
 
 
 def get_user_modules(tenant_id: int) -> list[ModuleRecord]:
