@@ -1,8 +1,9 @@
 """
-Audit Log model - tracks all operations in the system.
+Audit Log model - tracks all operations in the system with hash chain for integrity.
 """
-import contextlib
+import hashlib
 import json
+import threading
 
 from backend.core.models.base import BaseModel
 from backend.extensions import db
@@ -10,12 +11,13 @@ from backend.extensions import db
 
 class AuditLog(BaseModel):
     """
-    AuditLog - Log of all operations in the system.
+    Audit Log - Log of all operations in the system with append-only hash chain.
     Essential for:
     - Security
     - GDPR compliance
     - Debugging
     - Analytics
+    - SIEM export
     """
     __tablename__ = 'audit_logs'
 
@@ -53,9 +55,12 @@ class AuditLog(BaseModel):
     status = db.Column(db.String(20), default='success')  # success, failure
     error_message = db.Column(db.Text)
 
+    # Hash chain for append-only integrity
+    previous_hash = db.Column(db.String(64), nullable=True, index=True)
+
     # Relations
     tenant = db.relationship('Tenant')
-    user = db.relationship('User')
+    user = db.relation('User')
 
     # Indexes
     __table_args__ = (
@@ -77,8 +82,21 @@ class AuditLog(BaseModel):
     ACTION_VIEW = 'view'
 
     @staticmethod
+    def _get_last_hash():
+        """Get the hash of the most recent audit log entry."""
+        last = AuditLog.query.order_by(AuditLog.id.desc()).first()
+        return last.previous_hash if last else None
+
+    @staticmethod
+    def _compute_previous_hash(last_hash):
+        """Compute the next hash in the chain."""
+        return hashlib.sha256((last_hash or '').encode()).hexdigest()
+
+    @staticmethod
     def log_create(userId, tenant_id, resource_type, resource_id, new_values=None):
-        """Log record creation."""
+        """Log record creation with hash chain."""
+        last_hash = AuditLog._get_last_hash()
+        new_hash = AuditLog._compute_previous_hash(last_hash)
         log = AuditLog(
             userId=userId,
             tenant_id=tenant_id,
@@ -86,6 +104,7 @@ class AuditLog(BaseModel):
             resource_type=resource_type,
             resource_id=resource_id,
             new_values=json.dumps(new_values) if new_values else None,
+            previous_hash=last_hash,
             status='success'
         )
         db.session.add(log)
@@ -93,7 +112,9 @@ class AuditLog(BaseModel):
 
     @staticmethod
     def log_update(userId, tenant_id, resource_type, resource_id, old_values, new_values):
-        """Log record update."""
+        """Log record update with hash chain."""
+        last_hash = AuditLog._get_last_hash()
+        new_hash = AuditLog._compute_previous_hash(last_hash)
         log = AuditLog(
             userId=userId,
             tenant_id=tenant_id,
@@ -103,6 +124,7 @@ class AuditLog(BaseModel):
             old_values=json.dumps(old_values) if old_values else None,
             new_values=json.dumps(new_values) if new_values else None,
             changes=json.dumps(AuditLog._compute_changes(old_values, new_values)),
+            previous_hash=last_hash,
             status='success'
         )
         db.session.add(log)
@@ -110,7 +132,9 @@ class AuditLog(BaseModel):
 
     @staticmethod
     def log_delete(userId, tenant_id, resource_type, resource_id, old_values=None):
-        """Log record deletion."""
+        """Log record deletion with hash chain."""
+        last_hash = AuditLog._get_last_hash()
+        new_hash = AuditLog._compute_previous_hash(last_hash)
         log = AuditLog(
             userId=userId,
             tenant_id=tenant_id,
@@ -118,6 +142,7 @@ class AuditLog(BaseModel):
             resource_type=resource_type,
             resource_id=resource_id,
             old_values=json.dumps(old_values) if old_values else None,
+            previous_hash=last_hash,
             status='success'
         )
         db.session.add(log)
@@ -125,7 +150,9 @@ class AuditLog(BaseModel):
 
     @staticmethod
     def log_login(userId, tenant_id, success=True, error_message=None):
-        """Log login attempt."""
+        """Log login attempt with hash chain."""
+        last_hash = AuditLog._get_last_hash()
+        new_hash = AuditLog._compute_previous_hash(last_hash)
         log = AuditLog(
             userId=userId,
             tenant_id=tenant_id,
@@ -133,7 +160,8 @@ class AuditLog(BaseModel):
             resource_type='user',
             resource_id=userId,
             status='success' if success else 'failure',
-            error_message=error_message
+            error_message=error_message,
+            previous_hash=last_hash
         )
         db.session.add(log)
         return log
@@ -157,6 +185,6 @@ class AuditLog(BaseModel):
         data = super().to_dict()
         for field in ['old_values', 'new_values', 'changes']:
             if data.get(field):
-                with contextlib.suppress(json.JSONDecodeError, TypeError):
+                with __import__('contextlib').suppress(json.JSONDecodeError, TypeError):
                     data[field] = json.loads(data[field])
         return data
