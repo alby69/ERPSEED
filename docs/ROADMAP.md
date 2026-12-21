@@ -244,6 +244,27 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - Audit log: hash chain implementato in AuditLog modello (Fase 8.6); export SIEM in pianificazione. Append-only garantito dal database.
 - Una sola fonte per ogni cosa: posizionamento in `README.md` e pagina GitHub; dettagli operativi in questa roadmap (KISS/DRY).
 
+### Sequenza operativa prioritaria
+
+1. **AI Lounge beta recruitment** — scadenza 31 dicembre 2026 (URGENTE).
+   - Divulgare l'invito tramite GitHub Discorsi, LinkedIn, community AI/ERP canali.
+   - Candidati: forkare il repo, aggiungere `BETTEST_<nome>.md` in `docs/`, invocare PR con etichetta `beta-tester`.
+   - Rispondere ai candidati con le risorse di test (adapter, test suite).
+   - Raccogliere feedback e integrare nel roadmap planning Fase 11.7.
+
+2. **Rotazione segreti e pulizia history** — Fase 8.7.
+   - Ruotare il client secret del client Keycloak e la password PostgreSQL.
+   - Rimuovere i segreti dalla history Git con riscrittura coordinata dei contributor.
+   - Verificare con `gitleaks detect` su worktree e storico.
+   - **Accettazione:** 0 finding; credenziali distribuite solo via ambiente; history pulita.
+
+3. **Produzione contenuti remaining**.
+   - Registrare il video AgentMesh 2-3 min basandosi su `scripts/agentmesh_demo_script.md`.
+   - Creare la demo Docker con 4 flussi guidati (C4, Fase 12.5) — dipende dai contributi beta tester e dalle risorse CI.
+
+4. **Documentazione e posizionamento**.
+   - Posizionare ERPSEED come *"An open-source AI-native ERP platform with modular architecture and AgentMesh"*; aggiungere link alla demo, roadmap sintetica e installazione rapida.
+
 | # | Indicazione ricevuta | Stato | Rif. |
 | --- | --- | --- | --- |
 | C1 | Credenziali esposte: `OIDC_CLIENT_SECRET`, `.env.secret` | **Parziale**: valori letterali rimossi da README/GETTING_STARTED e `.env.secret` non più tracciato; `.env.secret` e `db.sqlite3` ignorati da Git; **rotazione history pendente** | Fase 8.7 |
