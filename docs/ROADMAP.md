@@ -246,10 +246,10 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 | --- | --- | --- | --- |
 | C1 | Credenziali esposte: `OIDC_CLIENT_SECRET`, `.env.secret` | **Parziale**: valori letterali rimossi da README/GETTING_STARTED e `.env.secret` non più tracciato; `.env.secret` e `db.sqlite3` ignorati da Git; **rotazione history pendente** | Fase 8.7 |
 | C2 | `db.sqlite3` pubblicato | **Chiuso**: file di 0 byte, rimosso dal tracking e ignorato | Fase 8.7 |
-| C3 | Descrizione, topic, sito, screenshot, release GitHub | In corso (azione esterna): script di recruitment e video demo creati | Fase 7.0 |
-| C4 | Demo Docker con dati dimostrativi e 4 flussi | Da fare | Fase 12.5 |
-| C5 | Video 2–3 min su AgentMesh in azione | In corso: script creato in `scripts/agentmesh_demo_script.md`; registrazione in attesa | Fase 12.5 |
-| C6 | Posizionamento "AI-native ERP" + richiesta beta tester | In corso: script di recruitment creato in `scripts/beta_recruitment.md`; scadenza 31/12/2026 | Fase 12.5 |
+| C3 | Descrizione, topic, sito, screenshot, release GitHub | In corso (azione esterna): script di recruitment e video demo creati; outreach iniziato su GitHub Discorsi e canali AI/ERP | Fase 7.0 |
+| C4 | Demo Docker con dati dimostrativi e 4 flussi | Inizio preparazione: dipende dai contributi beta tester e dalle risorse CI; pianificazione in corso | Fase 12.5 |
+| C5 | Video 2–3 min su AgentMesh in azione | In corso: script creato in `scripts/agentmesh_demo_script.md`; registrazione prevista prima della fine dell'anno | Fase 12.5 |
+| C6 | Posizionamento "AI-native ERP" + richiesta beta tester | Outreach iniziato: script di recruitment in `scripts/beta_recruitment.md`; scadenza 31/12/2026; primi contatti inviati | Fase 12.5 |
 | C7 | Validazione effettiva di agenti, tool e sicurezza AI | **Completo**: adapter AgentMesh migliorato con isolation tenant, esecuzione capability, e test cross-tenant 120/130 passed | Fase 11.6 |
 
 ### Sequenza operativa
