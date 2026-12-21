@@ -4,6 +4,17 @@ Auth API Schemas.
 from marshmallow import Schema, fields, validate
 
 
+class MFAChallengeSchema(Schema):
+    """Schema for MFA challenge request."""
+    email = fields.Email(required=True)
+
+
+class MFATokenSchema(Schema):
+    """Schema for MFA token verification."""
+    challenge_id = fields.String(required=True)
+    token = fields.String(required=True)
+
+
 class LoginSchema(Schema):
     """Schema for login request."""
     email = fields.Email(required=True)
