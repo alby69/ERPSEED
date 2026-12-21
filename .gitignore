@@ -2,9 +2,12 @@
 __pycache__/
 *.pyc
 .env
+.env.*
+!.env.example
 .DS_Store
 instance/
 token.json
 login.json
 token.txt
 nul
+db.sqlite3

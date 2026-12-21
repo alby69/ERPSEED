@@ -218,6 +218,18 @@ class ReportExecute(MethodView):
                 "columns": columns,
             }
 
+        except Exception as e:
+            elapsed = int((time.time() - start) * 1000)
+            exec_log = ReportExecution(
+                tenant_id=tenant_id, report_id=r.id,
+                parameters=params, row_count=0,
+                execution_time_ms=elapsed, status="failed",
+                error_message=str(e),
+            )
+            db.session.add(exec_log)
+            db.session.commit()
+            abort(500, message=str(e))
+
     def _build_columns(self, columns, table_name):
         """Build column expressions for the query."""
         col_exprs = []
@@ -295,18 +307,6 @@ class ReportExecute(MethodView):
         db.session.commit()
         
         return rows, elapsed
-
-        except Exception as e:
-            elapsed = int((time.time() - start) * 1000)
-            exec_log = ReportExecution(
-                tenant_id=tenant_id, report_id=r.id,
-                parameters=params, row_count=0,
-                execution_time_ms=elapsed, status="failed",
-                error_message=str(e),
-            )
-            db.session.add(exec_log)
-            db.session.commit()
-            abort(500, message=str(e))
 
 
 # ========== Execution History ==========

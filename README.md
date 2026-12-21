@@ -38,10 +38,10 @@ Multi-tenant data isolation is achieved through:
 - Keycloak container running via docker-compose (già incluso in `docker-compose.yml`)
 - Realm `erpseed` creato con client `erpseed`
 - Utenti tenant-specific creati nel realm Keycloak
-- Configurazione `.env` con le seguenti variabili (già presenti):
+- Configurazione `.env` con le seguenti variabili (da impostare localmente, mai committare):
   - `OIDC_PROVIDER_URL=https://localhost:8080/realms/erpseed`
   - `OIDC_CLIENT_ID=erpseed`
-  - `OIDC_CLIENT_SECRET=EvkstHcJQbYNnKWSmrSaRiqZlFxKEDAG`
+  - `OIDC_CLIENT_SECRET=<leggere dal proprio .env; non committare>`
   - `OIDC_SCOPES=openid profile email`
   - `OIDC_REDIRECT_URI=http://localhost:5000/auth/callback`
 

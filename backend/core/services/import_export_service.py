@@ -373,7 +373,7 @@ class ImportExportService:
         self, config: dict[str, Any], projectId: int
     ) -> dict[str, Any]:
         """Importa la configurazione di un Module."""
-        from backend.core.models.module import Module
+        from backend.core.models.module_record import ModuleRecord as Module
         from backend.extensions import db
 
         data = config.get("config", config)
@@ -441,7 +441,7 @@ class ImportExportService:
         workflows = Workflow.query.filter_by(projectId=projectId).all()
 
         # Get all modules for this project
-        from backend.core.models.module import Module
+        from backend.core.models.module_record import ModuleRecord as Module
 
         modules = Module.query.filter_by(projectId=projectId).all()
 

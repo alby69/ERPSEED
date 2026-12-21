@@ -47,7 +47,8 @@ Fase 7.0 prepara baseline e sicurezza minime. Date indicative, ricalibrate con i
 - [x] Audit A1–A11 in [`docs/audit/AUDIT_BASELINE.md`](audit/AUDIT_BASELINE.md). (§9 spec)
 - [x] `import-linter` con baseline che non può crescere; baseline confini a **0**. (SPEC-02)
 - [x] Riallineare ROADMAP / IMPLEMENTATION_PLAN; `DOC_LOG.md` unito in `CHANGELOG.md`. (F-15, SPEC-14)
-- [ ] Descrizione, topic, `SECURITY.md`, `CONTRIBUTING.md`, template issue/PR; restano descrizione/topic GitHub. (F-16)
+- [ ] Descrizione, topic, homepage, screenshot, link demo e prima release GitHub (F-16); `SECURITY.md`, `CONTRIBUTING.md`, template issue/PR e gitleaks sono già nel repository. Vedi il piano "Preparazione community (AI Lounge)" in fondo a questa roadmap.
+- [x] Valori segreti letterali rimossi da `README.md` e `docs/GETTING_STARTED.md`; `.env.secret` non più tracciato. **Rotazione e pulizia della history Git: Fase 8.7.**
 - [x] PostgreSQL unico in sviluppo e CI; compose + CI. (F-11, SPEC-09)
 
 **DoD:** baseline numerica pubblicata; nessuna credenziale predefinita; CI blocca nuove violazioni di confine.
@@ -78,12 +79,12 @@ Fase 7.0 prepara baseline e sicurezza minime. Date indicative, ricalibrate con i
 - [x] `backend/models/`, `backend/models.py`, `backend/plugins/` rimossi; modelli SQLAlchemy in `<modulo>/infrastructure/models.py`.
 - [x] Accounting, HR, Inventory sono moduli standard; lifecycle opzionale in `backend.app.plugin_registry`.
 - [x] Un solo `inventory`; boundary `backend.models` / `backend.plugins` **0**.
-- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; seed usa `ModuleDefinition` + `TenantModule`; niente drop implicito di tabelle su DB esistenti.
+- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; seed usa l'unico `ModuleRecord` + `TenantModuleRecord`; tabella `modules` preservata, nessun drop implicito su DB esistenti.
 - [x] **Module + inventory:** `inventory` è un unico modulo con `infrastructure/models.py` e `api.blueprints`; `backend/plugins/` non esiste più e il lifecycle opzionale è in `backend/app/plugin_registry.py`.
 
 **Aperto**
 
-- [ ] **Un solo concetto `Module` / `Modulo`**, target `ModuleRecord`, inclusi `Module`, `ModuleDefinition`, `TenantModule`, `Module` low-code; nomenclatura inglese.
+- [x] **Un solo concetto `Module` / `Modulo`**, target `ModuleRecord`, inclusi `Module`, `ModuleDefinition`, `TenantModule`, `Module` low-code; nomenclatura inglese. Blueprint e servizi ripristinati, `ModuleRecord` mantiene la tabella `modules`; test `test_module_record_service.py`.
 - [ ] Layout uniforme `domain/ application/ adapters/ migrations/ tests/` (oggi prevalentemente `infrastructure/`, molti moduli senza tutte le directory).
 - [ ] Ordine migrazione: foglie → centro (`products`, `entities` → `inventory` → `sales` / `purchases` → `invoicing`).
 
@@ -123,7 +124,7 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - [x] 4 contratti attivi: kernel independent, domain pure, schema compiler pure, leaf modules independent; boundary **0**.
 - [x] Characterization test; domini `sales`, `purchases`, `products`, `invoicing`, `tax`; domain **98 %**.
 - [x] Bugfix emersi: IVA doppia in `SalesInvoice.calculate_totals`; parsing date `SalesInvoice.from_dict`.
-- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; **298 `backend.tests` + `backend.shared.events` verdi.**
+- [x] Legacy `Modulo` / `ModuloAttivato` rimossi; **298 test backend verdi** (baseline ripristinata dopo la regressione `ModuleRecord`).
 - [x] `jscpd` full-repo **< 3 %**; misura attuale: **2.91 %** (201 clone, 1.613 righe duplicate su 55.521). Duplicazioni rimosse in `workflow_service`, `custom_modules`, `builder/sys_api`, `orm/environment`, `ai/service`, `ai/tool_executors`, `entities/indirizzo_geografico`, `module_api`, `scaffold/commands` e fixture/test helper condivisi.
 
 **Aperto**
@@ -143,23 +144,23 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 - [ ] Righe backend **−15 %** a parità di funzioni (misurato circa **−4,4 %**)
 - [x] Copertura `domain/` ≥ 90 % sui moduli migrati
 - [x] Dipendenze reali acicliche; import cross-modulo dichiarati in `requires` / `optional`
-- [ ] Consolidamento `Module` / `Modulo`, layout uniforme
+- [x] Consolidamento `Module` / `Modulo` in `ModuleRecord`; layout uniforme ancora aperto
 
 ---
 
 ## Fase 8 — Sicurezza e Multi-tenancy Enterprise
 
-| # | Attività | Rif. |
-| --- | --- | --- |
-| 8.1 | **Row-Level Security** PostgreSQL su tutte le tabelle con `tenant_id`; `FORCE ROW LEVEL SECURITY`; ruolo senza `BYPASSRLS`; `SET LOCAL app.tenant_id` | SPEC-08 |
-| 8.2 | Tenant da **claim JWT**; header/sottodominio coerenti o 403 | F-04 |
-| 8.3 | **Suite di isolamento cross-tenant** generata dal registro route; 100 % endpoint | SPEC-08 |
-| 8.4 | SSO OIDC/SAML; MFA TOTP/WebAuthn; rotazione/revoca refresh token | SPEC-08 |
-| 8.5 | RBAC + ABAC; sicurezza a livello di campo | SPEC-08 |
-| 8.6 | Audit log append-only con catena di hash; export SIEM | SPEC-08 |
-| 8.7 | Supply chain: SBOM CycloneDX; `pip-audit` / `npm audit`; CodeQL/Semgrep; immagini firmate | SPEC-08 |
-| 8.8 | GDPR: registro trattamenti; export/anonimizzazione dati personali | SPEC-08 |
-| 8.9 | Sostituzione `eventlet` con runtime supportato (ADR 0009) | F-14 |
+| # | Attività | Stato | Rif. |
+| --- | --- | --- | --- |
+| 8.1 | **Row-Level Security** PostgreSQL su tutte le tabelle con `tenant_id`; `FORCE ROW LEVEL SECURITY`; ruolo senza `BYPASSRLS`; `SET LOCAL app.tenant_id` | **Parziale**: contesto transazionale in `rls_setter.py` + policy in `backend/migrations/001_rls_tenant_isolation.sql`; resta separazione dei ruoli per login/provisioning (vedi `SECURITY.md`) | SPEC-08 |
+| 8.2 | Tenant da **claim JWT**; header/sottodominio coerenti o 403 | **Completata**: `TenantMiddleware` + `test_tenant_claim_coherence.py` | F-04 |
+| 8.3 | **Suite di isolamento cross-tenant** generata dal registro route; 100 % endpoint | Aperta | SPEC-08 |
+| 8.4 | SSO OIDC/SAML — flusso login/callback lato server **ancora assente**, benché documentato; MFA TOTP/WebAuthn; rotazione/revoca refresh token | Aperta | SPEC-08 |
+| 8.5 | RBAC + ABAC; sicurezza a livello di campo | Aperta | SPEC-08 |
+| 8.6 | Audit log append-only con catena di hash; export SIEM | Aperta | SPEC-08 |
+| 8.7 | Supply chain: SBOM CycloneDX; `pip-audit` / `npm audit`; CodeQL/Semgrep; immagini firmate; **rotazione dei segreti esposti e rimozione dalla history Git**; audit degli artifact DB pubblicati | Aperta (rotazione non eseguita) | SPEC-08 |
+| 8.8 | GDPR: registro trattamenti; export/anonimizzazione dati personali | Aperta | SPEC-08 |
+| 8.9 | Sostituzione `eventlet` con runtime supportato (ADR 0009) | Aperta | F-14 |
 
 **DoD:** RLS su 100 % tabelle tenant; 0 accessi cross-tenant; 0 finding critici; `SECURITY.md` operativo.
 
@@ -209,7 +210,7 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 | 11.3 | Moduli firmati: manifest + SBOM + firma; permessi applicati runtime | SPEC-12 |
 | 11.4 | Marketplace come canale di distribuzione dello stesso formato modulo | SPEC-03/12 |
 | 11.5 | Connettori adapter: banche PSD2/CBI, corrieri, e-commerce, SdI | SPEC-12 |
-| 11.6 | AgentMesh sulle stesse API/porte; permessi delegante; audit; approvazione umana scritture sensibili | SPEC-12 |
+| 11.6 | AgentMesh sulle stesse API/porte; permessi delegante; audit; approvazione umana scritture sensibili — **oggi solo capability discovery + adapter gateway stub** | SPEC-12 |
 | 11.7 | Documentazione generata: OpenAPI, grafo moduli, catalogo eventi | SPEC-14 |
 
 **DoD:** contributor esterno pubblica modulo funzionante con sola documentazione.
@@ -224,10 +225,62 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 | 12.2 | Audit sicurezza esterno + penetration test; report pubblico | SPEC-08 |
 | 12.3 | Percorso ISO/IEC 27001; SOC 2 per distribuzioni gestite | — |
 | 12.4 | Benchmark e case study O2C/P2P con dati sintetici | SPEC-13 |
-| 12.5 | Demo, sito documentazione, `GOVERNANCE.md`, programma contributor | SPEC-14 |
+| 12.5 | Demo Docker precaricata con 4 flussi guidati; video 2–3 min su AgentMesh; posizionamento "AI-native ERP"; richiesta beta tester; sito, `GOVERNANCE.md`, programma contributor | SPEC-14 |
 | 12.6 | WCAG 2.2 AA; localizzazione oltre IT/EN | SPEC-10 |
 
 **DoD:** Release 1.0 LTS; ≥3 moduli terzi; audit esterno senza finding critici.
+
+---
+
+## Piano di implementazione — Preparazione community (AI Lounge)
+
+> Feedback ricevuto il **21 Dicembre 2026** da una revisione esterna del repository: ERPSEED è adatto a una community di AI builder, ma va presentato come **piattaforma in evoluzione (beta)**, non come ERP enterprise già pronto per la produzione. La finestra per richiedere beta tester gratuiti su AI Lounge chiude il **31 Dicembre 2026**.
+
+**Principi del piano**
+
+- Nessun nuovo modulo funzionale prima del termine della Fase 7 (feature freeze): gli interventi sono sicurezza, documentazione, demo e go-to-market.
+- Nessuna dichiarazione di funzionalità non verificabile: OIDC lato server, RLS in produzione e AgentMesh sono ancora parziali (Fasi 8.1, 8.4, 11.6).
+- Una sola fonte per ogni cosa: posizionamento in `README.md` e pagina GitHub; dettagli operativi in questa roadmap (KISS/DRY).
+
+| # | Indicazione ricevuta | Stato | Rif. |
+| --- | --- | --- | --- |
+| C1 | Credenziali esposte: `OIDC_CLIENT_SECRET`, `.env.secret` | **Parziale**: valori letterali rimossi da README/GETTING_STARTED e `.env.secret` non più tracciato; **rotazione e history da pulire** | Fase 8.7 |
+| C2 | `db.sqlite3` pubblicato | **Chiuso**: file di 0 byte, rimosso dal tracking e ignorato | Fase 8.7 |
+| C3 | Descrizione, topic, sito, screenshot, release GitHub | Da fare (azione esterna) | Fase 7.0 |
+| C4 | Demo Docker con dati dimostrativi e 4 flussi | Da fare | Fase 12.5 |
+| C5 | Video 2–3 min su AgentMesh in azione | Da fare | Fase 12.5 |
+| C6 | Posizionamento "AI-native ERP" + richiesta beta tester | Da fare | Fase 12.5 |
+| C7 | Validazione effettiva di agenti, tool e sicurezza AI | Da fare (adapter ancora stub) | Fase 11.6 |
+
+### Sequenza operativa
+
+1. **Mettere in sicurezza il repository** — prima di qualsiasi invito esterno.
+   - Ruotare il client secret del client Keycloak e la password PostgreSQL già pubblicata nella history.
+   - Rimuovere i segreti dalla history Git con riscrittura coordinata dei contributor.
+   - Verificare con `gitleaks detect` su worktree e storico, e con `git ls-files` che non restino `.env*` reali o artifact DB.
+   - **Accettazione:** 0 finding; credenziali distribuite solo via ambiente; history pulita.
+
+2. **Allineare documentazione e posizionamento**.
+   - Posizionare ERPSEED come *"An open-source AI-native ERP platform with modular architecture and AgentMesh"*; aggiungere link alla demo, roadmap sintetica e installazione rapida.
+   - Dichiarare esplicitamente lo stato beta e le parti ancora parziali; correggere le affermazioni su OIDC "già completato" dove il codice non le supporta.
+   - **Accettazione:** nessun valore segreto nei documenti; `markdown-link-check` verde; Fase 7.0 chiusa.
+
+3. **Demo riproducibile**.
+   - `docker compose up` con database precaricato e azienda di esempio; percorso guidato: ordine cliente → movimento di magazzino → registrazione contabile → report generato con AI.
+   - Riutilizzare i seed esistenti invece di introdurre un secondo meccanismo di seed.
+   - **Accettazione:** avvio in meno di 10 minuti; 4 flussi verificabili con dati sintetici; nessuna credenziale reale inclusa.
+
+4. **Mostrare il valore AI con prove eseguibili**.
+   - Sostituire lo stub `AgentMeshAdapter` con un gateway che chiami API/porte reali, con permessi dell'utente delegante e audit.
+   - Registrare un video di 2–3 minuti mostrando capability discovery e generazione di un report.
+   - **Accettazione:** video girato su codice reale, non su mock; test su tool, gestione errori e isolamento tenant.
+
+5. **Pubblicare su AI Lounge** — solo dopo i punti precedenti.
+   - Profilo, descrizione, topics, screenshot e link demo; richiesta beta tester entro il 31/12/2026 per sviluppatori Python, AI engineer e specialisti ERP.
+   - Valutare il piano Pro solo dopo aver verificato il valore effettivo della community.
+   - **Accettazione:** post con posizionamento AI-native, link GitHub e richiesta esplicita di feedback tecnico e collaborazione.
+
+**Nota:** i punti 1–4 sono azioni locali nel repository; il punto 5 è esterno e va eseguito solo a seguito dei precedenti.
 
 ---
 
@@ -241,6 +294,8 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 | Coverage `domain/` · `application/` | **≥90 % · ≥80 %** |
 | Tabelle tenant con RLS | **100 %** |
 | Credenziali predefinite · `float` monetari | **0 · 0** |
+| Segreti esposti in worktree · history Git | **0 · 0** |
+| Demo pubblica riproducibile · release GitHub | **1 · ≥1** |
 | Endpoint cross-tenant | **100 %** |
 | Release semantiche | **ogni 6–8 settimane** |
 | Finding sicurezza critici aperti | **0** |
@@ -258,6 +313,8 @@ Baseline Fase 7.0 in [`docs/audit/AUDIT_BASELINE.md`](audit/AUDIT_BASELINE.md).
 | Over-engineering | ADR con alternativa più semplice; rule of three |
 | Pochi manutentori | Governance; documentazione; onboarding; SDK |
 | Freeze percepito come nessuna novità | Fasi brevi; rilasci frequenti; risultati misurabili |
+| Segreti ancora presenti nella history Git | rotazione + riscrittura coordinata prima di invitare contributor |
+| Documentazione che anticipa funzionalità non implementate (OIDC, RLS, AgentMesh) | allineare i testi allo stato reale; demo basata su codice eseguibile |
 
 ---
 
@@ -269,4 +326,4 @@ Baseline Fase 7.0 in [`docs/audit/AUDIT_BASELINE.md`](audit/AUDIT_BASELINE.md).
 
 ---
 
-> Ultimo aggiornamento: 14 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)
+> Ultimo aggiornamento: 21 Dicembre 2026 | [Specifica Tecnica](TECHNICAL_SPEC_ENTERPRISE.md) | [Torna all'Indice](INDEX.md)

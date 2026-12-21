@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Grafo moduli Mermaid:** `erpseed modules graph --format mermaid` (oltre a `text`) per documentare e verificare il grafo delle dipendenze.
 - **Quality gate (Fase 7.6):** `pyproject.toml` con `ruff` (complessità ≤ 10), `mypy --strict` su kernel/domain e `vulture`; `.importlinter` con contratti per kernel, dominio puro, compilatore schema e moduli foglia; job CI dedicato a `ruff`, `mypy`, `vulture` e `lint-imports`.
 - **Characterization test dei domini** `sales`, `purchases`, `products`, `invoicing`, `tax` in `backend/tests/test_domain_models.py`.
+- **Piano "Preparazione community (AI Lounge)"** in `docs/ROADMAP.md`: indicazioni dalla revisione esterna, matrice C1–C7, sequenza operativa in 5 passi e criteri di accettazione. Stato beta dichiarato esplicitamente; nessuna funzionalità non verificata presentata come completata.
 
 ### Changed
 - **Fase 7.6 (igiene, nuovo incremento):** duplicazione `jscpd` full-repo scesa a **2.91 %** (201 clone, 1.613 righe duplicate su 55.521), sotto la soglia del 3 %. Consolidati helper in `workflow_service`, `custom_modules`, `builder/sys_api`, `orm/environment`, `entities/indirizzo_geografico`, `ai/service`, `ai/tool_executors`, `module_api` e `core/scaffold/commands`; fixture e factory condivise nei test (`backend/tests/helpers.py`). Rimossi 21 path legacy/duplicati (`webhooks.py`, `container.py`, `decorators.py`, `cli/create_admin.py`, `plugin_system/`, service duplicati e seed legacy), aggiornando `cli/reset_db.py`. Righe Python backend **54.378** (circa **−4,4 %** da 56.899). Route e tabelle invariate: **363 route**, **132 tabelle**; suite completa **298 passed**. `ruff`/`mypy` full-repo, riduzione LOC −15 % e `vulture` per modulo restano aperti.
@@ -70,6 +71,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated `docs/DEVELOPER_GUIDE.md` tutorial for creating new modules to enforce the CQRS pattern.
 - Converted core architecture and dependency diagrams in `docs/ARCHITECTURE.md` and `docs/IMPLEMENTATION_PLAN.md` to GitHub-native Mermaid syntax.
 - Standardized documentation metadata footers across `docs/`.
+
+### Security
+- Rimossi i valori letterali di `OIDC_CLIENT_SECRET` da `README.md` e `docs/GETTING_STARTED.md`: ora si legge dal proprio `.env`.
+- `.env.secret` (con password PostgreSQL reale) rimosso dal tracking e ignorato; `.gitignore` ora esclude `.env.*` tranne `.env.example`.
+- `db.sqlite3` (0 byte) rimosso dal tracking e ignorato: nessun artifact DB pubblicato.
+- **Azioni ancora obbligatorie prima di invitare contributor:** ruotare client secret Keycloak e password PostgreSQL e ripulire la history Git (tracciate come Fase 8.7 nella roadmap).
 
 ### Fixed
 - `SalesInvoice.calculate_totals` non somma più due volte l'IVA: `subtotal` è al netto dell'imposta, `tax_amount` calcolato per riga, `total = subtotal + tax_amount`.

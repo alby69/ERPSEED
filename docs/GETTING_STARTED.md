@@ -128,13 +128,13 @@ Container backend `docker-compose exec backend /bin/bash`; PostgreSQL `docker-co
 
 ERPSeed supports SSO OpenID Connect (OIDC) authentication via Keycloak as the Identity Provider for multi-tenant setups.
 
-### Variabili d'ambiente OIDC (già presenti in `.env`)
+### Variabili d'ambiente OIDC (da configurare nel proprio `.env`)
 
 | Variabile | Descrizione | Default |
 |-----------|-------------|---------|
 | `OIDC_PROVIDER_URL` | URL del provider Keycloak | `https://localhost:8080/realms/erpseed` |
 | `OIDC_CLIENT_ID` | Client ID dell'applicazione | `erpseed` |
-| `OIDC_CLIENT_SECRET` | Client secret del Keycloak client | `EvkstHcJQbYNnKWSmrSaRiqZlFxKEDAG` |
+| `OIDC_CLIENT_SECRET` | Client secret del Keycloak client | <leggere dal proprio .env; non committare> |
 | `OIDC_SCOPES` | Scopi OpenID Connect | `openid profile email` |
 | `OIDC_REDIRECT_URI` | URI di redirect dopo l'autenticazione | `http://localhost:5000/auth/callback` |
 

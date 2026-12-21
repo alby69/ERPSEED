@@ -68,7 +68,7 @@ class MRPRunList(MethodView):
             sales_orders = SalesOrder.query.filter(
                 SalesOrder.tenant_id == tenant_id,
                 SalesOrder.status.in_(["draft", "confirmed"]),
-                SalesOrder.deleted_at is None,
+                SalesOrder.deleted_at.is_(None),
             ).all()
 
             for so in sales_orders:
@@ -85,7 +85,7 @@ class MRPRunList(MethodView):
             prod_orders = ProductionOrder.query.filter(
                 ProductionOrder.tenant_id == tenant_id,
                 ProductionOrder.status.in_(["planned", "released"]),
-                ProductionOrder.deleted_at is None,
+                ProductionOrder.deleted_at.is_(None),
             ).all()
 
             for po in prod_orders:

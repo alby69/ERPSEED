@@ -237,7 +237,7 @@ class ProjectManagementSummary(MethodView):
         Timesheet.query.filter_by(tenant_id=tenant_id, deleted_at=None).all()
         logged_hours = db.session.query(db.func.coalesce(db.func.sum(TimesheetLine.hours), 0))\
             .join(Timesheet, TimesheetLine.timesheet_id == Timesheet.id)\
-            .filter(Timesheet.tenant_id == tenant_id, Timesheet.deleted_at is None).scalar()
+            .filter(Timesheet.tenant_id == tenant_id, Timesheet.deleted_at.is_(None)).scalar()
 
         return {
             "total_projects": len(projects),

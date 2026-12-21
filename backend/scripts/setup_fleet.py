@@ -11,11 +11,33 @@ BASE = "http://localhost:5000/api/v1"
 
 def main():
     s = requests.Session()
-    token = login(s)
-    project_id = create_project(s, token)
 
-    # Additional steps can be added here
-    print("Setup complete")
+    # 1. Login
+    print("=== Login ===")
+    r = s.post(f"{BASE}/auth/login", json={
+        "email": os.environ["ERPSEED_TEST_EMAIL"],
+        "password": os.environ["ERPSEED_TEST_PASSWORD"]
+    })
+    if not r.ok:
+        print(f"Login failed: {r.status_code} {r.text}")
+        sys.exit(1)
+    token = r.json().get("access_token")
+    if not token:
+        # sometimes it's nested
+        token = r.json().get("data", {}).get("access_token")
+    s.headers.update({"Authorization": f"Bearer {token}"})
+    print("Login OK")
+
+    # 2. Create project
+    print("=== Create Project ===")
+    r = s.post(f"{BASE}/projects", json={
+        "name": "fleet_management",
+        "title": "Fleet Management",
+        "description": "Gestione flotta veicoli aziendali"
+    })
+    if r.status_code == 409:
+        print("Project already exists")
+        # get project id
         r2 = s.get(f"{BASE}/projects")
         projects = r2.json()
         if isinstance(projects, dict):
@@ -173,34 +195,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-def login(s):
-    """Login to the API and return the auth token."""
-    r = s.post(f"{BASE}/auth/login", json={{
-        "email": os.environ["ERPSEED_TEST_EMAIL"],
-        "password": os.environ["ERPSEED_TEST_PASSWORD"]
-    }})
-    if not r.ok:
-        print(f"Login failed: {r.status_code} {r.text}")
-        sys.exit(1)
-    token = r.json().get("access_token")
-    if not token:
-        token = r.json().get("data", {}).get("access_token")
-    s.headers.update({"Authorization": f"Bearer {token}"})
-    print("Login OK")
-    return token
-
-
-
-def create_project(s, token):
-    """Create the fleet management project."""
-    r = s.post(f"{BASE}/projects", json={{
-        "name": "fleet_management",
-        "title": "Fleet Management",
-        "description": "Gestione flotta veicoli aziendali"
-    }})
-    if r.status_code == 409:
-        print("Project already exists")
-        # get project id
-        return None
-    return r.json().get("id")
-

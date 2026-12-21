@@ -23,8 +23,50 @@ MODULE_CATEGORIES = ("core", "builtin", "premium", "third_party")
 tenant_module_records = db.Table(
     "tenant_module_records",
     db.Column("tenant_id", db.Integer, db.ForeignKey("tenants.id"), primary_key=True),
-    db.Column("module_record_id", db.Integer, db.ForeignKey("module_records.id"), primary_key=True),
+    db.Column(
+        "module_record_id",
+        db.Integer,
+        db.ForeignKey("modules.id"),
+        primary_key=True,
+    ),
+    db.Column("is_enabled", db.Boolean, default=False, nullable=False),
+    db.Column("enabled_at", db.DateTime),
+    db.Column("disabled_at", db.DateTime),
+    db.Column("license_key", db.String(255)),
+    db.Column("expires_at", db.DateTime),
+    db.Column("config", db.JSON, default=dict),
     UniqueConstraint("tenant_id", "module_record_id", name="uix_tenant_module_record"),
+)
+
+module_models = db.Table(
+    "module_models",
+    db.Column("module_id", db.Integer, db.ForeignKey("modules.id"), primary_key=True),
+    db.Column("sysmodelId", db.Integer, db.ForeignKey("sys_models.id"), primary_key=True),
+)
+
+module_blocks = db.Table(
+    "module_blocks",
+    db.Column("module_id", db.Integer, db.ForeignKey("modules.id"), primary_key=True),
+    db.Column("block_id", db.Integer, db.ForeignKey("blocks.id"), primary_key=True),
+)
+
+module_packages = db.Table(
+    "module_packages",
+    db.Column("package_id", db.Integer, db.ForeignKey("modules.id"), primary_key=True),
+    db.Column(
+        "contained_module_id",
+        db.Integer,
+        db.ForeignKey("modules.id"),
+        primary_key=True,
+    ),
+)
+
+module_projects = db.Table(
+    "module_projects",
+    db.Column("module_id", db.Integer, db.ForeignKey("modules.id"), primary_key=True),
+    db.Column("projectId", db.Integer, db.ForeignKey("projects.id"), primary_key=True),
+    db.Column("is_enabled", db.Boolean, default=True),
+    db.Column("assigned_at", db.DateTime, default=datetime.utcnow),
 )
 
 
@@ -41,7 +83,8 @@ class ModuleRecord(BaseModel):
 
     Uses lazy='dynamic' and string identifiers to avoid SQLAlchemy circular import issues.
     """
-    __tablename__ = "module_records"
+    # Keep the historical table name so existing installations keep their data.
+    __tablename__ = "modules"
     __table_args__ = (
         Index("ix_module_records_type_status", "type", "status"),
         Index("ix_module_records_is_core", "is_core"),
@@ -82,6 +125,8 @@ class ModuleRecord(BaseModel):
 
     # === API Definition ===
     api_definition = db.Column(db.JSON, default=dict)
+
+    # === Relations are attached after the target models are imported (see bottom) ===
 
     # === Per-Tenant Activation (from TenantModule) ===
     # Managed via tenant_module_records association table
@@ -146,18 +191,22 @@ class ModuleRecord(BaseModel):
             "icon": self.icon,
             "menu_position": self.menu_position,
             "api_definition": self.api_definition or {},
+            "projectIds": [p.id for p in self.projects],
+            "contained_module_ids": [m.id for m in self.contained_modules],
             "is_published": self.is_published,
             "is_package": self.is_package,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
 
         if include_relations:
-            # Relations managed via TenantModuleRecord and app-level associations
-            result["relational_note"] = (
-                "Relations managed via TenantModuleRecord and module associations; "
-                "use ModuleRecord.get_enabled_for_tenant(tenant_id) for tenant-specific access"
-            )
-            result["created_at"] = self.created_at.isoformat() if self.created_at else None
-            result["updated_at"] = self.updated_at.isoformat() if self.updated_at else None
+            result["models"] = [m.to_dict() for m in self.models]
+            result["blocks"] = [b.to_dict() for b in self.blocks]
+            result["projects"] = [{"id": p.id, "name": p.name} for p in self.projects]
+            result["contained_modules"] = [
+                {"id": m.id, "name": m.name, "title": m.title}
+                for m in self.contained_modules
+            ]
 
         return result
 
@@ -184,9 +233,17 @@ class ModuleRecord(BaseModel):
         icon="box",
         menu_position=100,
         api_definition=None,
+        **kwargs,
     ):
-        """Create a new ModuleRecord."""
+        """Create a new ModuleRecord.
+
+        ``type`` is accepted as an alias of ``module_type`` so the helper remains
+        compatible with the previous ``Module.create(**data)`` API.
+        """
         deps = dependencies or []
+        module_type = kwargs.pop("type", module_type)
+        if kwargs:
+            raise TypeError(f"Unexpected ModuleRecord fields: {', '.join(kwargs)}")
         return cls(
             name=name,
             title=title,
@@ -213,25 +270,9 @@ class ModuleRecord(BaseModel):
         """Enable module for a specific tenant."""
         from backend.core.models.tenant_module_record import TenantModuleRecord
 
-        existing = TenantModuleRecord.query.filter_by(
-            tenant_id=tenant_id, module_record_id=module_record.id
-        ).first()
-
-        if existing:
-            existing.is_enabled = True
-            existing.enabled_at = datetime.utcnow()
-            existing.license_key = license_key or existing.license_key
-            existing.config = config or {}
-        else:
-            db.session.add(TenantModuleRecord(
-                tenant_id=tenant_id,
-                module_record_id=module_record.id,
-                is_enabled=True,
-                enabled_at=datetime.utcnow(),
-                license_key=license_key,
-                config=config or {},
-            ))
-
+        TenantModuleRecord.enable_for_tenant(
+            module_record, tenant_id, license_key=license_key, config=config
+        )
         return module_record
 
     @classmethod
@@ -239,13 +280,7 @@ class ModuleRecord(BaseModel):
         """Disable module for a specific tenant."""
         from backend.core.models.tenant_module_record import TenantModuleRecord
 
-        TenantModuleRecord.query.filter_by(
-            tenant_id=tenant_id, module_record_id=module_record.id
-        ).update({
-            "is_enabled": False,
-            "disabled_at": datetime.utcnow(),
-        })
-
+        TenantModuleRecord.disable_for_tenant(module_record, tenant_id)
         return module_record
 
     @classmethod
@@ -257,6 +292,34 @@ class ModuleRecord(BaseModel):
             TenantModuleRecord.tenant_id == tenant_id,
             TenantModuleRecord.is_enabled,
         ).all()
+
+    @classmethod
+    def get_module_by_id(cls, module_id: str):
+        """Return a module by its stable name identifier."""
+        return cls.query.filter_by(name=module_id).first()
+
+    @classmethod
+    def get_available_modules(cls):
+        """Get published, non-core modules available in the catalog."""
+        return (
+            cls.query.filter(cls.status == "published", cls.is_core.is_(False))
+            .order_by(cls.category, cls.menu_position)
+            .all()
+        )
+
+    @classmethod
+    def module_exists(cls, module_id: str) -> bool:
+        return cls.get_module_by_id(module_id) is not None
+
+    @classmethod
+    def module_is_core(cls, module_id: str) -> bool:
+        module = cls.get_module_by_id(module_id)
+        return bool(module and module.is_core)
+
+    @classmethod
+    def module_is_published(cls, module_id: str) -> bool:
+        module = cls.get_module_by_id(module_id)
+        return bool(module and module.is_published)
 
     @classmethod
     def get_core_modules(cls):
@@ -282,3 +345,37 @@ class ModuleRecord(BaseModel):
                 result.append(m)
 
         return result
+
+
+# Relationships are added once their target classes have been imported, so the
+# unified module model keeps the same navigation API as the legacy models.
+from backend.modules.builder.infrastructure.models import SysModel  # noqa: E402
+from backend.modules.builder.models import Block  # noqa: E402
+from backend.modules.projects.infrastructure.models import Project  # noqa: E402
+
+ModuleRecord.models = db.relationship(
+    SysModel,
+    secondary=module_models,
+    backref=db.backref("module_records", lazy="dynamic"),
+    lazy="select",
+)
+ModuleRecord.blocks = db.relationship(
+    Block,
+    secondary=module_blocks,
+    backref=db.backref("module_records", lazy="dynamic"),
+    lazy="select",
+)
+ModuleRecord.projects = db.relationship(
+    Project,
+    secondary=module_projects,
+    backref=db.backref("module_records", lazy="dynamic"),
+    lazy="select",
+)
+ModuleRecord.contained_modules = db.relationship(
+    "ModuleRecord",
+    secondary=module_packages,
+    primaryjoin="ModuleRecord.id == module_packages.c.package_id",
+    secondaryjoin="ModuleRecord.id == module_packages.c.contained_module_id",
+    backref=db.backref("packages", lazy="dynamic"),
+    lazy="select",
+)

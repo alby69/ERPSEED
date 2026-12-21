@@ -61,6 +61,7 @@ from .core.api.test_runner import blp as test_runner_bp
 from .core.middleware.rate_limit import rate_limit_middleware
 
 # Import Core Middleware
+from .core.middleware.rls_setter import init_rls_for_app
 from .core.middleware.tenant_middleware import TenantMiddleware
 from .core.services.tenant.tenant_filter import SoftDeleteFilter, TenantFilter
 from .extensions import api, cache, db, jwt, ma, migrate, socketio  # Import cache
@@ -346,6 +347,9 @@ def create_app(db_url=None):
 
     # --- Initialize Tenant Middleware ---
     TenantMiddleware.init_app(app)
+
+    # --- Initialize transaction-scoped RLS context (PostgreSQL only) ---
+    init_rls_for_app(app)
 
     # --- Initialize Babel ---
     app.config["BABEL_TRANSLATION_DIRECTORIES"] = "translations"

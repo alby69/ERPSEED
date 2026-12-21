@@ -1,6 +1,6 @@
 """Seed initial data using ModuleRecord."""
 
-from backend.core.models import Tenant, db
+from backend.core.models import ModuleRecord, Tenant, db
 from backend.modules.users.infrastructure.models import User
 from backend.core.models.tenant_module_record import TenantModuleRecord
 

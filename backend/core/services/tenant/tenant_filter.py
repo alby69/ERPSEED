@@ -156,14 +156,14 @@ class SoftDeleteFilter:
                 if hasattr(mapper, 'local_columns'):
                     for col in mapper.local_columns:
                         if col.key == 'deleted_at':
-                            query = query.filter(mapper.c.deleted_at is None)
+                            query = query.filter(mapper.c.deleted_at.is_(None))
                             break
         except (AttributeError, TypeError):
             try:
                 for entity in query._mapper_entities:
                     mapper = entity.mapper
                     if hasattr(mapper.c, 'deleted_at'):
-                        query = query.filter(mapper.c.deleted_at is None)
+                        query = query.filter(mapper.c.deleted_at.is_(None))
             except (AttributeError, TypeError):
                 pass
         return query

@@ -628,7 +628,9 @@ class DynamicApiService(BaseService):
                 if val is not None:
                     exists_query = select(func.count()).select_from(table).where(table.c[field.name] == val)
                     if self.db.session.execute(exists_query).scalar_one() > 0:
-                        raise ValueError(f"Value '{val}' for field '{field.name}' already exists."
+                        raise ValueError(
+                            f"Value '{val}' for field '{field.name}' already exists."
+                        )
 
     def export_data(self, projectId, model_name, format='csv'):
         """Export data from a dynamic table."""

@@ -208,11 +208,11 @@ class VatRegisterGenerate(MethodView):
                 tenant_id=tenant_id, register_type=register_type,
                 invoice_id=inv.id, deleted_at=None).first()
             if existing:
-            continue
+                continue
 
             inv_date = inv.date
             if isinstance(inv_date, str):
-            inv_date = date.fromisoformat(inv_date)
+                inv_date = date.fromisoformat(inv_date)
 
             last = VatRegisterEntry.query.filter_by(
                 tenant_id=tenant_id, register_type=register_type, fiscal_year=year
@@ -273,7 +273,7 @@ class VatLiquidationList(MethodView):
             VatRegisterEntry.fiscal_year == fiscal_year,
             VatRegisterEntry.period == period,
             VatRegisterEntry.register_type == "sales",
-            VatRegisterEntry.deleted_at is None,
+            VatRegisterEntry.deleted_at.is_(None),
         ).first()
 
         purchases = db.session.query(
@@ -284,7 +284,7 @@ class VatLiquidationList(MethodView):
             VatRegisterEntry.fiscal_year == fiscal_year,
             VatRegisterEntry.period == period,
             VatRegisterEntry.register_type == "purchases",
-            VatRegisterEntry.deleted_at is None,
+            VatRegisterEntry.deleted_at.is_(None),
         ).first()
 
         lt = VatLiquidation(

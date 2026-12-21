@@ -68,7 +68,7 @@ class PurchaseService:
         if command_name not in self._handlers:
             handler_class = self.COMMAND_HANDLERS.get(command_name)
             if not handler_class:
-            return None
+                return None
             self._handlers[command_name] = handler_class(repository=self.repository, event_bus=self.event_bus, outbox=self.outbox)
         return self._handlers[command_name]
 
