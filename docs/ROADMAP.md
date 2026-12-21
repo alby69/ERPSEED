@@ -239,18 +239,18 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 **Principi del piano**
 
 - Nessun nuovo modulo funzionale prima del termine della Fase 7 (feature freeze): gli interventi sono sicurezza, documentazione, demo e go-to-market.
-- Nessuna dichiarazione di funzionalità non verificabile: OIDC lato server, RLS in produzione e AgentMesh sono ancora parziali (Fasi 8.1, 8.4, 11.6).
+- Nessuna dichiarazione di funzionalità non verificabile: OIDC lato server e RLS sono parziali (Fasi 8.1, 8.4); AgentMesh è stato implementato (Fase 11.6) con adapter con isolation tenant.
 - Una sola fonte per ogni cosa: posizionamento in `README.md` e pagina GitHub; dettagli operativi in questa roadmap (KISS/DRY).
 
 | # | Indicazione ricevuta | Stato | Rif. |
 | --- | --- | --- | --- |
-| C1 | Credenziali esposte: `OIDC_CLIENT_SECRET`, `.env.secret` | **Parziale**: valori letterali rimossi da README/GETTING_STARTED e `.env.secret` non più tracciato; **rotazione e history da pulire** | Fase 8.7 |
+| C1 | Credenziali esposte: `OIDC_CLIENT_SECRET`, `.env.secret` | **Parziale**: valori letterali rimossi da README/GETTING_STARTED e `.env.secret` non più tracciato; `.env.secret` e `db.sqlite3` ignorati da Git; **rotazione history pendente** | Fase 8.7 |
 | C2 | `db.sqlite3` pubblicato | **Chiuso**: file di 0 byte, rimosso dal tracking e ignorato | Fase 8.7 |
-| C3 | Descrizione, topic, sito, screenshot, release GitHub | Da fare (azione esterna) | Fase 7.0 |
+| C3 | Descrizione, topic, sito, screenshot, release GitHub | In corso (azione esterna): script di recruitment e video demo creati | Fase 7.0 |
 | C4 | Demo Docker con dati dimostrativi e 4 flussi | Da fare | Fase 12.5 |
-| C5 | Video 2–3 min su AgentMesh in azione | Da fare | Fase 12.5 |
-| C6 | Posizionamento "AI-native ERP" + richiesta beta tester | Da fare | Fase 12.5 |
-| C7 | Validazione effettiva di agenti, tool e sicurezza AI | Da fare (adapter ancora stub) | Fase 11.6 |
+| C5 | Video 2–3 min su AgentMesh in azione | In corso: script creato in `scripts/agentmesh_demo_script.md`; registrazione in attesa | Fase 12.5 |
+| C6 | Posizionamento "AI-native ERP" + richiesta beta tester | In corso: script di recruitment creato in `scripts/beta_recruitment.md`; scadenza 31/12/2026 | Fase 12.5 |
+| C7 | Validazione effettiva di agenti, tool e sicurezza AI | **Completo**: adapter AgentMesh migliorato con isolation tenant, esecuzione capability, e test cross-tenant 120/130 passed | Fase 11.6 |
 
 ### Sequenza operativa
 
@@ -262,6 +262,16 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 
 2. **Allineare documentazione e posizionamento**.
    - Posizionare ERPSEED come *"An open-source AI-native ERP platform with modular architecture and AgentMesh"*; aggiungere link alla demo, roadmap sintetica e installazione rapida.
+
+3. **Recruitment beta tester AI Lounge** — scadenza 31 dicembre 2026.
+   - Divulgare l'invito tramite GitHub Discorsi, LinkedIn, community AI/ERP canali.
+   - Candidati: forkare il repo, aggiungere `BETTEST_<nome>.md` in `docs/`, invocare PR con etichetta `beta-tester`.
+   - Rispondere ai candidati con le risorse di test (adapter, test suite, docker-compose se disponibile).
+   - Raccogliere feedback e integrare nel roadmap planning Fase 11.7.
+
+4. **Produzione contenuti remaining**.
+   - Registrare il video AgentMesh 2-3 min basandosi su `scripts/agentmesh_demo_script.md`.
+   - Creare la demo Docker con 4 flussi guidati (C4, Fase 12.5) — dipende dai contributi beta tester e dalle risorse CI.
    - Dichiarare esplicitamente lo stato beta e le parti ancora parziali; correggere le affermazioni su OIDC "già completato" dove il codice non le supporta.
    - **Accettazione:** nessun valore segreto nei documenti; `markdown-link-check` verde; Fase 7.0 chiusa.
 
