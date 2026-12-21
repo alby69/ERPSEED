@@ -239,7 +239,8 @@ Dettagli storici e conteggi in `CHANGELOG`; decisione [ADR 0004](adr/0004-domain
 **Principi del piano**
 
 - Nessun nuovo modulo funzionale prima del termine della Fase 7 (feature freeze): gli interventi sono sicurezza, documentazione, demo e go-to-market.
-- Nessuna dichiarazione di funzionalità non verificabile: OIDC lato server e RLS sono parziali (Fasi 8.1, 8.4); AgentMesh è stato implementato (Fase 11.6) con adapter con isolation tenant.
+- OIDC lato server: in corso di implementazione (Fase 8.4); flussi login/callback e MFA TOTP aggiunti al modulo auth. RLS PostgreSQL parziale (Fase 8.1, contesto transazionale in rls_setter.py).
+- AgentMesh è stato implementato (Fase 11.6) con adapter con isolation tenant.
 - Una sola fonte per ogni cosa: posizionamento in `README.md` e pagina GitHub; dettagli operativi in questa roadmap (KISS/DRY).
 
 | # | Indicazione ricevuta | Stato | Rif. |
