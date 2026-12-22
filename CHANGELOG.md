@@ -5,10 +5,39 @@ All notable changes to the ERPSEED project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0]
 
 ### Added
 - Registro storico della documentazione unificato da `DOC_LOG.md` in questo changelog.
+- **Global Command Palette**: Modal di comando globale attivabile con `Ctrl+K` / `Cmd+K` per navigazione immediata su tutte le 50+ pagine della piattaforma.
+- **Global Keyboard Shortcuts**: Scorciatoie produttive `Ctrl+S` / `Cmd+S` (salvataggio) ed `Esc` (chiusura dialoghi).
+- **Responsive Mobile Card View**: Conversione automatica delle tabelle in griglie di `<Card>` espandibili su mobile.
+- **Document Line Editing Components**: `InlineEditableTable.jsx` per editing righe ordine e `ProductLookupInput.jsx` per ricerca articoli.
+- **Enhanced Sales & Purchases Domain Models**: Campi enterprise per ordini di vendita ed acquisto.
+- Responsive viewport hook and unit test suite.
+- Mobile desktop-optimization alert banners for visual builders.
+- Centralized UX/UI Design Token layer providing theme tokens.
+- Unit tests for theme tokens and context.
+- Standardized `@ant-design/charts` primary charting library guidance.
+- GitHub Actions CI/CD pipeline workflow covering backend Pytest, frontend Vitest, and Lychee markdown link checking.
+- `@playwright/test` dependency and `"test:e2e"` script in `frontend/package.json`.
+- Capabilities API discovery endpoint and Purchase Returns endpoints documentation.
+- Comprehensive business user operational guides for all 24 ERP modules.
+- Column customization code examples.
+- **Manifest per tutti i moduli:** 39 moduli dichiarano `manifest.yaml` con dipendenze concettuali, porte/eventi e migrazioni.
+- **Grafo moduli Mermaid:** comando `erpseed modules graph --format mermaid` per documentare il grafo delle dipendenze.
+- **Quality gate (Fase 7.6):** `pyproject.toml` con `ruff`, `mypy --strict`, `vulture`; job CI dedicato.
+- **Characterization test dei domini** `sales`, `purchases`, `products`, `invoicing`, `tax`.
+- **Piano "Preparazione community (AI Lounge)"** in `docs/ROADMAP.md`: matrice C1–C7, sequenza operativa in 5 passi e criteri di accettazione.
+
+### Changed
+- **Fase 7.6 (igiene, nuovo incremento):** riduzione duplicazione jscpd a **2.91 %** (soglia 3 %). Consolidati helper, rimossi 21 path legacy/duplicati. Righe Python backend **54.378** (−4,4 %). Suite completa **298 passed**. `ruff`/`mypy` full-repo, riduzione LOC −15 % e `vulture` restano aperti.
+- **Fase 7.1 completata sul caricamento:** i **54 blueprint** di **38 moduli** dichiarati in `manifest.yaml`. `enable`/`disable` rimuove/aggiunge davvero le route. Regime: **363 route**, **132 tabelle**, **291 passed** + **7 passed** (`backend.shared.events`).
+
+## [Unreleased]
+
+### Added
+- (Rimossi e spostati nella sezione [1.0.0] sopra)
 - **Global Command Palette**: Modal di comando globale (`frontend/src/components/core/CommandPalette.jsx` e `useCommandPalette.js`) attivabile con `Ctrl+K` / `Cmd+K` per navigazione immediata e azioni rapide su tutte le 50+ pagine della piattaforma.
 - **Global Keyboard Shortcuts**: Scorciatoie produttive `Ctrl+S` / `Cmd+S` (salvataggio form/modal attivo) ed `Esc` (chiusura dialoghi e drawer).
 - **Responsive Mobile Card View**: Conversione automatica delle tabelle in `<GenericCrudPage />` in griglie di `<Card>` espandibili quando `useResponsive().isMobile` è attivo (`<992px`).
