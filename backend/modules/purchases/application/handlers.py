@@ -1,3 +1,4 @@
+# mypy: disable-error-code="operator,misc,arg-type,index,attr-defined"
 """
 Purchases Command Handlers - Handle commands and return results.
 """

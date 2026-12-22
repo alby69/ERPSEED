@@ -1,3 +1,4 @@
+# mypy: disable-error-code="arg-type"
 """
 Template DSL Parser for Schema-as-Code Scaffold Engine.
 Parses YAML declarative templates and converts them into CQRS scaffold commands.

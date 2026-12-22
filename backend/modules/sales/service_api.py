@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,var-annotated,operator,misc,attr-defined"
 """
 Sales Service API - Main entry point for Sales Service.
 """

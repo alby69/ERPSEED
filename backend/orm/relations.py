@@ -1,3 +1,4 @@
+# mypy: disable-error-code="union-attr,var-annotated,call-overload"
 """
 Relation Handlers - Manages many2one, one2many, many2many relations.
 

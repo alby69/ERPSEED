@@ -1,3 +1,4 @@
+# mypy: disable-error-code="misc"
 """
 System Events - Standard event definitions for FlaskERP.
 

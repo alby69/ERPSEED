@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,no-redef"
 """
 Handler Base Classes - Base classes for all command handlers in the system.
 

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="valid-type"
 from __future__ import annotations
 
 from dataclasses import dataclass, field

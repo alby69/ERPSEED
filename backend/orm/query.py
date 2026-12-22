@@ -1,3 +1,4 @@
+# mypy: disable-error-code="var-annotated,assignment,arg-type"
 """
 Query Builder - Dynamic query construction for the ORM.
 

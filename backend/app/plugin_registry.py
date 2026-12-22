@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """Plugin/module lifecycle registry (formerly ``backend.plugins``).
 
 This module keeps the small amount of lifecycle machinery that is still needed

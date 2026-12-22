@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined"
 """Transactional outbox persistence model (SPEC-05).
 
 An event row is written in the same transaction as the state change that

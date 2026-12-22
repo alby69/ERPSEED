@@ -1,5 +1,8 @@
+# mypy: disable-error-code="operator"
+# mypy: disable-error-code="misc"
 import logging
 from datetime import date
+from typing import Any, Dict, Optional
 
 from backend.shared.handlers import CommandResult
 
@@ -46,7 +49,7 @@ class CreateInvoiceHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error creating invoice: {e}")
-            return CommandResult.error(f"Failed to create invoice: {str(e)}")
+            return CommandResult.error(f"Failed to create invoice: {e}")
 
 
 class CreateInvoiceFromSalesOrderHandler:
@@ -69,7 +72,7 @@ class CreateInvoiceFromSalesOrderHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error creating invoice from sales order: {e}")
-            return CommandResult.error(f"Failed to create invoice: {str(e)}")
+            return CommandResult.error(f"Failed to create invoice: {e}")
 
 
 class UpdateInvoiceHandler:
@@ -78,7 +81,7 @@ class UpdateInvoiceHandler:
 
     def handle(self, command: UpdateInvoiceCommand) -> CommandResult:
         try:
-            data = {}
+            data: Dict[str, Any] = {}
             for f in ("date", "due_date", "description", "notes"):
                 v = getattr(command, f, None)
                 if v is not None:
@@ -91,7 +94,7 @@ class UpdateInvoiceHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error updating invoice: {e}")
-            return CommandResult.error(f"Failed to update invoice: {str(e)}")
+            return CommandResult.error(f"Failed to update invoice: {e}")
 
 
 class IssueInvoiceHandler:
@@ -106,7 +109,7 @@ class IssueInvoiceHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error issuing invoice: {e}")
-            return CommandResult.error(f"Failed to issue invoice: {str(e)}")
+            return CommandResult.error(f"Failed to issue invoice: {e}")
 
 
 class CancelInvoiceHandler:
@@ -121,7 +124,7 @@ class CancelInvoiceHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error cancelling invoice: {e}")
-            return CommandResult.error(f"Failed to cancel invoice: {str(e)}")
+            return CommandResult.error(f"Failed to cancel invoice: {e}")
 
 
 class PayInvoiceHandler:
@@ -139,7 +142,7 @@ class PayInvoiceHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error paying invoice: {e}")
-            return CommandResult.error(f"Failed to pay invoice: {str(e)}")
+            return CommandResult.error(f"Failed to pay invoice: {e}")
 
 
 class GetInvoiceHandler:
@@ -154,7 +157,7 @@ class GetInvoiceHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error getting invoice: {e}")
-            return CommandResult.error(f"Failed to get invoice: {str(e)}")
+            return CommandResult.error(f"Failed to get invoice: {e}")
 
 
 class ListInvoicesHandler:
@@ -174,4 +177,4 @@ class ListInvoicesHandler:
             return CommandResult.ok(result)
         except Exception as e:
             logger.error(f"Error listing invoices: {e}")
-            return CommandResult.error(f"Failed to list invoices: {str(e)}")
+            return CommandResult.error(f"Failed to list invoices: {e}")

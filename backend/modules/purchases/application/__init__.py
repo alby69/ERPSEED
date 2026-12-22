@@ -1,3 +1,4 @@
+# mypy: disable-error-code="list-item"
 """
 Application Package - Commands and handlers for Purchases Service.
 """

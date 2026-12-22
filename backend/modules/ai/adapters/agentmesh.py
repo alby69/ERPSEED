@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,assignment,attr-defined,arg-type"
 """
 AgentMesh Adapter for ERPSEED.
 

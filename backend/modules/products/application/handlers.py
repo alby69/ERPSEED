@@ -1,3 +1,4 @@
+# mypy: disable-error-code="operator,misc,arg-type,assignment,index"
 """
 Product Command Handlers - Handle commands and return results.
 

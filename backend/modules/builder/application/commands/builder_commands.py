@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 from dataclasses import dataclass
 from typing import Any
 

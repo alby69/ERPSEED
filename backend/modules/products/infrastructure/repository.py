@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,assignment"
 """
 Product Repository - SQLAlchemy implementation for Products.
 

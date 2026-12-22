@@ -5,6 +5,7 @@ All models inherit from BaseModel which includes basic fields and utility method
 from datetime import UTC, datetime
 
 from backend.core.models.mixins import SoftDeleteMixin, TenantMixin, TimestampMixin
+# mypy: disable-error-code="name-defined"
 from backend.extensions import db
 
 

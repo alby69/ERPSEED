@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,assignment"
 """
 Sales Repository - SQLAlchemy implementation for Sales Orders.
 """

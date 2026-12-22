@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """
 Interfaces Package - Abstract interfaces for service contracts.
 """

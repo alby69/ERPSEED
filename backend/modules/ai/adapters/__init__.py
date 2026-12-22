@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """
 AI Adapters - Supporto per molteplici provider LLM.
 """

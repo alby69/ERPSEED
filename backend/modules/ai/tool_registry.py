@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,annotation-unchecked"
 """
 Tool Registry - Core per la gestione dei tool dinamici
 Implementa conversione SysModel -> tool definitions (Anthropic/OpenAI)

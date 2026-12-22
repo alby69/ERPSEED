@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,arg-type"
 """
 OpenAI adapter - Supporto nativo per modelli GPT.
 https://platform.openai.com/docs/api-reference

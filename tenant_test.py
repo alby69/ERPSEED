@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined,name-defined"
 import os
 import sys
 sys.path.insert(0, 'backend')

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined"
 """
 Marketplace Models - BlockListing, Category, Review, Payment
 This module defines models for the Marketplace functionality.

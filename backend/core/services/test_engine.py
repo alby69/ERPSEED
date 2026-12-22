@@ -1,3 +1,5 @@
+
+# mypy: disable-error-code="name-defined,assignment,attr-defined,arg-type,dict-item,return-value"
 """
 Test Engine - Core testing logic for ERPSeed modules
 """

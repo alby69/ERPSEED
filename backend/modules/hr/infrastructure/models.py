@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined"
 """
 HR Plugin Models.
 

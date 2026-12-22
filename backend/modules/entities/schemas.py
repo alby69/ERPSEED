@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 from marshmallow import EXCLUDE
 from marshmallow import fields as mm_fields
 

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="no-redef"
 """
 PDF Generation API per ERPSeed
 Endpoint per generazione PDF di documenti

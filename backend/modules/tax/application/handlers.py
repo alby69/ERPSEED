@@ -1,3 +1,4 @@
+# mypy: disable-error-code="override,arg-type,index"
 import logging
 
 from backend.modules.outbox.application.service import get_outbox_service

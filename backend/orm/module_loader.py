@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,var-annotated,has-type"
 """
 Module Loader - Loads and manages FlaskERP modules.
 

@@ -8,6 +8,7 @@ Handles:
 """
 
 import logging
+from typing import Optional
 
 from backend.core.models.tenant import Tenant
 from backend.core.services.tenant_context import TenantContext
@@ -102,7 +103,7 @@ class TenantService:
             db.session.execute(db.text("SET search_path TO public"))
 
     @staticmethod
-    def execute_cross_tenant(query, target_schema: str = None):
+    def execute_cross_tenant(query, target_schema: Optional[str] = None):
         """Execute a query across all schemas (for reporting).
 
         This requires superuser privileges in PostgreSQL.

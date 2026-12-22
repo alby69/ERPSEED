@@ -466,7 +466,7 @@ class ImportExportService:
         self, project_json: dict[str, Any], projectId: int
     ) -> dict[str, Any]:
         """Importa l'intero progetto."""
-        results = {"sysmodels": [], "blocks": [], "workflows": [], "modules": []}
+        results: dict[str, Any] = {"sysmodels": [], "blocks": [], "workflows": [], "modules": []}
 
         # Import sysmodels
         for sm in project_json.get("sysmodels", []):

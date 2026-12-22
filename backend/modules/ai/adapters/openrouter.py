@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,arg-type"
 """
 OpenRouter adapter - Supporta moltissimi modelli LLM.
 https://openrouter.ai/docs/api

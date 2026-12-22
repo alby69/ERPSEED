@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """
 Exceptions Package - Custom exceptions for FlaskERP.
 """

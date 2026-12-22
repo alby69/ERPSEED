@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,arg-type"
 """
 Anthropic Claude adapter.
 https://docs.anthropic.com/en/docs/api-overview

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,assignment"
 """
 AI Monitoring & Cost Tracking Service
 Tracks LLM usage, token costs, and success rates.

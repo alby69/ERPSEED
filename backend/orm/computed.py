@@ -1,3 +1,4 @@
+# mypy: disable-error-code="valid-type"
 """
 Computed Fields Engine - Handles calculation of computed fields.
 

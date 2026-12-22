@@ -27,7 +27,7 @@ class TenantModuleService:
         return [
             module
             for module in [*core, *enabled]
-            if not (module.id in seen or seen.add(module.id))
+            if module.id not in seen
         ]
 
     @staticmethod

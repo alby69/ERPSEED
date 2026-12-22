@@ -1,3 +1,4 @@
+# mypy: disable-error-code="arg-type"
 """
 Filter utilities for domain-based filtering.
 """

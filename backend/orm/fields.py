@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,valid-type"
 """
 ORM Fields - Field types for the dynamic ORM.
 

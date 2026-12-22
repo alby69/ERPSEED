@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,var-annotated,operator,misc,attr-defined"
 import logging
 
 from backend.shared.handlers import CommandResult

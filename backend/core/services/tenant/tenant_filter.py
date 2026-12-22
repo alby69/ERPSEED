@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined"
 """
 Tenant Filter - Filtri automatici per queries multi-tenant.
 

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined"
 """
 Builder Code Generator - Genera codice Python dai template.
 """

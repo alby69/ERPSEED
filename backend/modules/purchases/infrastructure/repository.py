@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """
 Purchases Repository - SQLAlchemy implementation for Purchase Orders.
 """

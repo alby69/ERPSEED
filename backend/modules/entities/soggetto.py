@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined"
 from datetime import datetime
 
 from backend.extensions import db

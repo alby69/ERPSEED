@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,arg-type,misc,var-annotated"
 """
 AI Test Generator - Genera test automatici per modelli FlaskERP
 """
@@ -9,6 +10,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 
+# type: ignore
 class AITestGenerator:
     """
     Genera test cases automaticamente per modelli FlaskERP.

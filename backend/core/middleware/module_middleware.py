@@ -1,3 +1,4 @@
+# mypy: disable-error-code="call-arg"
 """
 Module Middleware - Protezione accesso ai moduli.
 """

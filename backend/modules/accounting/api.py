@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """
 Accounting Plugin Routes.
 

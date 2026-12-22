@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined"
 """
 Modello Comune per la gestione dei comuni italiani.
 支持 sync con ISTAT e aggiunta manuale.

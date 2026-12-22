@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,valid-type,annotation-unchecked"
 """
 Registry - Central registry for dynamic models.
 

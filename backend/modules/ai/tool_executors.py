@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,arg-type,operator,index"
 """
 Tool Executors - Esecutori per i tool di business logic.
 

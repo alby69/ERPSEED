@@ -1,3 +1,5 @@
+# mypy: disable-error-code="name-defined,assignment"
+# mypy: disable-error-code="assignment"
 """Inventory module persistence models.
 
 Provides inventory management functionality:

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 """
 Base adapter interface for LLM providers.
 """

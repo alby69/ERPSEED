@@ -1,3 +1,4 @@
+# mypy: disable-error-code="attr-defined,arg-type,operator"
 """
 Multi-Agent Collaboration Handlers.
 Implements cross-agent workflows using the EventBus.

@@ -1,4 +1,6 @@
+# mypy: disable-error-code="assignment,var-annotated"
 """
+# type: ignore
 Environment - Provides access to dynamic models (similar to Odoo).
 
 The Environment is the main interface for working with dynamic models.

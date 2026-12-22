@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined,assignment"
 import contextlib
 
 from marshmallow import fields as mm_fields

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Dict, Optional

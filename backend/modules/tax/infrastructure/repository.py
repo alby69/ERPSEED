@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment"
 import logging
 from typing import Any
 

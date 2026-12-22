@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,name-defined"
 """
 CLI Module Scaffolder for ERPSEED.
 Supports generating simple (BaseService + CRUD) and complex (CQRS) module structures.

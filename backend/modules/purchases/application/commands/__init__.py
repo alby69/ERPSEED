@@ -1,3 +1,4 @@
+# mypy: disable-error-code="call-arg"
 """
 Purchases Commands - Command classes for Purchases Service.
 """

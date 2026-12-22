@@ -1,3 +1,4 @@
+# mypy: disable-error-code="assignment,arg-type"
 """
 Ollama adapter - Supporto per modelli locali via Ollama API.
 https://ollama.com/

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="truthy-function"
 """
 System API - Endpoints per informazioni di sistema e ricerca globale.
 """

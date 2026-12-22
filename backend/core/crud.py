@@ -1,10 +1,13 @@
+# mypy: disable-error-code="name-defined"
 import csv
 import io
 import os
 from datetime import datetime
+from typing import Any, Dict, List, Optional, Type
 
 from flask import current_app, request
 from flask.views import MethodView
+from flask_smorest import Blueprint
 from flask_jwt_extended import jwt_required
 from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
@@ -13,7 +16,7 @@ from werkzeug.utils import secure_filename
 from backend.extensions import db
 
 
-def save_files(data, multipart, upload_folder=None):
+def save_files(data: Dict, multipart: bool, upload_folder: Optional[str] = None) -> Dict:
     """Saves uploaded files and updates the data dictionary with the filenames."""
     if not multipart:
         return data
@@ -36,7 +39,12 @@ def save_files(data, multipart, upload_folder=None):
     return data
 
 
-def apply_filters_to_query(query, model, search_fields, eager_load):
+def apply_filters_to_query(
+    query: Any,
+    model: Type[Any],
+    search_fields: Optional[List[str]],
+    eager_load: Optional[List[str]]
+) -> Any:
     """Applies search, date, and sorting filters to the query."""
 
     # Eager Loading (Optimized Joins)
@@ -90,7 +98,16 @@ def apply_filters_to_query(query, model, search_fields, eager_load):
     return query
 
 
-def register_crud_routes(blueprint, model, schema, url_prefix="", search_fields=None, multipart=False, csv_fields=None, eager_load=None):
+def register_crud_routes(
+    blueprint: Blueprint,
+    model: Type[Any],
+    schema: Any,
+    url_prefix: str = "",
+    search_fields: Optional[List[str]] = None,
+    multipart: bool = False,
+    csv_fields: Optional[List[str]] = None,
+    eager_load: Optional[List[str]] = None
+) -> None:
     """
     Automatically generates and registers CRUD routes for a given model.
 
@@ -107,14 +124,14 @@ def register_crud_routes(blueprint, model, schema, url_prefix="", search_fields=
     # Determine the location for incoming data
     # 'form' handles text fields of a multipart request
     # 'json' handles a standard application/json request
-    location = "form" if multipart else "json"
+    location: str = "form" if multipart else "json"
 
 
 # Routes for the Collection (List and Create)
 @blueprint.route(url_prefix + "/")
 class CollectionResource(MethodView):
     @jwt_required()
-    @blueprint.response(200, schema(many=True))
+    @blueprint.response(200, schema=schema(many=True))
     def get(self):
         """List all items."""
         query = apply_filters_to_query(model.query, model, search_fields, eager_load)

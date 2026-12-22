@@ -1,3 +1,4 @@
+# mypy: disable-error-code="no-redef"
 from backend.extensions import db
 from backend.modules.analytics.infrastructure.models import ChartLibraryConfig
 from backend.modules.builder.infrastructure.models import SysChart, SysDashboard

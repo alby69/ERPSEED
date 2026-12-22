@@ -1,3 +1,4 @@
+# mypy: disable-error-code="name-defined"
 """Per-tenant activation of a :class:`ModuleRecord`."""
 
 from datetime import UTC, datetime

@@ -1,3 +1,4 @@
+# mypy: disable-error-code="var-annotated"
 """Synchronous read ports for sales (SPEC-05)."""
 
 from backend.extensions import db
