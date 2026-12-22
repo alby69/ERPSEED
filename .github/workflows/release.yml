@@ -8,12 +8,16 @@ on:
 jobs:
   create:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       
       - name: Create Release
         uses: actions/create-release@v1
         with:
-          tag_name: v1.0.0
-          release_name: Release v1.0.0
-          body: "Initial release"
+          tag_name: ${{ github.ref_name }}
+          release_name: Release ${{ github.ref_name }}
+          body: "## Initial Release\n\nERPSEED ${{ github.ref_name }} - Initial release of the ERP system."
+          draft: false
+          prerelease: false
