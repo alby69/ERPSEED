@@ -173,32 +173,21 @@ def create_app(db_url=None):
     # --- CORS Configuration ---
     # Initialize CORS before other extensions that might handle requests,
     # to ensure it can properly handle preflight OPTIONS requests.
+    # In production, origins should be restricted via environment variable.
+    # Origins are read from CORS_ORIGINS environment variable.
+
+    cors_origins = os.environ.get(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+
     CORS(
         app,
-        resources={
-            r"/*": {
-                "origins": [
-                    "http://localhost:5173",
-                    "http://127.0.0.1:5173",
-                    "http://0.0.0.0:5173",
-                ],
-                "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-                "allow_headers": [
-                    "Content-Type",
-                    "Authorization",
-                    "X-Requested-With",
-                    "X-Tenant-ID",
-                ],
-                "expose_headers": [
-                    "X-Total-Count",
-                    "X-Pages",
-                    "X-Current-Page",
-                    "X-Per-Page",
-                    "Content-Range",
-                ],
-                "supports_credentials": True,
-            }
-        },
+        resources={r"/*": {"origins": cors_origins}},
+        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "X-Requested-With", "X-Tenant-ID"],
+        expose_headers=["X-Total-Count", "X-Pages", "X-Current-Page", "X-Per-Page", "Content-Range"],
+        supports_credentials=True,
     )
 
     # --- Initialize Extensions ---
@@ -391,9 +380,31 @@ def create_app(db_url=None):
     socketio.init_app(app, cors_allowed_origins="*")
 
     # --- Global Error Handler ---
+    from backend.shared.exceptions import (
+        FlaskERPException,
+        ValidationError,
+        NotFoundError,
+        AuthenticationError,
+        AuthorizationError,
+        ConflictError,
+        ServiceUnavailableError,
+    )
+
+    @app.errorhandler(FlaskERPException)
+    def handle_ferp_exception(e):
+        return jsonify(
+            {
+                "code": e.code,
+                "name": e.code,
+                "message": e.message,
+                "details": getattr(e, "details", None),
+            }
+        ), _map_code_to_status(e.code)
+
     @app.errorhandler(Exception)
     def handle_exception(e):
         # Pass through HTTP errors
+        from werkzeug.exceptions import HTTPException
         if isinstance(e, HTTPException):
             return jsonify(
                 {
@@ -406,7 +417,14 @@ def create_app(db_url=None):
         import traceback
 
         print(traceback.format_exc())
-        return jsonify({"message": "Internal Server Error", "error": str(e)}), 500
+        return jsonify(
+            {
+                "code": 500,
+                "name": "InternalServerError",
+                "message": "An unexpected error occurred",
+                "details": None,
+            }
+        ), 500
 
     # --- Register Blueprints ---
     # Centralized API v1 prefix

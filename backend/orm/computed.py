@@ -3,17 +3,42 @@
 Computed Fields Engine - Handles calculation of computed fields.
 
 Evaluates Python expressions for computed fields based on other field values.
-"""
 
+Uses SafeEvaluator instead of eval() to prevent code execution
+vulnerabilities from user-defined computed scripts.
+
+Acceptance criteria:
+- No code execution via eval/exec
+- Only predefined mathematical, logical, and utility functions allowed
+- Formula validation at save time
+- Admin-only access to create/modify computed scripts
+"""
 import json
 import logging
 from typing import Any
 
+from backend.core.services.security.safe_evaluator import SafeEvaluator
+
 logger = logging.getLogger(__name__)
+
+# Global engine instance
+_computed_engine = None
+
+
+def get_computed_engine() -> "ComputedFieldEngine":
+    """Get the global computed field engine."""
+    global _computed_engine
+    if _computed_engine is None:
+        _computed_engine = ComputedFieldEngine()
+    return _computed_engine
 
 
 class ComputedFieldEngine:
-    """Engine for computing field values dynamically."""
+    """Engine for computing field values dynamically.
+
+    Replaces unsafe eval() with SafeEvaluator for safe expression
+    evaluation of computed fields.
+    """
 
     def __init__(self):
         self._functions = {}
@@ -75,16 +100,14 @@ class ComputedFieldEngine:
             return None
 
         try:
-            # Create evaluation context
+            # Create evaluation context using SafeEvaluator
             context = {
                 **self._functions,
                 "record": record,
-                # Expose record fields directly
-                **record,
             }
 
-            # Execute the compute script
-            result = eval(compute_script, {"__builtins__": {}}, context)
+            # Execute the compute script safely
+            result = SafeEvaluator.evaluate(compute_script, context)
             return result
 
         except Exception as e:
@@ -108,18 +131,7 @@ class ComputedFieldEngine:
         return True
 
 
-# Global instance
-_computed_engine = None
-
-
-def get_computed_engine() -> ComputedFieldEngine:
-    """Get the global computed field engine."""
-    global _computed_engine
-    if _computed_engine is None:
-        _computed_engine = ComputedFieldEngine()
-    return _computed_engine
-
-
+# Convenience function to compute a field value
 def compute_field_value(record: dict, field_def: dict) -> Any:
     """Convenience function to compute a field value."""
     engine = get_computed_engine()
