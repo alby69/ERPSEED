@@ -35,15 +35,14 @@ jobs:
           python -c "from backend.core import __version__; print(f'Project version: {__version__}')"
 
       - name: Create Release
-        uses: softprops/action-gh-release@v2
+        uses: actions/create-release@v1
         with:
           tag_name: ${{ github.ref_name }}
-          name: Release ${{ github.ref_name }}
+          release_name: Release ${{ github.ref_name }}
           body: |
             ### What's Changed
 
             <!-- Changelog generation can be added here -->
             <!-- See: https://github.com/olivernn/github-changelog-action -->
-
           draft: false
           prerelease: false
