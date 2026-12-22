@@ -6,43 +6,14 @@ on:
       - 'v*'
 
 jobs:
-  create-release:
-    name: Create GitHub Release
+  create:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      packages: read
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install import-linter ruff mypy vulture
-
-      - name: Verify version
-        run: |
-          python -c "from backend.core import __version__; print(f'Project version: {__version__}')"
-
+      - uses: actions/checkout@v4
+      
       - name: Create Release
         uses: actions/create-release@v1
         with:
-          tag_name: ${{ github.ref_name }}
-          release_name: Release ${{ github.ref_name }}
-          body: |
-            ### What's Changed
-
-            <!-- Changelog generation can be added here -->
-            <!-- See: https://github.com/olivernn/github-changelog-action -->
-          draft: false
-          prerelease: false
+          tag_name: v1.0.0
+          release_name: Release v1.0.0
+          body: "Initial release"
