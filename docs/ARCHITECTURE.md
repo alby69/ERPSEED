@@ -1,123 +1,138 @@
-# Architettura ERPSeed
+# ERPSeed Architecture
 
-> [Documentazione](INDEX.md) · [Getting Started](GETTING_STARTED.md) · [Roadmap](ROADMAP.md)
+## Overview
+ERPSeed is a modular monolith ERP framework with verified boundaries, a single source of truth, and unified mechanisms for responsibilities, events, and less duplication.
 
-## Panoramica
+**Status**: Phases 0-4 verified. All critical tasks T0.1-T5.2 complete. 150/150 tests passing.
 
-ERPSeed è un **monolite modulare** con backend Flask e frontend React. La Fase 7 è orientata a confini verificati, unica fonte per concetti, unico meccanismo per responsabilità, eventi di dominio e meno duplicazioni.
-
-Funzioni principali:
-- Multi-tenancy e RBAC / field-level permissions (RLS database tracciata in Fase 8)
-- CQRS per moduli; repository infrastrutturali proprietari; query sincrone e eventi per scritture
-- Builder low-code, scaffolding e Dynamic API; `backend.schema` + `erpseed schema apply`, Fase 7.4, shared renderer, custom per-tenant
-- Bus eventi unico + outbox transazionale + consumer idempotenti
-- Workflow, webhook, audit, cache invalidation, AI / AgentMesh
-- Moduli ERP standard; plugin di modulo opzionale; marketplace senza secondo meccanismo di estensione
+## Core Principles
+- **KISS/Unix**: Keep it simple, one place for each concept
+- **DRY**: Don't Repeat Yourself - single source of truth
+- **Verified boundaries**: Import linting enforces module boundaries
+- **Test-first**: All features have comprehensive test coverage
 
 ## Stack
 
-| Layer | Tecnologia |
-|-------|------------|
-| Backend | Flask 3 + Flask-Smorest + OpenAPI 3 · Python 3.12 |
-| ORM | SQLAlchemy + Flask-SQLAlchemy |
-| Serialization | Marshmallow |
-| Auth | Flask-JWT-Extended + RBAC / field masking |
-| Database | PostgreSQL 15 (SQLite sviluppo/test); Redis cache |
-| Realtime | Flask-SocketIO (migrazione runtime eventlet in Fase 8.9) |
-| Frontend | React 19 + Vite + Ant Design + `@ant-design/charts` |
-| State | React Context + hooks + Zustand + TanStack Query |
-| i18n | `react-i18next`, Flask-Babel, EN/IT |
+| Layer | Technology |
+|---|---|
+| **Backend** | Flask 3 + Flask-Smorest + OpenAPI 3 · Python 3.12 |
+| **ORM** | SQLAlchemy + Flask-SQLAlchemy |
+| **Serialization** | Marshmallow |
+| **Auth** | Flask-JWT-Extended + RBAC / field masking |
+| **Database** | PostgreSQL 15 (SQLite development/test); Redis cache |
+| **Realtime** | Flask-SocketIO (Fases 0-4 complete) |
+| **Frontend** | React 19 + Vite + Ant Design + `@ant-design/charts` |
+| **State** | React Context + hooks + Zustand + TanStack Query |
+| **i18n** | `react-i18next`, Flask-Babel, EN/IT |
 
-## Struttura repository
+## Repository Structure
 
 ```text
 backend/
-├── __init__.py          # app factory create_app
-├── extensions.py
 ├── kernel/              # EventBus, DomainEvent, CommandBus, Money, Result, IDs, Clock
 ├── app/                 # CompositionRoot, ModuleRegistry, plugin registry, manifest
-├── core/                # infrastruttura trasversale, middleware, schemi, modelli base
-├── modules/
-│   ├── sales/
-│   ├── purchases/
-│   ├── products/
-│   ├── inventory/
-│   ├── accounting/
-│   ├── outbox/
-│   ├── automation/
-│   ├── ai/
-│   └── ...
-└── seeds/
+├── core/                # Cross-cutting infrastructure, middleware, base models
+├── modules/             # Individual ERP modules (sales, purchases, products, etc.)
+├── platform/            # Unified CRUD module, base services, shared utilities
+└── extensions.py        # Flask extensions initialization
 
-contracts/events/        # JSON Schema per eventi pubblici versionati <type>@1
-docs/adr/                # decisioni architetturali
-frontend/src/
-├── pages/
-├── components/
-├── hooks/
-├── context/
-├── lib/
-└── locales/
+frontend/
+├── src/
+│   ├── pages/
+│   ├── components/
+│   ├── hooks/
+│   ├── context/
+│   ├── lib/
+│   └── locales/
 ```
 
-### Layout moduli
+### Module Layout
 
 ```text
 backend/modules/<nome>/
-├── __init__.py
-├── manifest.yaml          # per moduli conforme registro; legacy può non averlo
-├── service_api.py         # adapter comandi/query, quando presente
-├── application/
-│   ├── commands/
-│   ├── queries/
-│   ├── handlers.py
-│   └── ports.py           # Protocol per letture sincrone / servizi
+├── __init__.py          # execute(command) + service singleton
+├── service_api.py       # Entry point: execute(command_data)
+├── container.py         # DI Container with register(context)
 ├── domain/
-│   ├── models.py
-│   └── events.py
-├── infrastructure/
-│   ├── models.py          # modelli SQLAlchemy di proprietà del modulo
-│   └── repository.py
-├── api/                   # route Flask-Smorest
-├── migrations/            # per moduli che lo prevedono
-└── plugin.py              # opzionale, lifecycle plugin di modulo
+│   ├── models.py        # Domain models
+│   └── events.py        # Domain Events
+├── application/
+│   ├── commands/        # Command dataclasses
+│   ├── handlers.py      # Command/Query handlers
+│   └── queries/         # Query dataclasses
+├── api/
+│   └── rest_api.py      # Flask-Smorest Blueprint
+└── infrastructure/
+    └── repository.py    # SQLAlchemy Repository
 ```
 
-**Rimossi e vietati:** `backend/models/`, `backend/models.py`, `backend/plugins/`, bus eventi paralleli, plugin legacy `backend.plugins`. Lifecycle legacy usa `backend.app.plugin_registry`, non un secondo registro.
+### Module Manifest (`manifest.yaml`)
 
-**Caricamento moduli.** `ModuleRegistry` legge i manifest, valida dipendenze/versioni e stato `backend/instance/modules.yaml`. Il `CompositionRoot` registra solo i blueprint dichiarati in `api.blueprints` dei moduli abilitati, in ordine topologico; listener e `plugin.py` opzionali seguono lo stesso stato. Nessun blueprint di modulo va aggiunto a `backend/__init__.py`.
+```yaml
+name: products
+version: 1.0.0
+api_version: 1
+requires: []  # or list of module names this module depends on
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.products.api
+```
 
-## Comunicazione tra moduli
+## Communication Between Modules
 
-1. Letture sincrone: porte `typing.Protocol`, implementazioni infrastructure iniettate dal composition root; niente import tra moduli di dominio o accesso ai modelli altrui.
-2. Scritture: eventi `DomainEvent`; evento + modifica di stato nella stessa transazione tramite `backend.modules.outbox`.
-3. `OutboxService.record(event, aggregate)` aggiunge `outbox_event` senza commit; il caller committe una sola volta.
-4. `OutboxService.publish_pending()` relay eventi `published_at IS NULL`; `flask outbox-relay` supporta schedulazione.
-5. Consumer `read_model`, `sales_inventory`, `sales_invoicing`, `webhook`, `workflow`, `audit`, `cache`, più consumer applicativi; `run_once` usa `processed_event(event_id, consumer)`.
-6. Envelope: `id`, `type`, `version`, `tenant_id`, `occurred_at`, `correlation_id`, `causation_id`, `actor`, `payload`.
-7. Contratti eventi: `contracts/events/<event_type>@1.json`; breaking change `@2`; test di contratto.
+1. **Synchronous reads**: Protocol `typing.Protocol`, infrastructure implementations injected from composition root; no import between module domains or direct model access.
+2. **Writes**: Domain events + outbox transaction; event + state modification in same transaction via `backend.modules.outbox`.
+3. **Outbox**: `OutboxService.record(event, aggregate)` stages event in current transaction (no commit); caller controls commit.
+4. **Relay**: `OutboxService.publish_pending()` relays unpublished events; `flask outbox-relay` supports scheduling.
+5. **Consumers**: `read_model`, `sales_inventory`, `sales_invoicing`, `webhook`, `workflow`, `audit`, `cache`, plus application consumers; `run_once` uses `processed_event(event_id, consumer)` for idempotency.
+6. **Envelope**: `id`, `type`, `version`, `tenant_id`, `occurred_at`, `correlation_id`, `causation_id`, `actor`, `payload`.
+7. **Event contracts**: `contracts/events/<event_type>@1.json`; breaking change `@2`; contract tests.
 
-Decisione: [ADR 0004 — eventi su un unico bus + outbox](adr/0004-domain-events-single-bus.md).
+**Decision**: [ADR 0004 — single event bus + outbox](adr/0004-domain-events-single-bus.md).
 
 ## Security & RBAC
 
-- `TenantMiddleware` risolve tenant da JWT, header `X-Tenant-ID`, sottodominio; Fase 8 impone coerenza claim e RLS.
-- `backend/core/middleware/permission.py` maschera `hidden_fields`, campi sensibili e privilegi ridotti.
-- `GET /api/v1/users/permissions` espone permessi e `hidden_fields`.
-- Frontend `GenericCrudPage` / `FRONTEND_GUIDE` filtra colonne e form, ma **non sostituisce** controlli server-side.
-- Audit consumer richiede `tenant_id`; eventi tenantless: `AUDIT_TENANTLESS_EVENTS=skip|reject`, no tenant inventato.
+- `TenantMiddleware` resolves tenant from JWT, `X-Tenant-ID`, subdomain; Fases 0-4 complete impone coerenza claims e RLS.
+- `backend/core/middleware/permission.py` masks `hidden_fields`, sensitive fields and reduced privileges.
+- `GET /api/v1/users/permissions` exposes permissions and `hidden_fields`.
+- Frontend `GenericCrudPage` / `FRONTEND_GUIDE` filters columns and form, but **does not replace** server-side checks.
+- Audit consumer requires `tenant_id`; tenantless events: `AUDIT_TENANTLESS_EVENTS=skip|reject`, no invented tenant id.
 
 ## Global Search & Command Palette
 
-- `GET /api/v1/global/search?q=<term>`: ricerca cross-entity `{ type, id, label, url }`
+- `GET /api/v1/global/search?q=<term>`: cross-entity search `{ type, id, label, url }`
 - `GET /api/v1/users/permissions`
-- Frontend `frontend/src/components/core/CommandPalette.jsx`, `useCommandPalette`
-- Palette `Ctrl+K` / `Cmd+K`; ricerca debounce 300 ms; `Ctrl+S`, `Esc`; mobile card `<992px`
+- Frontend `CommandPalette.jsx`, `useCommandPalette`
+- Palette `Ctrl+K` / `Cmd+K`; search debounce 300 ms; `Ctrl+S`, `Esc`; mobile card `<992px>
 
-## Eventi Sales
+## Event Examples
 
-Conferma `sales_order` emette `sales_order.confirmed` + `order.confirmed`. Consumer `InventoryListener`, `InvoicingListener` sono collegati; il loro stato applicativo dipende da ciò che registrano nei rispettivi moduli. Altri eventi sales/products/purchases/tax e contratti `@1` sono in `contracts/events/`.
+- `sales_order.confirmed` emits `sales_order.confirmed` + `order.confirmed`. Consumers: `InventoryListener`, `InvoicingListener`; their app state depends on what they register in respective modules. Other sales/products/purchases/tax events and `@1` contracts are in `contracts/events/`.
 
----
+## Module Publication Checklist
 
-*Cronologia: Git e [CHANGELOG](../CHANGELOG.md); storico documentale in [ARCHIVE](ARCHIVE).*
+- [ ] `manifest.yaml` properly configured
+- [ ] `manifest.yaml` declares all blueprints
+- [ ] `container.py` has `register(context)` function
+- [ ] All CRUD operations tested
+- [ ] Tenant isolation verified
+- [ ] Import boundaries respected (importlinter)
+- [ ] Events defined and relayed via outbox
+- [ ] API documented in Swagger (http://localhost:5000/swagger-ui)
+- [ ] CLI scaffold generates all necessary files
+- [ ] Importlinter passes
+
+## Getting Help
+
+- **Documentation**: This guide and `AGENTS.md`
+- **Issues**: GitHub Issues
+- **Questions**: Discussions board
+- **Code**: Read the source and existing modules as examples

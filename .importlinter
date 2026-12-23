@@ -43,11 +43,30 @@ name = I moduli foglia non si importano a vicenda
 type = independence
 modules =
     backend.modules.accounting
-    backend.modules.contracts
+    backend.modules.admin_tools
     backend.modules.crm
+    backend.modules.contracts
+    backend.modules.dynamic_api
+    backend.modules.entities
+    backend.modules.fattura_elettronica
+    backend.modules.geografia
     backend.modules.hr
-    backend.modules.pricing
+    backend.modules.invoicing
+    backend.modules.inventory
+    backend.modules.lot
+    backend.modules.maturities
+    backend.modules.mrp
+    backend.modules.outbox
+    backend.modules.purchases
+    backend.modules.purchase_returns
     backend.modules.project_management
+    backend.modules.relationship_manager
     backend.modules.report_designer
     backend.modules.riba
+    backend.modules.sales
+    backend.modules.system_tools
+    backend.modules.tax
     backend.modules.uom
+    backend.modules.users
+    backend.modules.vat
+    backend.modules.wizard

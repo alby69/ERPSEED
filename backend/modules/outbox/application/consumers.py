@@ -235,9 +235,19 @@ def audit_consumer(event: DomainEvent) -> None:
 def cache_invalidation_consumer(event: DomainEvent) -> None:
     from backend.extensions import cache
 
-    cache.clear()
+    # Invalidate cache per tenant and resource from event payload
+    payload = getattr(event, "payload", {}) or {}
+    tenant_id = payload.get("tenant_id")
+    model = payload.get("model") or payload.get("entity")
+    record_id = payload.get("record_id") or payload.get("id")
 
-
+    if tenant_id and model and record_id:
+        # Invalidate specific resource and list caches
+        cache_delete(f"{model.lower()}_detail:{tenant_id}:{record_id}")
+        cache_delete(f"{model.lower()}_list:{tenant_id}")
+    else:
+        # Fallback: clear all cache (for events without tenant/context)
+        cache.clear()
 # ---------------------------------------------------------------------------
 # Registration
 # ---------------------------------------------------------------------------

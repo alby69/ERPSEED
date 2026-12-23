@@ -1,226 +1,161 @@
-# Developer Guide — ERPSEED
+# ERPSeed Developer Guide
 
-Setup iniziale: [GETTING_STARTED](GETTING_STARTED.md). Architettura: [ARCHITECTURE](ARCHITECTURE.md). Contratti API: [API](API.md).
+## Project Overview
+ERPSeed is a modular monolith ERP framework built with Flask + Flask-Smorest + SQLAlchemy + React + TanStack Query.
 
-## Regole di governo
+### Architecture Philosophy
+- KISS/Unix: Keep it simple, one place for each concept
+- DRY: Don't Repeat Yourself - single source of truth
+- Verified boundaries: Import linting enforces module boundaries
+- Test-first: All features have comprehensive test coverage
 
-- **Feature freeze funzionale fino al termine Fase 7.** Ammessi bugfix, sicurezza, interventi in roadmap. Ogni cambio deve lasciare la base più piccola/semplice o includere ADR con eccezione.
-- **KISS / Unix / DRY:** una responsabilità per componente; un meccanismo per responsabilità; una fonte di verità. No astrazione prima del terzo uso reale.
-- **Confini:** verifica `scripts/check_import_boundaries.py`; non aumentare baseline; no `backend.models`, `backend.plugins`, bus/event dispatcher paralleli.
-- **Test obbligatori.** Caratterizza comportamento esistente prima di refactor; testa evento e stato atomici, rollback, idempotenza quando pertinenti.
-- **OpenAPI regenerated.** I test possono aggiornare `backend/openapi.json`; ripristina se non vuoi includere cambi (`git checkout -- backend/openapi.json`).
+### Core Directories
 
-## Git workflow
+#### backend/
+- kernel/: Primitive types (EventBus, DomainEvent, CommandBus, Money, Result, IDs, Clock)
+- app/: CompositionRoot, ModuleRegistry, plugin registry, manifest handling
+- core/: Cross-cutting infrastructure (middleware, schemas, base models)
+- modules/: Individual ERP modules (sales, purchases, products, etc.)
+- platform/: Unified CRUD, base services, shared utilities
+- extensions.py: Flask extensions initialization
+- __init__.py: Application factory create_app()
 
-1. Aggiorna `main`; crea branch `feature/<nome>` o `fix/<nome>`.
-2. Commit atomici; includi backend + frontend + docs + test richiesti nella stessa PR.
-3. Push; apri PR verso `main`; CI backend + frontend + boundary + documentazione verde.
-4. Non riscrivere history condivisa, force push, cancellazioni di dati senza conferma.
-5. Commit per blocco completato e verificato.
-
-## Convenzioni di refactoring
-
-1. `BaseModel` da `backend.core.models.base`; **non** `backend.models.base`.
-2. `BaseService` per CRUD semplici; non riscrivere metodi disponibili.
-3. Modelli SQLAlchemy appartengono al modulo proprietario `<modulo>/infrastructure/models.py`, non a un package globale. Domain dataclasses e ORM non vanno confusi.
-4. **Nessun `backend.plugins` / `backend/models`.** Estensione = **module**. Lifecycle opzionale `backend.app.plugin_registry`; discovery `backend/modules/<nome>/plugin.py`. Non introdurre `backend.plugin_system`.
-5. Non importare modelli / servizi di altri moduli. Scambio sincrono = `Protocol` in `application/ports.py`, implementazione infrastructure iniettata. Scambio per scritture / reazioni = `DomainEvent`.
-6. Schema dinamico = `backend.core.schemas.dynamic_schemas`, fino alla Fase 7.4 fonte schema unica.
-7. i18n backend con Flask-Babel `gettext` / `_()`, frontend con `react-i18next`.
-8. Tipo `Decimal`, non `float`, per importi quando pertinente; valuta esplicita; niente logica fiscale/contabile nel frontend.
-
-## Layout modulo
-
-```text
-backend/modules/<nome>/
-├── __init__.py
-├── manifest.yaml
-├── service_api.py
-├── application/
-│   ├── commands/
-│   ├── queries/
-│   ├── handlers.py
-│   └── ports.py
+#### modules/ (individual module example - products/)
+modules/products/
+├── __init__.py          # execute(command) + service singleton
+├── service_api.py       # Entry point: execute(command_data)
+├── container.py         # DI Container with register(context)
 ├── domain/
-│   ├── models.py
-│   └── events.py
-├── infrastructure/
-│   ├── models.py
-│   └── repository.py
+│   ├── models.py        # Domain models
+│   └── events.py        # Domain Events
+├── application/
+│   ├── commands/        # Command dataclasses
+│   ├── handlers.py      # Command/Query handlers
+│   └── queries/         # Query dataclasses
 ├── api/
-├── migrations/
-└── plugin.py             # opzionale
-```
+│   └── rest_api.py      # Flask-Smorest Blueprint
+└── infrastructure/
+    └── repository.py    # SQLAlchemy Repository
 
-Layout legacy `models.py`, `rest_api.py`, `commands.py`, `queries.py`, `applications/`, `adapters/` esiste; non forzare rename fuori scope. Se `manifest.yaml` assente, il modulo è legacy; non crearlo solo per uniformità.
+#### manifest.yaml (per module)
+name: products
+version: 1.0.0
+api_version: 1
+requires: []  # or list of module names this module depends on
+optional: []
+provides:
+  ports: []
+  events: []
+consumes:
+  events: []
+permissions: []
+migrations: migrations/
+api:
+  blueprints:
+    - module: backend.modules.products.api
 
-## Creare un nuovo modulo e scaffolding
+### Step 1: Plan the Module
+Define what the module will manage (anagrafica, inventory, sales, etc.)
+Decide on the profile type: CRUD or Domain (CQRS)
 
+### Step 2: Scaffold the Module
 ```bash
-# semplice BaseService + CRUD
-python -m backend.cli scaffold_module --name Vehicle --type simple
-
-# CQRS + domain events
-python -m backend.cli scaffold_module --name Vehicle --type cqrs
+python -m backend.cli scaffold_module --name MioModulo --type simple
+# or for CQRS:
+# python -m backend.cli scaffold_module --name MioModulo --type cqrs
 ```
+The scaffold generates:
+- Module directory with all necessary files
+- manifest.yaml with proper configuration
+- container.py with DI registration
+- api.py with blueprint and routes
+- Basic CRUD operations with tenant filtering
 
-Esegui dalla radice repository con `PYTHONPATH=.`. `scaffold_module` fallisce se la cartella esiste. `cqrs` genera domain/application/infrastructure/container, **non** genera automaticamente `manifest.yaml`, migrazione o registrazione app. Registra modelli, migration e blueprint nel `manifest.yaml` del modulo (`api.blueprints`): il `CompositionRoot` li carica solo se il modulo è abilitato. Non aggiungere blueprint di modulo a `backend/__init__.py`.
+### Step 2: Configure the Module
+1. Edit manifest.yaml to declare:
+- Module name and version
+- Dependencies (requires, optional)
+- API blueprints
+- Permissions
 
-### CQRS minimale
-
-```python
-# application/commands.py
-from dataclasses import dataclass
-from backend.shared.commands import Command
-
-@dataclass
-class CreateFeatureItemCommand(Command):
-    name: str
-    code: str
-    # tenant_id ereditato da Command; non ridefinirlo se non necessario
-```
-
-```python
-# application/handlers.py
-from backend.shared.handlers import CommandResult
-from backend.modules.outbox.application.service import get_outbox_service
-from backend.modules.feature_item.domain.events import FeatureItemCreatedEvent
-
-class CreateFeatureItemHandler:
-    def __init__(self, repository, event_bus=None, outbox=None):
-        self.repository = repository
-        self.event_bus = event_bus
-        self.outbox = outbox or get_outbox_service()
-
-    def handle(self, command) -> CommandResult:
-        result = self.repository.create(
-            {"name": command.name, "code": command.code, "tenant_id": command.tenant_id},
-            commit=False,
-        )
-        event = FeatureItemCreatedEvent(result["id"], result, command.tenant_id)
-        self.outbox.record(event, "feature_item")
-        self.repository.db.session.commit()
-        self.outbox.publish_pending()
-        return CommandResult.ok(result)
-```
-
-Adatta `FeatureItemCreatedEvent`, `repository.db`, `aggregate`, `result` al modulo reale. Se il repository committa internamente, aggiungi `commit=False`; altrimenti non applicare questo pattern senza controllare la transazione. Handler con `commit=False` devono `rollback()` su errore.
-
-**Scritture senza evento non devono usare questo schema.** Le write che richiedono evento + stato usano outbox; le semplici operazioni interne restano transazioni semplici.
-
-### Eventi
-
-Usa `backend.kernel.DomainEvent`. Eventi modulo in `domain/events.py`. `event_type`, payload JSON-serializzabile; envelope `version`, `tenant_id`, `occurred_at`, `correlation_id`, `causation_id`, `actor`. Non passare `metadata`, non esiste.
-
-Contratti pubblici `contracts/events/<event_type>@1.json`; breaking change `@2`, periodo di coesistenza; addizioni opzionali compatibili restano `@1`. Consumer registrati su `get_event_bus()`; consumer in `backend.modules.outbox.application.consumers`; consumer su `"*"`; `run_once("<consumer>", event, handler)`. Non chiamare `WebhookService` / `WorkflowService` in parallelo a `trigger_webhook`. `trigger_webhook` emette, non consuma.
-
-**Producer outbox checklist:** stato + `OutboxService.record`, unico commit, relay, rollback; consumer idempotente; evento non silenziato; contract test aggiornato; `processed_event` per event id; evento senza tenant policy verificata. `flask outbox-relay` per schedulazione.
-
-## API Flask-Smorest
-
-```python
-from flask.views import MethodView
-from flask_smorest import Blueprint
-from flask_jwt_extended import jwt_required
-
-blp = Blueprint("feature_items", __name__, url_prefix="/api/v1/feature-items")
-
-@blp.route("/")
-class FeatureItemList(MethodView):
-    @blp.response(200)
-    @jwt_required()
-    def get(self):
-        return []  # sostituire con service tenant-scoped
-```
-
-Tenant: non fidarti di `X-Tenant-ID` senza validazione; Fase 8 tenant da claim JWT. Permessi server-side; schema Marshmallow; `tenant_id`; paginazione/errore standard in [API](API.md).
-
-## Testing
-
+### Step 3: Test the Module
 ```bash
-# dalla radice repository
-PYTHONPATH=. JWT_SECRET_KEY=test-secret-key-very-long-and-secure-enough python -m pytest backend/tests backend/shared/events -q
-PYTHONPATH=. python -m pytest backend/tests/test_outbox.py backend/tests/test_event_consumers.py backend/tests/test_event_contracts.py -q
-PYTHONPATH=. python -m pytest backend/tests/test_outbox_products_purchases.py -q
-PYTHONPATH=. python -c "import backend; print('import ok')"
-PYTHONPATH=. python scripts/check_import_boundaries.py
-git diff --check
+python -m pytest backend/tests/ -x --tb=short -k "products"
 ```
 
-Test specifici: `python -m pytest backend/tests/test_sales_purchases_enhancements.py -v`. Coverage `--cov=. --cov-report=html`. Non modificare test per nascondere errori; se test errato, correggi e spiega perché.
+### Step 3: Register the Module
+The module is auto-detected via ModuleRegistry if:
+- It has a manifest.yaml in its directory
+- The module is discoverable by the module scanner
 
-**Windows PowerShell:** `$env:PYTHONPATH="."; $env:JWT_SECRET_KEY="..."; python -m pytest ...`.
+Manual registration in backend/app/composition.py may be needed for:
+- Custom blueprint registration
+- Special initialization logic
+- Overriding default behavior
 
-### Struttura test
+### Step 3: Run the Application
+# Docker
+# docker-compose up -d --build
 
+# Local
+# cd backend
+# PYTHONPATH=. python run.py
+# or
+# flask run --host=0.0.0.0 --port=5000
+
+### Module Development Best Practices
+
+#### Import Boundaries (enforced by .importlinter)
+- kernel/ never imports app or modules
+- domain/ never imports Flask or SQLAlchemy
+- platform/ never imports modules
+- Violations cause importlinter errors
+
+#### Command Pattern
+All modules use the Command pattern:
 ```python
-import pytest
-from backend import create_app
-from backend.extensions import db
-
-@pytest.fixture
-def app():
-    app = create_app("sqlite:///:memory:")
-    with app.app_context():
-        db.create_all()
-        yield app
-        db.drop_all()
-
-@pytest.fixture
-def client(app):
-    return app.test_client()
+# Command example
+class CreateProductCommand:
+    def __init__(self, name: str, code: str, tenant_id: int):
+        self.name = name
+        self.code = code
+        self.tenant_id = tenant_id
+    
+    def to_payload(self) -> dict:
+        return {"name": self.name, "code": self.code}
 ```
 
-## Migration database
-
-No assumere una cartella `migrations/` globale. `create_app` crea tabelle mancanti con `db.create_all`, ma **non sostituisce migration per DB esistenti**. Verifica `Flask-Migrate` + `migrations/` prima di `flask db`. Per ogni modello nuovo/modificato verifica `create_all`, schema PostgreSQL, upgrade/downgrade, dati esistenti. Se un modulo ha `migrations/`, segui il suo pattern.
-
-## Pattern rapidi
-
-**Validazione Marshmallow**
+#### Event Pattern
+Domain events via the outbox:
 ```python
-from marshmallow import Schema, ValidationError, fields, validates
-
-class ProductSchema(Schema):
-    price = fields.Float(required=True)
-
-    @validates("price")
-    def validate_price(self, value):
-        if value < 0:
-            raise ValidationError("Price must be positive")
+# Event example
+event = DomainEvent(
+    event_type="product.created",
+    payload={"name": name, "code": code},
+    tenant_id=tenant_id
+)
 ```
 
-**Admin check**
-```python
-from flask import abort
-from flask_jwt_extended import get_jwt
+#### Tenant Isolation
+All models have tenant_id column
+RLS via PostgreSQL set_config('app.tenant_id', value, true)
+Fail-closed: without tenant, tenant-scoped models fail
+Context in contextvars for CLI, consumer, relay
 
-def admin_required(view):
-    def wrapped(*args, **kwargs):
-        if get_jwt().get("role") != "admin":
-            abort(403, message="Admin access required")
-        return view(*args, **kwargs)
-    return wrapped
+#### API Design
+Base: /api/v1/<nome_modulo>
+Authentication: Bearer JWT
+Tenant: X-Tenant-ID header or JWT claim
+Swagger: http://localhost:5000/swagger-ui
+Responses: standardized error format with request_id
+
+#### Testing
+```bash
+# Run full test suite
+python -m pytest backend/tests/ --tb=short -q
+
+# Run specific test groups
+python -m pytest backend/tests/test_cross_tenant.py --tb=short -q
+python -m pytest backend/tests/test_mfa_bypass.py --tb=short -q
+python -m pytest backend/tests/test_architecture_fitness.py --tb=short -q
 ```
-Preferire permessi reali del progetto a un wrapper nuovo se equivalente.
-
-**Query + caching**
-```python
-results = MyModel.query.options(db.joinedload(MyModel.related_model)).all()
-cache.clear()  # o invalidazione più mirata
-```
-
-## Troubleshooting
-
-| Problema | Soluzione |
-|----------|-----------|
-| `ModuleNotFoundError` | `PYTHONPATH=.`, virtualenv, `backend.*`, `cd` radice |
-| `backend.models` / `backend.plugins` | migrare import al modulo proprietario / `backend.app`; non ripristinare package rimossi |
-| `Database locked` | chiudere processi; PostgreSQL per concorrenza |
-| `CORS error` | origine CORS + `VITE_API_URL`, non disabilitare sicurezza in produzione |
-| `JWT expired` | refresh token o nuovo login; controllare segreto |
-| `DomainEvent.metadata` | campo non esiste; usare envelope fields / payload |
-| Evento non ricevuto | verificare outbox `published_at`, relay, `processed_event`, event type + version + contract, handler registration, rollback |
-| Evento consegnato due volte | consumer idempotente + `run_once`, unicità `(event_id, consumer)`, at-least-once |
-
-**Risorse:** [Flask](https://flask.palletsprojects.com/), [Flask-Smorest](https://flask-smorest.readthedocs.io/), [SQLAlchemy](https://docs.sqlalchemy.org/), [Marshmallow](https://marshmallow.readthedocs.io/), [Flask-JWT-Extended](https://flask-jwt-extended.readthedocs.io/).

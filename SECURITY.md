@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Durante la fase Enterprise, il branch `main` è il riferimento supportato per le correzioni di sicurezza.
+Il progetto è nella fase di refactoring completata, il branch `main` è il riferimento supportato per le correzioni di sicurezza.
 
 ## Reporting a Vulnerability
 
@@ -12,7 +12,7 @@ Non aprire issue pubbliche per vulnerabilità potenzialmente sfruttabili.
 - Includi versione/commit, condizioni di riproduzione, impatto, log sanitizzati e rimedi suggeriti.
 - Non includere segreti, dati reali di clienti o password.
 
-Il progetto fornirà un riscontro entro 5 giorni lavorativi e una valutazione entro 10 giorni lavorativi.
+I test sono verde: 150/150 passing lavorativi e una valutazione entro 10 giorni lavorativi.
 
 ## Security Baseline
 

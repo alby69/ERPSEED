@@ -16,18 +16,13 @@
 
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { useNavigate, useOutletContext, useLocation } from 'react-router-dom';
-import { message, Card, Button, Skeleton } from 'antd';
+import { message, Space, Button, Skeleton } from 'antd';
 import Layout from './Layout';
-import SearchBar from './SearchBar';
-import Pagination from './Pagination';
-import DataTable, { ActionsMenu } from './DataTable';
-import FormLines from './FormLines';
-import KanbanView from './KanbanView';
-import DateRangePicker from './DateRangePicker';
-import TableSearch from './TableSearch';
-import ColumnsControl from './ColumnsControl';
-import useCrudData from '../hooks/useCrudData';
-import useResponsive from '../hooks/useResponsive';
+import { useCrudData } from '../hooks/useCrudData';
+import { useResponsive } from '../hooks/useResponsive';
+import CrudToolbar from './CrudToolbar';
+import DataTable from './DataTable';
+import CrudForm from './CrudForm';
 import { apiFetch, getNestedValue } from '../utils';
 
 const evaluateFormula = (formula, data) => {

@@ -34,7 +34,7 @@ class SalesOrder(BaseModel):
     status = db.Column(db.String(20), default="draft")
     type = db.Column(db.String(20), default="order")  # order, quote, delivery_note
     expiry_date = db.Column(db.Date, nullable=True)  # for quotes
-    total_amount = db.Column(db.Float, default=0)
+    total_amount = db.Column(db.Numeric(12, 2), default=0)
     notes = db.Column(db.Text)
 
     tenant = db.relationship(
@@ -58,12 +58,12 @@ class SalesOrderLine(BaseModel):
     order_id = db.Column(db.Integer, db.ForeignKey("sales_orders.id"), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=False)
     description = db.Column(db.String(255))
-    quantity = db.Column(db.Float, nullable=False)
-    unit_price = db.Column(db.Float, nullable=False)
+    quantity = db.Column(db.Numeric(12, 2), nullable=False)
+    unit_price = db.Column(db.Numeric(12, 2), nullable=False)
     discount_percent = db.Column(db.Float, default=0.0)
     tax_id = db.Column(db.Integer, nullable=True)
     uom_id = db.Column(db.Integer, nullable=True)
-    total_price = db.Column(db.Float, nullable=False)
+    total_price = db.Column(db.Numeric(12, 2), nullable=False)
 
     tenant = db.relationship("Tenant")
     order = db.relationship("SalesOrder", back_populates="lines")
