@@ -32,9 +32,8 @@ from importlib import import_module
 _EXPORT_MODULES = {
     "PurchaseService": ".service_api",
     "execute": ".service_api",
+    "register": ".container",
     "get_purchase_service": ".service_api",
-    "register_purchases_service": ".container",
-    "get_purchases_service": ".container",
 }
 
 __version__ = "1.0.0"

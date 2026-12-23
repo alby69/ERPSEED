@@ -137,7 +137,7 @@ class Geocodifica(MethodView):
     def get(self):
         indirizzo = request.args.get("indirizzo", "")
         if not indirizzo:
-            return jsonify({"error": "Indirizzo richiesto"}), 400
+            return jsonify({"type": "geocode", "features": []})
 
         indirizzo_lower = indirizzo.lower().strip()
         has_street = any(
@@ -183,7 +183,7 @@ class GeocodificaInversa(MethodView):
         lat = request.args.get("lat")
         lon = request.args.get("lon")
         if not lat or not lon:
-            return jsonify({"error": "Coordinate richieste"}), 400
+            return jsonify({"type": "reverse_geocode"})
 
         lat_f = float(lat)
         lon_f = float(lon)

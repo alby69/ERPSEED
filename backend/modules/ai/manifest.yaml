@@ -5,6 +5,8 @@ requires:
 - automation@^1.0.0
 - builder@^1.0.0
 - projects@^1.0.0
+- inventory@^1.0.0
+- sales@^1.0.0
 optional: []
 provides:
   ports: []

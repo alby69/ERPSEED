@@ -386,7 +386,7 @@ class AIApply(MethodView):
 
 
 class ConversationSchema(Schema):
-    projectId = fields.Integer(required=True)
+    projectId = fields.Integer(required=False, load_default=None)
     limit = fields.Integer(required=False, load_default=20)
 
 
@@ -410,12 +410,12 @@ class AIConversations(MethodView):
         projectId = args.get("projectId")
         limit = args.get("limit", 20)
 
-        if not projectId:
-            return {"success": False, "error": "projectId required"}, 400
+        query = AIConversation.query
+        if projectId:
+            query = query.filter_by(projectId=projectId)
 
         conversations = (
-            AIConversation.query.filter_by(projectId=projectId)
-            .order_by(AIConversation.created_at.desc())
+            query.order_by(AIConversation.created_at.desc())
             .limit(limit)
             .all()
         )

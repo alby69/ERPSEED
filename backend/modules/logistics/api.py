@@ -116,7 +116,7 @@ class Geocode(MethodView):
         """Geocoding via OpenRouteService."""
         address = request.args.get("address", "")
         if not address:
-            abort(400, message="Parametro 'address' richiesto")
+            return {"type": "geocode", "features": [], "features": []}
         try:
             svc = LogisticsService()
             result = svc.geocode(address)

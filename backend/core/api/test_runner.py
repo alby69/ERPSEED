@@ -408,7 +408,7 @@ class ModuleStatusGet(MethodView):
 @blp.route('/modules/status')
 class AllModulesStatus(MethodView):
     @jwt_required()
-    @blp.response(200, {"type": "object"})
+    @blp.response(200, ModuleStatusResponseSchema)
     def get(self):
         """Stato di tutti i moduli."""
         suites = TestSuite.query.all()

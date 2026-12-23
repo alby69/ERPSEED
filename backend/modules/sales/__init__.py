@@ -13,7 +13,7 @@ Usage:
         "lines": [
             {"product_id": 1, "quantity": 2, "unit_price": 50.00}
         ]
-    })
+    ]
 
     # List orders
     result = execute({
@@ -39,7 +39,7 @@ from importlib import import_module
 _EXPORT_MODULES = {
     "SalesService": ".service_api",
     "execute": ".service_api",
-    "register_sales_service": ".container",
+    "register": ".container",
     "get_sales_service": ".container",
 }
 

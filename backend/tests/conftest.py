@@ -16,10 +16,10 @@ from backend.extensions import db
 def _register_module_services():
     """Register all CQRS module services in the DI container."""
     container = get_container()
-    from backend.modules.invoicing.container import register_invoicing_service
-    from backend.modules.tax.container import register_tax_service
-    register_tax_service(container)
-    register_invoicing_service(container)
+    from backend.modules.invoicing.container import register as register_invoicing
+    from backend.modules.tax.container import register as register_tax
+    register_tax(container)
+    register_invoicing(container)
 
 
 def _reset_postgres_schema():

@@ -13,8 +13,8 @@ in ``backend/core/services/tenant/tenant_filter.py``.
 """
 import logging
 
-from flask import g, has_request_context
-from sqlalchemy import text
+from sqlalchemy import event
+from sqlalchemy.orm import Session
 
 from backend.extensions import db
 
@@ -23,15 +23,22 @@ logger = logging.getLogger(__name__)
 NO_TENANT = "-1"
 
 
-def set_rls_tenant_context():
-    """Bind the request tenant to the current database transaction.
+@event.listens_for(Session, "after_begin")
+def set_rls_tenant_context(dbapi_connection, con_record, connection_record):
+    """Bind the request tenant to the beginning of every database transaction.
 
-    Called via Flask ``before_request``.  Uses the tenant that
+    Called via SQLAlchemy ``after_begin`` event.  Fires at the start of
+    every new transaction (including after a ``commit()``), so the
+    ``app.tenant_id`` setting survives commit boundaries.
+
+    The tenant value is read from the request‐local ``g`` object that
     ``TenantMiddleware`` has already resolved from the JWT claims
-    (or ``X-Tenant-ID`` header) and stored in ``g._tenant_id``.
+    (or ``X-Tenant-ID`` header).
     """
     if db.engine.dialect.name != "postgresql":
         return
+
+    from flask import has_request_context, g
 
     if not has_request_context():
         return
@@ -50,5 +57,4 @@ def set_rls_tenant_context():
 
 def init_rls_for_app(app):
     """Enable transaction-scoped RLS context for every request."""
-    app.before_request(set_rls_tenant_context)
-    logger.info("RLS tenant context registered")
+    logger.info("RLS tenant context registered (after_begin event)")

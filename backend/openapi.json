@@ -1352,7 +1352,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ModuleStatusResponse"
                 }
               }
             }
@@ -3245,7 +3245,7 @@
             "schema": {
               "type": "integer"
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
@@ -3254,7 +3254,7 @@
             "schema": {
               "type": "string"
             },
-            "required": true
+            "required": false
           }
         ],
         "responses": {
@@ -7685,16 +7685,6 @@
     "/api/v1/workflows/canvas": {
       "get": {
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
@@ -7752,16 +7742,6 @@
     "/api/v1/workflows/{workflowId}/canvas": {
       "get": {
         "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
@@ -8121,6 +8101,713 @@
         "summary": "Get list of available step types.",
         "tags": [
           "workflows"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movement-reasons": {
+      "get": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "inventory_management"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "inventory_management"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/movement-reasons/{reason_id}": {
+      "get": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "inventory_management"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "put": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "inventory_management"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "delete": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "tags": [
+          "inventory_management"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "reason_id",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "/api/v1/inventory/locations": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InventoryLocation"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "List all inventory locations.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLocation"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryLocation"
+              }
+            }
+          }
+        },
+        "summary": "Create new inventory location.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/locations/{location_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLocation"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Get location by ID.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLocation"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryLocationUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Update location.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Deactivate location.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "location_id",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "/api/v1/inventory/stock": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductStock"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "List stock levels (optionally filtered by product or location).",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductStock"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductStock"
+              }
+            }
+          }
+        },
+        "summary": "Set initial stock level for a product at a location.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/stock/{stock_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductStock"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Get stock level.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductStock"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductStockUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Update stock level.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "stock_id",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "/api/v1/inventory/movements": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StockMovement"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "List stock movements.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockMovement"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockMovement"
+              }
+            }
+          }
+        },
+        "summary": "Create stock movement (in, out, transfer, adjustment).",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/counts": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InventoryCount"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "List inventory counts.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryCount"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryCount"
+              }
+            }
+          }
+        },
+        "summary": "Create new inventory count.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/counts/{count_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryCount"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Get inventory count with lines.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryCount"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Complete inventory count (process variances).",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "count_id",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "/api/v1/inventory/counts/{count_id}/lines/{line_id}": {
+      "put": {
+        "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryCountLine"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryCountLineUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Update counted quantity for a line.",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "count_id",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        {
+          "in": "path",
+          "name": "line_id",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ]
+    },
+    "/api/v1/inventory/reports/stock-summary": {
+      "get": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Get stock summary (all products with total stock levels).",
+        "tags": [
+          "inventory"
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/reports/low-stock": {
+      "get": {
+        "responses": {
+          "default": {
+            "$ref": "#/components/responses/DEFAULT_ERROR"
+          }
+        },
+        "summary": "Get products below reorder level.",
+        "tags": [
+          "inventory"
         ],
         "security": [
           {
@@ -8912,9 +9599,11 @@
             "in": "query",
             "name": "projectId",
             "schema": {
-              "type": "integer"
+              "type": "integer",
+              "default": null,
+              "nullable": true
             },
-            "required": true
+            "required": false
           },
           {
             "in": "query",
@@ -11252,713 +11941,6 @@
           }
         }
       ]
-    },
-    "/api/v1/movement-reasons": {
-      "get": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "tags": [
-          "inventory_management"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "post": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "tags": [
-          "inventory_management"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
-    },
-    "/api/v1/movement-reasons/{reason_id}": {
-      "get": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "tags": [
-          "inventory_management"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "put": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "tags": [
-          "inventory_management"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "delete": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "tags": [
-          "inventory_management"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "reason_id",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      ]
-    },
-    "/api/v1/inventory/locations": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/InventoryLocation"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "List all inventory locations.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "post": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryLocation"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryLocation"
-              }
-            }
-          }
-        },
-        "summary": "Create new inventory location.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
-    },
-    "/api/v1/inventory/locations/{location_id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryLocation"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Get location by ID.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "put": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryLocation"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryLocationUpdate"
-              }
-            }
-          }
-        },
-        "summary": "Update location.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "delete": {
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Deactivate location.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "location_id",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      ]
-    },
-    "/api/v1/inventory/stock": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProductStock"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "List stock levels (optionally filtered by product or location).",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "post": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductStock"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductStock"
-              }
-            }
-          }
-        },
-        "summary": "Set initial stock level for a product at a location.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
-    },
-    "/api/v1/inventory/stock/{stock_id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductStock"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Get stock level.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "put": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProductStock"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductStockUpdate"
-              }
-            }
-          }
-        },
-        "summary": "Update stock level.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "stock_id",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      ]
-    },
-    "/api/v1/inventory/movements": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/StockMovement"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "List stock movements.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "post": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StockMovement"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StockMovement"
-              }
-            }
-          }
-        },
-        "summary": "Create stock movement (in, out, transfer, adjustment).",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
-    },
-    "/api/v1/inventory/counts": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/InventoryCount"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "List inventory counts.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "post": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryCount"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryCount"
-              }
-            }
-          }
-        },
-        "summary": "Create new inventory count.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
-    },
-    "/api/v1/inventory/counts/{count_id}": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryCount"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Get inventory count with lines.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "post": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryCount"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Complete inventory count (process variances).",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "count_id",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      ]
-    },
-    "/api/v1/inventory/counts/{count_id}/lines/{line_id}": {
-      "put": {
-        "responses": {
-          "422": {
-            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InventoryCountLine"
-                }
-              }
-            }
-          },
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InventoryCountLineUpdate"
-              }
-            }
-          }
-        },
-        "summary": "Update counted quantity for a line.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "count_id",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "minimum": 0
-          }
-        },
-        {
-          "in": "path",
-          "name": "line_id",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "minimum": 0
-          }
-        }
-      ]
-    },
-    "/api/v1/inventory/reports/stock-summary": {
-      "get": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Get stock summary (all products with total stock levels).",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
-    },
-    "/api/v1/inventory/reports/low-stock": {
-      "get": {
-        "responses": {
-          "default": {
-            "$ref": "#/components/responses/DEFAULT_ERROR"
-          }
-        },
-        "summary": "Get products below reorder level.",
-        "tags": [
-          "inventory"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
-        ]
-      }
     },
     "/api/v1/invoicing/invoices": {
       "get": {
@@ -14643,79 +14625,100 @@
     "/api/v1/units-of-measure": {
       "get": {
         "responses": {
+          "200": {
+            "description": "OK"
+          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
+        "summary": "Lista risorse con paginazione e filtri.",
         "tags": [
           "uom"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
         ]
       },
       "post": {
         "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "201": {
+            "description": "Created"
+          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UomCreate"
+              }
+            }
+          }
+        },
+        "summary": "Crea una nuova risorsa.",
         "tags": [
           "uom"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
         ]
       }
     },
     "/api/v1/units-of-measure/{item_id}": {
       "get": {
         "responses": {
+          "200": {
+            "description": "OK"
+          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
+        "summary": "Ottiene una risorsa per ID.",
         "tags": [
           "uom"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
         ]
       },
       "put": {
         "responses": {
+          "422": {
+            "$ref": "#/components/responses/UNPROCESSABLE_ENTITY"
+          },
+          "200": {
+            "description": "OK"
+          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UomUpdate"
+              }
+            }
+          }
+        },
+        "summary": "Aggiorna una risorsa.",
         "tags": [
           "uom"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
         ]
       },
       "delete": {
         "responses": {
+          "204": {
+            "description": "No Content"
+          },
           "default": {
             "$ref": "#/components/responses/DEFAULT_ERROR"
           }
         },
+        "summary": "Elimina una risorsa.",
         "tags": [
           "uom"
-        ],
-        "security": [
-          {
-            "jwt": []
-          }
         ]
       },
       "parameters": [
@@ -15504,6 +15507,14 @@
       "description": "Workflow Automation"
     },
     {
+      "name": "inventory_management",
+      "description": "Inventory Management API"
+    },
+    {
+      "name": "inventory",
+      "description": "Inventory Operations"
+    },
+    {
       "name": "api_users",
       "description": "Operations on users"
     },
@@ -15566,14 +15577,6 @@
     {
       "name": "hr",
       "description": "Human Resources Operations"
-    },
-    {
-      "name": "inventory_management",
-      "description": "Inventory Management API"
-    },
-    {
-      "name": "inventory",
-      "description": "Inventory Operations"
     },
     {
       "name": "invoicing",
@@ -18222,6 +18225,11 @@
             "type": "string",
             "nullable": true
           },
+          "previous_hash": {
+            "type": "string",
+            "maxLength": 64,
+            "nullable": true
+          },
           "id": {
             "type": "integer"
           },
@@ -19052,6 +19060,356 @@
         },
         "additionalProperties": false
       },
+      "InventoryLocation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_default": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "InventoryLocationUpdate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_default": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductStock": {
+        "type": "object",
+        "properties": {
+          "available_quantity": {
+            "readOnly": true
+          },
+          "tenant_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "location_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "reserved_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "reorder_level": {
+            "type": "number",
+            "nullable": true
+          },
+          "reorder_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "last_counted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "location_id",
+          "product_id",
+          "tenant_id"
+        ],
+        "additionalProperties": false
+      },
+      "ProductStockUpdate": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "location_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "reserved_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "reorder_level": {
+            "type": "number",
+            "nullable": true
+          },
+          "reorder_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "last_counted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StockMovement": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "movement_number": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "movement_type": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "location_id": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "reference_type": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true
+          },
+          "reference_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by_id": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "location_id",
+          "movement_number",
+          "movement_type",
+          "product_id",
+          "quantity",
+          "tenant_id"
+        ],
+        "additionalProperties": false
+      },
+      "InventoryCountLine": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "count_id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "expected_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "counted_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "variance": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "count_id",
+          "product_id",
+          "tenant_id"
+        ],
+        "additionalProperties": false
+      },
+      "InventoryCount": {
+        "type": "object",
+        "properties": {
+          "scheduled_date": {
+            "type": "string",
+            "format": "date",
+            "default": null,
+            "nullable": true
+          },
+          "completed_date": {
+            "type": "string",
+            "format": "date",
+            "default": null,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryCountLine"
+            }
+          },
+          "tenant_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "count_number": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "location_id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20,
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by_id": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "count_number",
+          "location_id",
+          "tenant_id"
+        ],
+        "additionalProperties": false
+      },
+      "InventoryCountLineUpdate": {
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "count_id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "expected_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "counted_quantity": {
+            "type": "number",
+            "nullable": true
+          },
+          "variance": {
+            "type": "number",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "UserRegister": {
         "type": "object",
         "properties": {
@@ -19863,356 +20221,6 @@
         ],
         "additionalProperties": false
       },
-      "InventoryLocation": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 150
-          },
-          "code": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "maxLength": 255,
-            "nullable": true
-          },
-          "city": {
-            "type": "string",
-            "maxLength": 100,
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "is_default": {
-            "type": "boolean",
-            "nullable": true
-          }
-        },
-        "required": [
-          "code",
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "InventoryLocationUpdate": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 150
-          },
-          "code": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "address": {
-            "type": "string",
-            "maxLength": 255,
-            "nullable": true
-          },
-          "city": {
-            "type": "string",
-            "maxLength": 100,
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "is_default": {
-            "type": "boolean",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProductStock": {
-        "type": "object",
-        "properties": {
-          "available_quantity": {
-            "readOnly": true
-          },
-          "tenant_id": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "product_id": {
-            "type": "integer"
-          },
-          "location_id": {
-            "type": "integer"
-          },
-          "quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "reserved_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "reorder_level": {
-            "type": "number",
-            "nullable": true
-          },
-          "reorder_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "last_counted_at": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "required": [
-          "location_id",
-          "product_id",
-          "tenant_id"
-        ],
-        "additionalProperties": false
-      },
-      "ProductStockUpdate": {
-        "type": "object",
-        "properties": {
-          "tenant_id": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "product_id": {
-            "type": "integer"
-          },
-          "location_id": {
-            "type": "integer"
-          },
-          "quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "reserved_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "reorder_level": {
-            "type": "number",
-            "nullable": true
-          },
-          "reorder_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "last_counted_at": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "StockMovement": {
-        "type": "object",
-        "properties": {
-          "tenant_id": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "movement_number": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "movement_type": {
-            "type": "string",
-            "maxLength": 20
-          },
-          "product_id": {
-            "type": "integer"
-          },
-          "location_id": {
-            "type": "integer"
-          },
-          "quantity": {
-            "type": "number"
-          },
-          "reference_type": {
-            "type": "string",
-            "maxLength": 50,
-            "nullable": true
-          },
-          "reference_id": {
-            "type": "integer",
-            "nullable": true
-          },
-          "notes": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_by_id": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "location_id",
-          "movement_number",
-          "movement_type",
-          "product_id",
-          "quantity",
-          "tenant_id"
-        ],
-        "additionalProperties": false
-      },
-      "InventoryCountLine": {
-        "type": "object",
-        "properties": {
-          "tenant_id": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "count_id": {
-            "type": "integer"
-          },
-          "product_id": {
-            "type": "integer"
-          },
-          "expected_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "counted_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "variance": {
-            "type": "number",
-            "nullable": true
-          },
-          "notes": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "count_id",
-          "product_id",
-          "tenant_id"
-        ],
-        "additionalProperties": false
-      },
-      "InventoryCount": {
-        "type": "object",
-        "properties": {
-          "scheduled_date": {
-            "type": "string",
-            "format": "date",
-            "default": null,
-            "nullable": true
-          },
-          "completed_date": {
-            "type": "string",
-            "format": "date",
-            "default": null,
-            "nullable": true
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/InventoryCountLine"
-            }
-          },
-          "tenant_id": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "count_number": {
-            "type": "string",
-            "maxLength": 50
-          },
-          "location_id": {
-            "type": "integer"
-          },
-          "status": {
-            "type": "string",
-            "maxLength": 20,
-            "nullable": true
-          },
-          "notes": {
-            "type": "string",
-            "nullable": true
-          },
-          "created_by_id": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "count_number",
-          "location_id",
-          "tenant_id"
-        ],
-        "additionalProperties": false
-      },
-      "InventoryCountLineUpdate": {
-        "type": "object",
-        "properties": {
-          "tenant_id": {
-            "type": "integer"
-          },
-          "id": {
-            "type": "integer"
-          },
-          "count_id": {
-            "type": "integer"
-          },
-          "product_id": {
-            "type": "integer"
-          },
-          "expected_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "counted_quantity": {
-            "type": "number",
-            "nullable": true
-          },
-          "variance": {
-            "type": "number",
-            "nullable": true
-          },
-          "notes": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "RouteRequest": {
         "type": "object",
         "properties": {
@@ -20297,6 +20305,48 @@
         "required": [
           "layout"
         ],
+        "additionalProperties": false
+      },
+      "UomCreate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UomUpdate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
         "additionalProperties": false
       },
       "DomainAnalysisRequest": {

@@ -69,18 +69,17 @@ class {name}Service(BaseService[{name}]):
 SIMPLE_API_TEMPLATE = '''"""
 {name} REST API Endpoints.
 """
-from flask import request
+from flask import request, jsonify
+from flask.views import MethodView
 from flask_smorest import Blueprint, abort
-from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from backend.modules.{module_dir}.models import {name}
 from backend.modules.{module_dir}.schemas import {name}Schema, {name}CreateSchema
-from backend.modules.{module_dir}.services import {snake_name}_service
+from backend.platform.crud import register_crud
 
 blp = Blueprint(
-    "{snake_name}s",
+    "{{snake_name}}s",
     __name__,
-    url_prefix="/api/v1/{snake_name}s",
     description="{name} management operations"
 )
 
@@ -88,61 +87,34 @@ blp = Blueprint(
 @{snake_name}_bp_route = blp
 
 
-@blp.route("", methods=["GET"])
-@jwt_required()
-@blp.response(200, {name}Schema(many=True))
-def list_{snake_name}s():
-    user = get_jwt_identity()
-    tenant_id = user.get("tenant_id")
-    page = request.args.get("page", 1, type=int)
-    per_page = request.args.get("per_page", 20, type=int)
-    return {snake_name}_service.get_multi(tenant_id=tenant_id, page=page, per_page=per_page)
+# Define schemas
+from marshmallow import Schema, fields
+
+class {name}Read(Schema):
+    id = fields.Int(dump_only=True)
+    tenant_id = fields.Int(dump_only=True)
+    name = fields.Str(required=True)
+    description = fields.Str(allow_none=True)
+    is_active = fields.Bool(dump_default=True)
+    created_at = fields.DateTime(dump_only=True)
+    updated_at = fields.DateTime(dump_only=True)
 
 
-@blp.route("", methods=["POST"])
-@jwt_required()
-@blp.arguments({name}CreateSchema)
-@blp.response(201, {name}Schema)
-def create_{snake_name}(data):
-    user = get_jwt_identity()
-    tenant_id = user.get("tenant_id")
-    return {snake_name}_service.create(data, tenant_id=tenant_id)
+class {name}Create(Schema):
+    name = fields.Str(required=True)
+    description = fields.Str(allow_none=True)
+    is_active = fields.Bool(dump_default=True)
 
 
-@blp.route("/<int:entity_id>", methods=["GET"])
-@jwt_required()
-@blp.response(200, {name}Schema)
-def get_{snake_name}(entity_id):
-    user = get_jwt_identity()
-    tenant_id = user.get("tenant_id")
-    entity = {snake_name}_service.get_by_id(entity_id, tenant_id=tenant_id)
-    if not entity:
-        abort(404, message="{name} not found")
-    return entity
-
-
-@blp.route("/<int:entity_id>", methods=["PUT"])
-@jwt_required()
-@blp.arguments({name}CreateSchema)
-@blp.response(200, {name}Schema)
-def update_{snake_name}(data, entity_id):
-    user = get_jwt_identity()
-    tenant_id = user.get("tenant_id")
-    entity = {snake_name}_service.update(entity_id, data, tenant_id=tenant_id)
-    if not entity:
-        abort(404, message="{name} not found")
-    return entity
-
-
-@blp.route("/<int:entity_id>", methods=["DELETE"])
-@jwt_required()
-def delete_{snake_name}(entity_id):
-    user = get_jwt_identity()
-    tenant_id = user.get("tenant_id")
-    success = {snake_name}_service.delete(entity_id, tenant_id=tenant_id)
-    if not success:
-        abort(404, message="{name} not found")
-    return {{"message": "{name} deleted successfully"}}, 200
+# Register CRUD endpoints using unified CRUD module
+register_crud(
+    blp,
+    url="/api/v1/{{snake_name}}s",
+    schemas={{"read": {name}Read, "create": {name}Create, "update": {name}Create}},
+    permission="{{snake_name}}",
+    scope_tenant=True,
+    scope_soft_delete=True,
+)
 '''
 
 CQRS_DOMAIN_MODELS_TEMPLATE = '''"""

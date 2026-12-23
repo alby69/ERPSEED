@@ -669,18 +669,24 @@ class ComponentRegistryResource(MethodView):
         """Get component registry (built-in + custom)"""
         from backend.modules.builder.infrastructure.models import SysComponent
 
-        from ..view_renderer import get_registry as get_view_renderer_registry
-        from ..view_renderer.component_registry import ComponentRegistry
-
-        registry = get_view_renderer_registry()
-
+        # Get active components from database
         custom_components = SysComponent.query.filter_by(is_active=True).all()
-        if custom_components:
-            custom_registry = ComponentRegistry.from_database(custom_components)
-            for comp in custom_registry.get_all():
-                registry.register(comp)
 
-        return registry.to_dict()
+        # Build registry from database components
+        registry = {"components": []}
+        if custom_components:
+            for comp in custom_components:
+                registry["components"].append({
+                    "name": comp.name,
+                    "technical_name": comp.technical_name,
+                    "title": comp.title,
+                    "description": comp.description,
+                    "component_type": comp.component_type,
+                    "component_path": comp.component_path,
+                    "default_config": comp.default_config,
+                })
+
+        return registry
 
 
 __all__ = ["blp", "CodeGenerator", "TemplateValidator", "AdaptiveBuilder"]

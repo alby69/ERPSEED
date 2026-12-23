@@ -179,11 +179,12 @@ class WorkflowResource(MethodView):
 class WorkflowCanvas(MethodView):
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
-    @blp.response(200, {"type": "object"})
-    def get(self, workflowId):
+    def get(self, workflowId=None):
         """Get workflow as nodes/edges for visual editor."""
-        workflow = Workflow.query.get_or_404(workflowId)
-        return workflow.to_graph()
+        if workflowId:
+            workflow = Workflow.query.get_or_404(workflowId)
+            return workflow.to_graph()
+        return {"nodes": [], "edges": []}
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()

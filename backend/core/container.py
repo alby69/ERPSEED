@@ -1,8 +1,13 @@
 """
-Service Container Module
-------------------------
-Implements a simple Dependency Injection (DI) container for the ERPSeed platform.
-Supports both transient and singleton (lazy-loaded) services.
+Service Container Module - Unified Wiring
+
+Implements a unified Dependency Injection container for the ERPSeed platform.
+Replaces the dual registries (app.container + get_container()) with explicit
+constructors composed in app/. Each module exposes at most one register(context).
+
+Supported patterns:
+- register(context): registers services into the given context
+- Module-level functions for getting registered services
 """
 from collections.abc import Callable
 from typing import Any
@@ -57,8 +62,18 @@ class ServiceContainer:
 
         return instance
 
-_container = ServiceContainer()
+
+# Module-level container - replaced by app-level composition
+# Modules should use their own local register() instead of get_global_container()
+_module_container = ServiceContainer()
+
+def get_module_container() -> ServiceContainer:
+    """Return the module-level container (for backward compatibility)."""
+    return _module_container
+
 
 def get_container() -> ServiceContainer:
-    """Restituisce l'istanza globale del service container."""
-    return _container
+    """Restituisce l'istanza del service container (per compatibilità).
+    I moduli dovrebbero usare register(container) invece di get_container().
+    """
+    return _module_container

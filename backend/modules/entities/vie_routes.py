@@ -24,10 +24,8 @@ NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 
 class ViaSearchSchema(Schema):
-    comune_id = fields.Integer(required=True, metadata={"description": "ID comune"})
-    q = fields.String(
-        required=True, metadata={"description": "Query parziale nome via"}
-    )
+    comune_id = fields.Integer(metadata={"description": "ID comune"})
+    q = fields.String(metadata={"description": "Query parziale nome via"})
 
 
 def search_nominatim(comune_nome, query, limit=20):
@@ -56,22 +54,44 @@ class ViaSearch(MethodView):
     @vie_blp.arguments(ViaSearchSchema, location="query")
     def get(self, args):
         """Cerca strade per comune (cache locale + Nominatim)."""
-        comune_id = args["comune_id"]
-        q = args["q"].strip()
-        if len(q) < 2:
-            abort(400, message="Inserisci almeno 2 caratteri")
+        comune_id = args.get("comune_id")
+        q = args.get("q", "").strip()
 
+        # If no comune_id, search local cache only
         from backend.modules.entities.comune import Comune
+
+        if not comune_id:
+            q_lower = q.lower() if q else ""
+            locali = (
+                db.session.query(Via)
+                .filter(Via.nome.ilike(f"%{q_lower}%") if q_lower else True)
+                .limit(20)
+                .all()
+            )
+            results = []
+            seen = set()
+            for v in locali:
+                results.append(
+                    {
+                        "id": v.id,
+                        "nome": v.nome,
+                        "comune_id": v.comune_id,
+                        "source": "cache",
+                    }
+                )
+                seen.add(v.nome.lower())
+            return results[:20]
 
         comune = db.session.get(Comune, comune_id)
         if not comune:
             abort(404, message="Comune non trovato")
 
+        q_lower = q.lower() if q else ""
         results = []
 
         # 1. Cerca nella cache locale
         locali = (
-            Via.query.filter(Via.comune_id == comune_id, Via.nome.ilike(f"%{q}%"))
+            Via.query.filter(Via.comune_id == comune_id, Via.nome.ilike(f"%{q_lower}%"))
             .order_by(Via.nome)
             .limit(20)
             .all()
