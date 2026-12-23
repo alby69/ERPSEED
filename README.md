@@ -127,7 +127,7 @@ npm install
 npm run test:run
 ```
 
-CI esegue backend, frontend, controlli di repository e documentazione. Dettagli in [DEVELOPER_GUIDE](docs/DEVELOPER_GUIDE.md) e [FRONTEND_GUIDE](docs/FRONTEND_GUIDE.md).
+CI esegue backend, frontend, controlli di repository e documentazione. Dettagli in [DEVELOPER_GUIDE](docs/DEVELOPER_GUIDE.md) e [DEVELOPER_GUIDE](docs/DEVELOPER_GUIDE.md).
 
 ## Documentazione
 
@@ -143,10 +143,9 @@ Scelte rapide:
 - [Avviare](docs/GETTING_STARTED.md)
 - [Architettura](docs/ARCHITECTURE.md)
 - [Sviluppo backend](docs/DEVELOPER_GUIDE.md)
-- [Sviluppo frontend](docs/FRONTEND_GUIDE.md)
+- [Sviluppo frontend](docs/DEVELOPER_GUIDE.md)(docs/DEVELOPER_GUIDE.md)
 - [Manuale utente](docs/USER_MANUAL.md)
 - [API](docs/API.md)
-- [AgentMesh](docs/AGENTMESH.md)
 - [Changelog](CHANGELOG.md)
 
 ---
