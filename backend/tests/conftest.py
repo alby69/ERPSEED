@@ -43,12 +43,16 @@ def app():
         "CACHE_TYPE": "NullCache",
     })
 
+    from backend.core.services.tenant import TenantContext
+    TenantContext.clear()
+
     with app.app_context():
         _reset_postgres_schema()
         db.create_all()
         _register_module_services()
         yield app
         db.session.remove()
+        TenantContext.clear()
         if db.engine.dialect.name != "postgresql":
             db.drop_all()
     from backend.app.plugin_registry import PluginRegistry

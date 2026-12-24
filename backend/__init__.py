@@ -63,7 +63,7 @@ from .core.middleware.rate_limit import rate_limit_middleware
 # Import Core Middleware
 from .core.middleware.rls_setter import init_rls_for_app
 from .core.middleware.tenant_middleware import TenantMiddleware
-from .core.services.tenant.tenant_filter import SoftDeleteFilter, TenantFilter
+from .core.services.tenant.tenant_filter import scope_queries  # noqa: F401 - registers do_orm_execute
 from .extensions import api, cache, db, jwt, ma, migrate, socketio  # Import cache
 
 # Import Marketplace API (legacy platform package, not yet a module manifest)
@@ -327,12 +327,65 @@ def create_app(db_url=None):
             add_column_if_not_exists("purchase_order_lines", "uom_id", "INTEGER")
             add_column_if_not_exists("purchase_order_lines", "expected_delivery_date", "DATE")
 
+        # --- HR Module: add tenant_id columns (T0.3) ---
+        # These tables previously had no tenant_id, allowing cross-tenant data leakage.
+        # Adding tenant_id and letting the ORM scoping (T0.2) enforce isolation.
+        add_column_if_not_exists("hr_departments", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_employees", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_attendance", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_leave_requests", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_payroll_periods", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_payslips", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_payslip_lines", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_courses", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_training_records", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_certifications", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_skills", "tenant_id", "INTEGER")
+        add_column_if_not_exists("hr_skill_matrix", "tenant_id", "INTEGER")
+
+        # --- T0.3: Add tenant_id to tables lacking it (classified per plan) ---
+        # Global lookup tables that are legitimately tenant-agnostic
+        # (comuni, regioni, tenants - meta table)
+
+        # Tables needing tenant isolation for multi-tenant security
+        add_column_if_not_exists("ai_conversations", "tenant_id", "INTEGER")
+        add_column_if_not_exists("marketplace_authors", "tenant_id", "INTEGER")
+        add_column_if_not_exists("marketplace_categories", "tenant_id", "INTEGER")
+        add_column_if_not_exists("marketplace_listings", "tenant_id", "INTEGER")
+        add_column_if_not_exists("marketplace_payments", "tenant_id", "INTEGER")
+        add_column_if_not_exists("marketplace_reviews", "tenant_id", "INTEGER")
+        add_column_if_not_exists("module_blocks", "tenant_id", "INTEGER")
+        add_column_if_not_exists("module_models", "tenant_id", "INTEGER")
+        add_column_if_not_exists("module_packages", "tenant_id", "INTEGER")
+        add_column_if_not_exists("module_projects", "tenant_id", "INTEGER")
+        add_column_if_not_exists("module_status_history", "tenant_id", "INTEGER")
+        add_column_if_not_exists("modules", "tenant_id", "INTEGER")
+        add_column_if_not_exists("product_stocks", "tenant_id", "INTEGER")
+        add_column_if_not_exists("project_members", "tenant_id", "INTEGER")
+        add_column_if_not_exists("projects", "tenant_id", "INTEGER")
+        add_column_if_not_exists("regioni", "tenant_id", "INTEGER")  # already global, but adding for consistency
+        add_column_if_not_exists("soggetti_contatti", "tenant_id", "INTEGER")
+        add_column_if_not_exists("soggetti_indirizzi", "tenant_id", "INTEGER")
+        add_column_if_not_exists("soggetti_ruoli", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_actions", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_archetypes", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_block_relationships", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_builder_components", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_charts", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_components", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_dashboards", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_fields", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_model_versions", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_models", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_read_models", "tenant_id", "INTEGER")
+        add_column_if_not_exists("sys_views", "tenant_id", "INTEGER")
+        add_column_if_not_exists("test_cases", "tenant_id", "INTEGER")
+        add_column_if_not_exists("test_executions", "tenant_id", "INTEGER")
+        add_column_if_not_exists("test_suites", "tenant_id", "INTEGER")
+        add_column_if_not_exists("vie", "tenant_id", "INTEGER")
+
     # --- Initialize Middleware ---
     rate_limit_middleware(app)
-
-    # --- Initialize Multi-tenant Filters ---
-    TenantFilter.init_app(app)
-    SoftDeleteFilter.init_app(app)
 
     # --- Initialize Tenant Middleware ---
     TenantMiddleware.init_app(app)

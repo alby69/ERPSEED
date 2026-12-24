@@ -7,8 +7,9 @@ The signed JWT claim is authoritative (SPEC-08 / F-04): when a valid token
 carries ``tenant_id``, an explicit header or subdomain is accepted only when it
 is coherent with the claim, otherwise the request is rejected with 403.
 
-For unauthenticated endpoints the tenant may still be selected through the
-``X-Tenant-ID`` header or a subdomain, preserving the public API behaviour.
+For unauthenticated requests the tenant may be selected through ``X-Tenant-ID``
+or a subdomain **only** on explicitly declared public endpoints. An authenticated
+request whose token lacks the ``tenant_id`` claim is always rejected with 403.
 """
 import logging
 
@@ -19,6 +20,12 @@ from backend.core.models import Tenant
 from backend.core.services.tenant import TenantContext
 
 logger = logging.getLogger(__name__)
+
+# Public endpoints allowed to resolve a tenant from X-Tenant-ID / subdomain.
+# Every other endpoint must take the tenant from a verified JWT claim.
+PUBLIC_TENANT_HEADER_ENDPOINTS = frozenset({
+    "document_totals.preview_document_totals",
+})
 
 
 class TenantMiddleware:
@@ -39,8 +46,12 @@ class TenantMiddleware:
         jwt_tenant_id = TenantMiddleware._as_int(claims.get("tenant_id"))
         jwt_tenant_slug = claims.get("tenant_slug")
 
+        if claims and jwt_tenant_id is None:
+            abort(403, description="Token is missing tenant_id claim")
+
         header_tenant_id = request.headers.get("X-Tenant-ID", type=int)
         subdomain = TenantMiddleware._subdomain()
+        public_header_allowed = request.endpoint in PUBLIC_TENANT_HEADER_ENDPOINTS
 
         if jwt_tenant_id is not None:
             if header_tenant_id is not None and header_tenant_id != jwt_tenant_id:
@@ -52,9 +63,9 @@ class TenantMiddleware:
                 if jwt_tenant_slug and subdomain != jwt_tenant_slug:
                     abort(403, description="Tenant subdomain is not coherent with token claims")
             tenant = Tenant.query.filter_by(id=jwt_tenant_id, is_active=True).first()
-        elif header_tenant_id is not None:
+        elif public_header_allowed and header_tenant_id is not None:
             tenant = Tenant.query.filter_by(id=header_tenant_id, is_active=True).first()
-        elif subdomain:
+        elif public_header_allowed and subdomain:
             tenant = Tenant.query.filter_by(slug=subdomain, is_active=True).first()
         else:
             tenant = None

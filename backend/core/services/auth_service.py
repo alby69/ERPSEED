@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from flask_jwt_extended import create_access_token, create_refresh_token, get_jwt_identity
 
 from backend.core.models import AuditLog, Tenant
+from backend.core.services.tenant import system_context
 from backend.extensions import db
 from backend.modules.users.infrastructure.models import User
 
@@ -54,10 +55,11 @@ class AuthService:
                               error_message="Account disabled")
             raise ValueError("Account is disabled")
 
-        # Verify tenant is active
-        if user.tenant_id and not user.tenant.is_active:
-            AuditLog.log_login(user.id, user.tenant_id, success=False,
-                              error_message="Tenant disabled")
+        # Every issued token must carry an active tenant_id claim
+        if user.tenant_id is None or user.tenant is None or not user.tenant.is_active:
+            if user.tenant_id is not None:
+                AuditLog.log_login(user.id, user.tenant_id, success=False,
+                                  error_message="Tenant disabled")
             raise ValueError("Organization is disabled")
 
         # Record login
@@ -80,7 +82,9 @@ class AuthService:
 
     @staticmethod
     def _create_access_token(user):
-        """Create access token with custom claims."""
+        """Create access token with custom claims (single token issuance point)."""
+        if user.tenant_id is None:
+            raise ValueError("Cannot issue token without tenant_id claim")
         additional_claims = {
             'role': user.role,
             'tenant_id': user.tenant_id,

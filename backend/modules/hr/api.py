@@ -31,6 +31,22 @@ from backend.modules.hr.infrastructure.models import (
     SkillMatrix,
     TrainingRecord,
 )
+from backend.modules.hr.infrastructure.schemas import (
+    department_schema,
+    departments_schema,
+    employee_schema,
+    employees_schema,
+    attendance_schema,
+    leave_request_schema,
+    payroll_period_schema,
+    payslip_schema,
+    payslip_line_schema,
+    course_schema,
+    training_record_schema,
+    certification_schema,
+    skill_schema,
+    skill_matrix_schema,
+)
 
 
 def _to_dict(obj):
@@ -122,16 +138,16 @@ class DepartmentResource(MethodView):
     @jwt_required()
     def put(self, dept_id):
         """Update department."""
-        data = request.get_json()
+        data = department_schema.load(request.get_json(), partial=True)
         dept = Department.query.get_or_404(dept_id)
 
         for key, value in data.items():
-            if hasattr(dept, key):
+            if key in department_schema.updatable:
                 setattr(dept, key, value)
 
         from backend.extensions import db
         db.session.commit()
-        return jsonify(_to_dict(dept))
+        return jsonify(department_schema.dump(dept))
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
@@ -214,16 +230,16 @@ class EmployeeResource(MethodView):
     @jwt_required()
     def put(self, emp_id):
         """Update employee."""
-        data = request.get_json()
+        data = employee_schema.load(request.get_json(), partial=True)
         emp = Employee.query.get_or_404(emp_id)
 
         for key, value in data.items():
-            if hasattr(emp, key):
+            if key in employee_schema.updatable:
                 setattr(emp, key, value)
 
         from backend.extensions import db
         db.session.commit()
-        return jsonify(_to_dict(emp))
+        return jsonify(employee_schema.dump(emp))
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
@@ -544,12 +560,16 @@ class PayslipResource(MethodView):
         payslip = Payslip.query.get_or_404(payslip_id)
         if payslip.status != 'draft':
             abort(400, message='Cannot modify a payslip that is not in draft status')
-        data = request.get_json() or {}
-        for field in ('gross_pay', 'deductions', 'net_pay', 'taxes', 'employer_contributions', 'notes'):
-            if field in data:
-                setattr(payslip, field, float(data[field]) if field != 'notes' else data[field])
+        data = payslip_schema.load(request.get_json(), partial=True)
+        for key, value in data.items():
+            if key in payslip_schema.updatable:
+                if key == 'notes':
+                    setattr(payslip, key, str(value) if value is not None else None)
+                else:
+                    setattr(payslip, key, value)
         if 'payment_date' in data:
-            payslip.payment_date = datetime.datetime.strptime(data['payment_date'], '%Y-%m-%d').date()
+            from datetime import datetime
+            payslip.payment_date = datetime.strptime(data['payment_date'], '%Y-%m-%d').date() if data['payment_date'] else None
         if 'lines' in data:
             PayslipLine.query.filter_by(payslip_id=payslip.id).delete()
             for line_data in data['lines']:
@@ -563,7 +583,7 @@ class PayslipResource(MethodView):
                 db.session.add(line)
         from backend.extensions import db
         db.session.commit()
-        return jsonify(_to_dict(payslip))
+        return jsonify(payslip_schema.dump(payslip))
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
@@ -657,13 +677,13 @@ class CourseResource(MethodView):
     @jwt_required()
     def put(self, course_id):
         course = Course.query.get_or_404(course_id)
-        data = request.get_json() or {}
+        data = course_schema.load(request.get_json(), partial=True)
         for key, value in data.items():
-            if hasattr(course, key) and key != 'id':
+            if key in course_schema.updatable:
                 setattr(course, key, value)
         from backend.extensions import db
         db.session.commit()
-        return jsonify(_to_dict(course))
+        return jsonify(course_schema.dump(course))
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()
@@ -829,13 +849,13 @@ class SkillMatrixResource(MethodView):
     @jwt_required()
     def put(self, sm_id):
         sm = SkillMatrix.query.get_or_404(sm_id)
-        data = request.get_json() or {}
+        data = skill_matrix_schema.load(request.get_json(), partial=True)
         for key, value in data.items():
-            if hasattr(sm, key) and key != 'id':
+            if key in skill_matrix_schema.updatable:
                 setattr(sm, key, value)
         from backend.extensions import db
         db.session.commit()
-        return jsonify(_to_dict(sm))
+        return jsonify(skill_matrix_schema.dump(sm))
 
     @blp.doc(security=[{"jwt": []}])
     @jwt_required()

@@ -1,1 +1,2 @@
 -r backend/requirements.txt
+# Kept for CI compatibility; pip install -r requirements.txt works from root
